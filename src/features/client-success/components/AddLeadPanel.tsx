@@ -2,6 +2,7 @@
 
 import { useId, useState, useTransition, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
+import { FormFooter, FormSection } from "@/components/ui/FormSection";
 import { IconTile } from "@/components/ui/IconTile";
 import { Modal } from "@/components/ui/Modal";
 import { SelectField, TextField } from "@/components/ui/Field";
@@ -17,9 +18,7 @@ import {
   type LeadImportResult,
   type LeadImportRow,
 } from "@/features/leads/types";
-import { cx } from "@/utils/cx";
 import type { ClientOption } from "./LeadImportPanel";
-import panel from "./LeadImportPanel.module.scss";
 import styles from "./AddLeadPanel.module.scss";
 
 type AddLeadPanelProps = {
@@ -82,81 +81,97 @@ export function AddLeadPanel({ clients, initialClientId, onAdd, onClose }: AddLe
     });
   };
 
+  const formId = `${id}-form`;
+  const clientOptions = [{ value: "", label: "Choose a client…" }, ...clients.map((c) => ({ value: c.id, label: c.name }))];
+
   return (
     <Modal
       open
       onClose={onClose}
       size="lg"
-      title="Add leads"
-      description="Enter leads one at a time. Each one appears on the chosen client’s portal Leads page, and the month’s total updates on its own."
+      title="Add new leads"
+      description="Enter leads one at a time. Each one shows on the client’s portal Leads page, and that month’s total updates automatically."
       icon={<IconTile icon="userPlus" tone="primary" size="lg" variant="solid" />}
-    >
-      <form className={styles.form} onSubmit={submit} noValidate>
-        <div className={styles.client}>
-          <label htmlFor={`${id}-client`} className={panel.stepTitle}>
-            Client
-          </label>
-          <select
-            id={`${id}-client`}
-            className={panel.select}
-            value={clientId}
-            onChange={(e) => (setClientId(e.target.value), setError(null))}
-            required
-          >
-            <option value="">Choose a client…</option>
-            {clients.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className={styles.grid}>
-          <SelectField id={`${id}-office`} label="Office" options={offices} value={lead.office} onChange={set("office")} />
-          <SelectField id={`${id}-month`} label="Month" options={months} value={lead.month} onChange={set("month")} />
-          <TextField id={`${id}-name`} label="Contact / Lead name *" value={lead.name} onChange={set("name")} placeholder="Jane Doe" autoComplete="off" />
-          <SelectField id={`${id}-channel`} label="Business connect" options={businessConnects} value={lead.channel} onChange={set("channel")} />
-          <TextField id={`${id}-phone`} label="Contact number" type="tel" value={lead.phone} onChange={set("phone")} placeholder="(503) 555-0100" autoComplete="off" />
-          <TextField id={`${id}-email`} label="Email" type="email" value={lead.email} onChange={set("email")} placeholder="jane@example.com" autoComplete="off" />
-          <SelectField id={`${id}-status`} label="Status" options={leadStatuses} value={lead.status} onChange={set("status")} />
-          <SelectField id={`${id}-stage`} label="Stage" options={leadStages} value={lead.stage} onChange={set("stage")} />
-          <SelectField id={`${id}-source`} label="Source" options={leadSources} value={lead.source} onChange={set("source")} />
-          <div className={styles.notes}>
-            <label htmlFor={`${id}-notes`} className={styles.label}>
-              Notes
-            </label>
-            <textarea id={`${id}-notes`} className={styles.textarea} rows={3} value={lead.notes} onChange={set("notes")} placeholder="Where you met, what they need…" />
-          </div>
-        </div>
-
-        {error && (
-          <p className={panel.error} role="alert">
-            <Icon name="alert" size={14} strokeWidth={2} /> {error}
-          </p>
-        )}
-
-        {added.length > 0 && (
-          <div className={cx(panel.result, panel.resultOk)} role="status">
-            <Icon name="checkCircle" size={18} strokeWidth={2} />
-            <span className={panel.resultText}>
-              Added <strong>{added[0].name}</strong> for {added[0].clientName}
-              {added.length > 1 && ` · ${added.length} leads added so far`}.
-            </span>
-            <Button size="sm" icon="eye" href={routes.admin.clientPortal(added[0].clientId).leads}>
-              See it in their portal
-            </Button>
-          </div>
-        )}
-
-        <footer className={panel.footer}>
+      footer={
+        <FormFooter
+          note={
+            added.length > 0 ? (
+              <span className={styles.count}>
+                <Icon name="checkDouble" size={14} strokeWidth={2} />
+                {added.length} {added.length === 1 ? "lead" : "leads"} added
+              </span>
+            ) : (
+              <>
+                <span className={styles.req}>*</span> Required
+              </>
+            )
+          }
+          status={
+            error
+              ? { tone: "error", content: error }
+              : added.length > 0
+                ? {
+                    tone: "success",
+                    content: (
+                      <>
+                        <strong>{added[0].name}</strong> was added for {added[0].clientName}.
+                      </>
+                    ),
+                    action: (
+                      <Button size="sm" icon="eye" href={routes.admin.clientPortal(added[0].clientId).leads}>
+                        View in portal
+                      </Button>
+                    ),
+                  }
+                : null
+          }
+        >
           <Button type="button" onClick={onClose}>
             {added.length ? "Done" : "Cancel"}
           </Button>
-          <Button type="submit" variant="primary" icon="plus" disabled={pending}>
-            {pending ? "Adding…" : client ? `Add lead to ${client.name}` : "Add lead"}
+          <Button type="submit" form={formId} variant="primary" icon="plus" disabled={pending}>
+            {pending ? "Adding…" : added.length ? "Add another lead" : "Add lead"}
           </Button>
-        </footer>
+        </FormFooter>
+      }
+    >
+      <form id={formId} onSubmit={submit} noValidate>
+        <FormSection icon="building" title="Client" description="The practice this lead came in for." columns={1}>
+          <SelectField
+            id={`${id}-client`}
+            label="Client"
+            required
+            options={clientOptions}
+            value={clientId}
+            onChange={(e) => (setClientId(e.target.value), setError(null))}
+          />
+        </FormSection>
+
+        <FormSection icon="user" title="Contact" description="Who the lead is and how to reach them.">
+          <FormSection.Wide>
+            <TextField id={`${id}-name`} label="Full name" required value={lead.name} onChange={set("name")} placeholder="Jane Doe" autoComplete="off" />
+          </FormSection.Wide>
+          <TextField id={`${id}-phone`} label="Phone number" type="tel" value={lead.phone} onChange={set("phone")} placeholder="(503) 555-0100" autoComplete="off" />
+          <TextField id={`${id}-email`} label="Email address" type="email" value={lead.email} onChange={set("email")} placeholder="jane@example.com" autoComplete="off" />
+        </FormSection>
+
+        <FormSection icon="target" title="Lead details" description="Where it came from and where it stands. Office, month and source carry over to the next lead.">
+          <SelectField id={`${id}-office`} label="Office" options={offices} value={lead.office} onChange={set("office")} />
+          <SelectField id={`${id}-month`} label="Month" options={months} value={lead.month} onChange={set("month")} />
+          <SelectField id={`${id}-source`} label="Source" options={leadSources} value={lead.source} onChange={set("source")} />
+          <SelectField id={`${id}-channel`} label="Business connect" options={businessConnects} value={lead.channel} onChange={set("channel")} />
+          <SelectField id={`${id}-status`} label="Status" options={leadStatuses} value={lead.status} onChange={set("status")} />
+          <SelectField id={`${id}-stage`} label="Stage" options={leadStages} value={lead.stage} onChange={set("stage")} />
+        </FormSection>
+
+        <FormSection icon="message" title="Notes" description="Optional context for the client’s team." columns={1}>
+          <div className={styles.notes}>
+            <label htmlFor={`${id}-notes`} className="sr-only">
+              Notes
+            </label>
+            <textarea id={`${id}-notes`} className={styles.textarea} rows={3} value={lead.notes} onChange={set("notes")} placeholder="Where you met, what they need, best time to call…" />
+          </div>
+        </FormSection>
       </form>
     </Modal>
   );

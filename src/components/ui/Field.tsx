@@ -8,16 +8,30 @@ type BaseProps = {
   hideLabel?: boolean;
   /** compact: small muted label used in filter bars. */
   labelStyle?: "default" | "compact";
+  /** Marks the label with a required asterisk and sets aria-required. */
+  required?: boolean;
+  /** Short helper text under the control. */
+  hint?: string;
   className?: string;
 };
 
-function FieldShell({ id, label, hideLabel, labelStyle = "default", className, children }: BaseProps & { children: ReactNode }) {
+function FieldShell({ id, label, hideLabel, labelStyle = "default", required, hint, className, children }: BaseProps & { children: ReactNode }) {
   return (
     <div className={cx(styles.shell, className)}>
       <label htmlFor={id} className={hideLabel ? "sr-only" : cx(styles.label, styles[labelStyle])}>
         {label}
+        {required && (
+          <span className={styles.required} aria-hidden="true">
+            *
+          </span>
+        )}
       </label>
       {children}
+      {hint && (
+        <span id={`${id}-hint`} className={styles.hint}>
+          {hint}
+        </span>
+      )}
     </div>
   );
 }
@@ -39,6 +53,8 @@ export function TextField({ type = "text", placeholder, defaultValue, value, onC
         type={type}
         className={styles.control}
         placeholder={placeholder}
+        aria-required={shell.required || undefined}
+        aria-describedby={shell.hint ? `${shell.id}-hint` : undefined}
         autoComplete={autoComplete}
         {...(onChange ? { value, onChange } : { defaultValue })}
       />
@@ -62,6 +78,8 @@ export function SelectField({ options, defaultValue, value, onChange, controlCla
       <select
         id={shell.id}
         className={cx(styles.control, styles.select, controlClassName)}
+        aria-required={shell.required || undefined}
+        aria-describedby={shell.hint ? `${shell.id}-hint` : undefined}
         {...(onChange ? { value, onChange } : { defaultValue })}
       >
         {options.map((option) => {

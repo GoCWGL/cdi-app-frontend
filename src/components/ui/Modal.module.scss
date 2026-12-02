@@ -1,87 +1,190 @@
 @use "abstracts" as *;
 
+$pad-x: var(--space-7);
+$pad-x-sm: var(--space-5);
+
 .dialog {
-  @include glass;
   width: min(100% - 2 * var(--space-4), 560px);
-  max-height: calc(100dvh - 2 * var(--space-6));
+  max-height: min(calc(100dvh - 2 * var(--space-6)), 860px);
   margin: auto;
   padding: 0;
-  overflow: auto;
-  background: var(--color-glass-strong);
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-2xl);
+  background: var(--color-surface);
   color: inherit;
-
-  &::backdrop {
-    background: rgba(15, 23, 42, 0.35);
-    backdrop-filter: blur(3px);
-  }
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 24px 60px -12px rgba(15, 23, 42, 0.28);
 
   &[open] {
-    animation: modal-in 180ms ease-out;
+    display: flex;
+    flex-direction: column;
+    animation: modal-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    &[open] {
+  &::backdrop {
+    background: rgba(15, 23, 42, 0.42);
+    backdrop-filter: blur(6px);
+    animation: backdrop-in 220ms ease-out;
+  }
+
+  @include reduced-motion {
+    &[open],
+    &::backdrop {
       animation: none;
     }
   }
 }
 
 .lg {
-  width: min(100% - 2 * var(--space-4), 720px);
+  width: min(100% - 2 * var(--space-4), 780px);
 }
 
-.body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-  padding: var(--space-6-5);
-
-  @media (max-width: 560px) {
-    padding: var(--space-4-5);
-  }
-}
+// ---- Header -------------------------------------------------------------
 
 .head {
+  flex: none;
   display: flex;
   align-items: flex-start;
-  gap: var(--space-3-5);
+  gap: var(--space-4);
+  padding: var(--space-6) $pad-x var(--space-5);
+  border-bottom: 1px solid var(--color-border-strong);
+  background:
+    radial-gradient(120% 140% at 0% 0%, #{tint(7%, transparent)} 0%, transparent 55%),
+    var(--color-surface);
+
+  @media (max-width: 560px) {
+    padding: var(--space-5) $pad-x-sm var(--space-4);
+  }
 }
 
 .headText {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-1-5);
+  padding-top: var(--space-0-5);
 }
 
 .title {
-  font-size: var(--font-size-17);
+  @include display-font;
+  font-size: var(--font-size-20);
   font-weight: var(--font-weight-semibold);
+  line-height: 1.2;
+  color: var(--color-text);
 }
 
 .sub {
-  font-size: var(--font-size-13);
+  max-width: 56ch;
+  font-size: var(--font-size-13-5);
+  line-height: 1.5;
   color: var(--color-text-muted);
 }
 
 .close {
   @include button-reset;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-sm);
-  font-size: var(--font-size-22);
-  line-height: 1;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
   color: var(--color-text-subtle);
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
 
   &:hover {
     background: var(--color-hover);
+    border-color: var(--color-border-dashed);
     color: var(--color-text);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+// ---- Body ---------------------------------------------------------------
+
+.content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-6) $pad-x;
+
+  @media (max-width: 560px) {
+    padding: var(--space-5) $pad-x-sm;
+  }
+
+  // Form controls in a popup: crisp white inputs on the solid surface.
+  :is(input:not([type="radio"], [type="checkbox"]), select, textarea) {
+    background-color: var(--color-surface);
+    border-color: var(--color-border-input);
+    border-radius: var(--radius-10);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+
+    &::placeholder {
+      color: var(--color-text-disabled);
+      opacity: 0.75;
+    }
+
+    &:hover:not(:focus) {
+      border-color: var(--color-border-dashed);
+    }
+
+    &:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 4px #{tint(14%, transparent)};
+    }
+  }
+
+  :is(input:not([type="radio"], [type="checkbox"]), select) {
+    height: 42px;
+  }
+
+  select {
+    appearance: none;
+    padding-right: var(--space-9);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6l6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px;
+  }
+}
+
+// ---- Footer -------------------------------------------------------------
+
+.footer {
+  flex: none;
+  padding: var(--space-4) $pad-x;
+  border-top: 1px solid var(--color-border-strong);
+  background: #f8fafc;
+
+  @media (max-width: 560px) {
+    padding: var(--space-3-5) $pad-x-sm;
   }
 }
 
 @keyframes modal-in {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.98);
+    transform: translateY(12px) scale(0.97);
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
   }
 }

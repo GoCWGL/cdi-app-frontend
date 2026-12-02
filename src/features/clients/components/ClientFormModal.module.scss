@@ -1,21 +1,112 @@
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4-5);
+@use "abstracts" as *;
+
+.req {
+  color: var(--color-primary);
 }
 
-.grid {
+// Contract summary under the plan fields.
+.term {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2-5) var(--space-3);
+  border: 1px dashed var(--color-border-dashed);
+  border-radius: var(--radius-10);
+  background: #f8fafc;
+  font-size: var(--font-size-13);
+  color: var(--color-text-muted);
+
+  > svg {
+    flex: none;
+    color: var(--color-text-subtle);
+  }
+
+  strong {
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text);
+  }
+}
+
+.termMonths {
+  margin-left: auto;
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-full);
+  background: #{tint(10%, white)};
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+  white-space: nowrap;
+}
+
+// Status choice cards.
+.statuses {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3-5);
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
 
-  @media (max-width: 560px) {
+  @media (max-width: 480px) {
     grid-template-columns: 1fr;
   }
 }
 
-.section {
+.statusOption {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2-5);
+  padding: var(--space-3) var(--space-3-5);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover {
+    border-color: var(--color-border-dashed);
+  }
+
+  &:has(:focus-visible) {
+    box-shadow: 0 0 0 4px #{tint(14%, transparent)};
+  }
+}
+
+.statusChecked {
+  border-color: var(--color-primary);
+  background: #{tint(5%, white)};
+
+  &:hover {
+    border-color: var(--color-primary);
+  }
+}
+
+.radio {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.statusText {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2-5);
+  gap: var(--space-0-5);
+}
+
+.statusName {
+  font-size: var(--font-size-13-5);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+}
+
+.statusHint {
+  font-size: var(--font-size-12);
+  line-height: 1.4;
+  color: var(--color-text-subtle);
 }

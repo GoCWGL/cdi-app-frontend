@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { cx } from "@/utils/cx";
+import { Icon } from "./Icon";
 import styles from "./Modal.module.scss";
 
 type ModalProps = {
@@ -12,6 +13,11 @@ type ModalProps = {
   /** Optional element shown left of the title, e.g. an icon tile. */
   icon?: ReactNode;
   size?: "md" | "lg";
+  /**
+   * Action bar pinned to the bottom while the body scrolls. Submit buttons
+   * here reach a form in the body through their `form` attribute.
+   */
+  footer?: ReactNode;
   children: ReactNode;
 };
 
@@ -19,7 +25,7 @@ type ModalProps = {
  * Popup dialog on the native <dialog>: it traps focus, closes on Escape and
  * on a click on the backdrop, and returns focus to the button that opened it.
  */
-export function Modal({ open, onClose, title, description, icon, size = "md", children }: ModalProps) {
+export function Modal({ open, onClose, title, description, icon, size = "md", footer, children }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
 
@@ -41,7 +47,7 @@ export function Modal({ open, onClose, title, description, icon, size = "md", ch
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       {open && (
-        <div className={styles.body}>
+        <>
           <header className={styles.head}>
             {icon}
             <div className={styles.headText}>
@@ -55,11 +61,12 @@ export function Modal({ open, onClose, title, description, icon, size = "md", ch
               )}
             </div>
             <button type="button" className={styles.close} onClick={onClose} aria-label="Close">
-              ×
+              <Icon name="close" size={16} strokeWidth={2} />
             </button>
           </header>
-          {children}
-        </div>
+          <div className={styles.content}>{children}</div>
+          {footer && <footer className={styles.footer}>{footer}</footer>}
+        </>
       )}
     </dialog>
   );

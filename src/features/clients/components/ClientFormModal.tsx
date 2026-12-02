@@ -2,14 +2,14 @@
 
 import { useId, useState, useTransition, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
+import { FormFooter, FormSection } from "@/components/ui/FormSection";
 import { SelectField, TextField, type SelectOption } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
 import { IconTile } from "@/components/ui/IconTile";
 import { Modal } from "@/components/ui/Modal";
 import { routes } from "@/config/routes";
-import panel from "@/features/client-success/components/LeadImportPanel.module.scss";
 import { cx } from "@/utils/cx";
-import { contractLengths, monthKey, monthKeyLabel, startMonthOptions } from "../lib/contract";
+import { contractLengths, contractStatus, monthKey, monthKeyLabel, startMonthOptions } from "../lib/contract";
 import { clientStatuses, type ClientAccount, type ClientInput, type ClientResult } from "../types";
 import styles from "./ClientFormModal.module.scss";
 
@@ -24,6 +24,11 @@ type ClientFormModalProps = {
 };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const statusHints: Record<(typeof clientStatuses)[number], string> = {
+  Onboarding: "Portal and campaigns are being set up.",
+  Active: "Campaigns are live and leads are coming in.",
+};
 
 const toInput = (c: ClientAccount | undefined, defaultPlan = ""): ClientInput => ({
   businessName: c?.businessName ?? "",
@@ -88,79 +93,102 @@ export function ClientFormModal({ open, onClose, plans, client, onSubmit }: Clie
     });
   };
 
+  const term = contractStatus({ startMonth: form.contractStart, months: Number(form.contractMonths) });
+  const formId = `${id}-form`;
+
   return (
     <Modal
       open={open}
       onClose={close}
       size="lg"
-      title={editing ? `Edit ${client?.businessName}` : "Add client"}
+      title={editing ? `Edit ${client?.businessName}` : "Add a new client"}
       description={
         editing
           ? "Changes show on the Clients page, Client Progress and the client’s portal. The portal address stays the same."
-          : "Create a client business and its portal. You can add their leads from Client Progress once it’s set up."
+          : "Create the client’s business profile and portal. You can add their leads from Client Progress once it’s set up."
       }
-      icon={<IconTile icon={editing ? "edit" : "userPlus"} tone="primary" size="lg" variant="solid" />}
-    >
-      <form className={styles.form} onSubmit={submit} noValidate>
-        <section className={styles.section}>
-          <h3 className={panel.stepTitle}>Client</h3>
-          <div className={styles.grid}>
-            <TextField id={`${id}-business`} label="Business name *" value={form.businessName} onChange={set("businessName")} placeholder="Lakeview Dental Group" autoComplete="off" />
-            <TextField id={`${id}-display`} label="Short name" value={form.displayName} onChange={set("displayName")} placeholder="Shown in the portal nav" autoComplete="off" />
-          </div>
-        </section>
-
-        <section className={styles.section}>
-          <h3 className={panel.stepTitle}>Primary contact</h3>
-          <div className={styles.grid}>
-            <TextField id={`${id}-contact`} label="Name *" value={form.contactName} onChange={set("contactName")} placeholder="Dr. Dana Reyes" autoComplete="off" />
-            <TextField id={`${id}-role`} label="Role" value={form.contactRole} onChange={set("contactRole")} placeholder="Owner" autoComplete="off" />
-            <TextField id={`${id}-email`} label="Email *" type="email" value={form.contactEmail} onChange={set("contactEmail")} placeholder="dana@practice.com" autoComplete="off" />
-          </div>
-        </section>
-
-        <section className={styles.section}>
-          <h3 className={panel.stepTitle}>Plan & contract</h3>
-          <div className={styles.grid}>
-            <SelectField id={`${id}-plan`} label="Plan" options={planOptions} value={form.planId} onChange={set("planId")} />
-            <SelectField id={`${id}-contract-start`} label="Contract starts" options={startOptions} value={form.contractStart} onChange={set("contractStart")} />
-            <SelectField id={`${id}-contract-months`} label="Contract length" options={lengthOptions} value={form.contractMonths} onChange={set("contractMonths")} />
-          </div>
-        </section>
-
-        <section className={styles.section}>
-          <h3 className={panel.stepTitle}>Status</h3>
-          <div className={styles.grid}>
-            <SelectField id={`${id}-status`} label="Status" hideLabel options={clientStatuses} value={form.status} onChange={set("status")} />
-          </div>
-        </section>
-
-        {error && (
-          <p className={panel.error} role="alert">
-            <Icon name="alert" size={14} strokeWidth={2} /> {error}
-          </p>
-        )}
-
-        {added && (
-          <div className={cx(panel.result, panel.resultOk)} role="status">
-            <Icon name="checkCircle" size={18} strokeWidth={2} />
-            <span className={panel.resultText}>
-              Added <strong>{added.businessName}</strong>. It’s now in the client list.
-            </span>
-            <Button size="sm" icon="eye" href={routes.admin.clientPortal(added.clientId).dashboard}>
-              View portal
-            </Button>
-          </div>
-        )}
-
-        <footer className={panel.footer}>
+      icon={<IconTile icon={editing ? "edit" : "building"} tone="primary" size="lg" variant="solid" />}
+      footer={
+        <FormFooter
+          note={<><span className={styles.req}>*</span> Required</>}
+          status={
+            error
+              ? { tone: "error", content: error }
+              : added
+                ? {
+                    tone: "success",
+                    content: (
+                      <>
+                        <strong>{added.businessName}</strong> was added to your client list.
+                      </>
+                    ),
+                    action: (
+                      <Button size="sm" icon="eye" href={routes.admin.clientPortal(added.clientId).dashboard}>
+                        View portal
+                      </Button>
+                    ),
+                  }
+                : null
+          }
+        >
           <Button type="button" onClick={close}>
             {added ? "Done" : "Cancel"}
           </Button>
-          <Button type="submit" variant="primary" icon={editing ? "check" : "plus"} disabled={pending}>
+          <Button type="submit" form={formId} variant="primary" icon={editing ? "check" : "plus"} disabled={pending}>
             {pending ? (editing ? "Saving…" : "Adding…") : editing ? "Save changes" : "Add client"}
           </Button>
-        </footer>
+        </FormFooter>
+      }
+    >
+      <form id={formId} onSubmit={submit} noValidate>
+        <FormSection icon="building" title="Business" description="How the practice appears in the CRM and its portal.">
+          <TextField id={`${id}-business`} label="Business name" required value={form.businessName} onChange={set("businessName")} placeholder="Lakeview Dental Group" autoComplete="off" />
+          <TextField id={`${id}-display`} label="Short name" value={form.displayName} onChange={set("displayName")} placeholder="Lakeview" hint="Shown in the portal navigation." autoComplete="off" />
+        </FormSection>
+
+        <FormSection icon="user" title="Primary contact" description="The person who signs in to the client portal.">
+          <TextField id={`${id}-contact`} label="Full name" required value={form.contactName} onChange={set("contactName")} placeholder="Dr. Dana Reyes" autoComplete="off" />
+          <TextField id={`${id}-role`} label="Role" value={form.contactRole} onChange={set("contactRole")} placeholder="Owner" autoComplete="off" />
+          <FormSection.Wide>
+            <TextField id={`${id}-email`} label="Email address" required type="email" value={form.contactEmail} onChange={set("contactEmail")} placeholder="dana@practice.com" autoComplete="off" />
+          </FormSection.Wide>
+        </FormSection>
+
+        <FormSection icon="receipt" title="Plan & contract" description="The outreach package and how long they’ve signed up for.">
+          <FormSection.Wide>
+            <SelectField id={`${id}-plan`} label="Package" options={planOptions} value={form.planId} onChange={set("planId")} />
+          </FormSection.Wide>
+          <SelectField id={`${id}-contract-start`} label="Contract starts" options={startOptions} value={form.contractStart} onChange={set("contractStart")} />
+          <SelectField id={`${id}-contract-months`} label="Contract length" options={lengthOptions} value={form.contractMonths} onChange={set("contractMonths")} />
+          {term && (
+            <FormSection.Wide>
+              <p className={styles.term}>
+                <Icon name="calendar" size={15} strokeWidth={2} />
+                <span>
+                  Runs <strong>{term.startLabel}</strong> through <strong>{term.endLabel}</strong>
+                </span>
+                <span className={styles.termMonths}>{term.total} months</span>
+              </p>
+            </FormSection.Wide>
+          )}
+        </FormSection>
+
+        <FormSection icon="checkCircle" title="Status" description="Where the client is in getting set up.">
+          <FormSection.Wide>
+            <fieldset className={styles.statuses}>
+              <legend className="sr-only">Status</legend>
+              {clientStatuses.map((status) => (
+                <label key={status} className={cx(styles.statusOption, form.status === status && styles.statusChecked)}>
+                  <input type="radio" name={`${id}-status`} value={status} checked={form.status === status} onChange={set("status")} className={styles.radio} />
+                  <span className={styles.statusText}>
+                    <span className={styles.statusName}>{status}</span>
+                    <span className={styles.statusHint}>{statusHints[status]}</span>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+          </FormSection.Wide>
+        </FormSection>
       </form>
     </Modal>
   );
