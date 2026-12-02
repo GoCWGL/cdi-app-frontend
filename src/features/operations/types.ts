@@ -89,10 +89,17 @@ export type WebsiteData = {
 export type DocStatus = "Signed" | "Awaiting signature" | "Viewed" | "Draft";
 export type DocKind = "Agreement" | "Proposal" | "Intake" | "Template" | "Policy";
 
+/** Who a document belongs to: one client's id, every client, or internal only. */
+export type DocAudience = string | typeof ALL_CLIENTS | null;
+export const ALL_CLIENTS = "all";
+
 export type CrmDocument = {
   id: string;
   name: string;
   kind: DocKind;
+  /** A client id, ALL_CLIENTS (shown in every portal), or null (internal, never in a portal). */
+  clientId: DocAudience;
+  /** Display name, filled in from the client list. */
   client: string;
   status: DocStatus;
   owner: string;

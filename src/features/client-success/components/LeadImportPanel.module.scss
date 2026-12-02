@@ -130,19 +130,48 @@
   }
 }
 
-.template {
-  @include button-reset;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
+.templateSlot {
   margin-left: auto;
-  font-size: var(--font-size-13);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-primary);
+}
 
-  &:hover {
-    text-decoration: underline;
+/* Collapsible list of the values each column accepts. */
+.allowed {
+  font-size: var(--font-size-12-5);
+  color: var(--color-text-muted);
+
+  summary {
+    cursor: pointer;
+    width: fit-content;
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-primary);
   }
+
+  dl {
+    display: grid;
+    gap: var(--space-1-5);
+    margin-top: var(--space-2);
+  }
+
+  div {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    gap: var(--space-2);
+
+    @media (max-width: 560px) {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+
+  dt {
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-secondary);
+  }
+}
+
+.allowedNote {
+  margin-top: var(--space-2);
+  color: var(--color-text-subtle);
 }
 
 .drop {

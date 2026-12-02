@@ -1,5 +1,7 @@
-import type { ClientProgressData, MediaLibraryData, OnboardingData } from "../types";
-import { mockClientProgress, mockMediaLibrary, mockOnboarding } from "./mock-data";
+import { getClients } from "@/features/clients/api/get-clients";
+import { ALL_CLIENTS } from "@/features/operations/types";
+import type { ClientProgressData, ClientProgressRow, MediaAsset, MediaLibraryData, OnboardingData, OutreachStats } from "../types";
+import { mockMediaLibrary, mockOnboarding, mockOutreach, mockProgressKpis } from "./mock-data";
 
 // TODO(api): replace with apiRequest calls via lib/api ("/onboarding", "/client-progress", "/media").
 
@@ -7,10 +9,61 @@ export async function getOnboarding(): Promise<OnboardingData> {
   return mockOnboarding;
 }
 
+/** A client added in the app has no outreach yet; its goal is set later. */
+const noOutreach: OutreachStats = {
+  specialty: "New client",
+  owner: "Unassigned",
+  eventsDone: 0,
+  eventsTarget: 0,
+  providerRelationships: 0,
+  referralPartners: 0,
+  newPartners: 0,
+  assetsDelivered: 0,
+  leadGoal: 0,
+  converted: 0,
+  health: "Needs attention",
+};
+
+/**
+ * One row per client on the Clients page, in the same order, with the same
+ * name and the same "leads this month" (which includes leads added here).
+ */
 export async function getClientProgress(): Promise<ClientProgressData> {
-  return mockClientProgress;
+  const clients = await getClients();
+  const rows: ClientProgressRow[] = clients.map((client) => {
+    const outreach = mockOutreach[client.id] ?? noOutreach;
+    return {
+      ...outreach,
+      specialty: client.status === "Onboarding" ? `${outreach.specialty} · onboarding` : outreach.specialty,
+      clientId: client.id,
+      practice: client.businessName,
+      leads: client.leadsThisMonth,
+      converted: Math.min(outreach.converted, client.leadsThisMonth),
+    };
+  });
+
+  const totalLeads = rows.reduce((sum, row) => sum + row.leads, 0);
+  const kpis = mockProgressKpis.map((kpi) => (kpi.label === "Leads generated" ? { ...kpi, value: String(totalLeads) } : kpi));
+  const monthLabel = new Date().toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+
+  return { monthLabel, kpis, clients: rows };
 }
 
+/** Every media file, with client names from the client list and folder counts from the files. */
 export async function getMediaLibrary(): Promise<MediaLibraryData> {
-  return mockMediaLibrary;
+  const names = new Map(clientsById(await getClients()));
+  const assets = mockMediaLibrary.assets.map((a) => ({
+    ...a,
+    client: a.clientId === ALL_CLIENTS ? "All clients" : a.clientId === null ? "Internal" : (names.get(a.clientId) ?? "Removed client"),
+  }));
+  const folders = mockMediaLibrary.folders.map((f) => ({ ...f, count: assets.filter((a) => a.folder === f.name).length }));
+  return { ...mockMediaLibrary, folders, assets };
 }
+
+/** One client's marketing files plus ones shared with every client; internal files never reach a portal. */
+export async function getClientMedia(clientId: string): Promise<MediaAsset[]> {
+  const { assets } = await getMediaLibrary();
+  return assets.filter((a) => a.clientId === clientId || a.clientId === ALL_CLIENTS);
+}
+
+const clientsById = (clients: { id: string; businessName: string }[]) => clients.map((c) => [c.id, c.businessName] as const);

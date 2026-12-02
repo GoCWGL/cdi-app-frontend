@@ -1,74 +1,9 @@
-import type { DashboardData, Kpi } from "../types";
+import type { DashboardData } from "../types";
 
-// Sample data from the design. Remove once the API is wired up.
+// Sample widgets not yet backed by another page. The KPIs, revenue chart and
+// pipeline are computed in get-dashboard.ts from the pages they summarise.
 
-const kpiMeta: Pick<Kpi, "icon" | "tone">[] = [
-  { icon: "target", tone: "info" },
-  { icon: "userPlus", tone: "violet" },
-  { icon: "briefcase", tone: "success" },
-  { icon: "dollar", tone: "primary" },
-  { icon: "receipt", tone: "warning" },
-  { icon: "trendUp", tone: "teal" },
-];
-
-const kpiSet = (rows: [string, string, string, string][]): Kpi[] =>
-  rows.map(([label, value, delta, sub], i) => ({ label, value, delta, sub, ...kpiMeta[i] }));
-
-export const mockDashboard: DashboardData = {
-  dateLabel: "Thursday, November 26",
-  kpis: {
-    "7d": kpiSet([
-      ["Total leads", "62", "+8%", "vs last week"],
-      ["New contacts", "17", "+3", "this week"],
-      ["Active clients", "37", "+2", "this week"],
-      ["Revenue", "$11,900", "+5%", "vs last week"],
-      ["Outstanding", "$6,400", "5 invoices", "due"],
-      ["Conversion", "17.9%", "-0.6 pts", "vs last week"],
-    ]),
-    "30d": kpiSet([
-      ["Total leads", "248", "+12%", "vs last month"],
-      ["New contacts", "64", "+9", "this month"],
-      ["Active clients", "37", "+4", "this month"],
-      ["Revenue", "$48,250", "+9.4%", "vs last month"],
-      ["Outstanding", "$6,400", "5 invoices", "due"],
-      ["Conversion", "18.4%", "+1.2 pts", "vs last month"],
-    ]),
-    "90d": kpiSet([
-      ["Total leads", "702", "+21%", "vs prior 90d"],
-      ["New contacts", "181", "+26", "this quarter"],
-      ["Active clients", "37", "+9", "this quarter"],
-      ["Revenue", "$134,250", "+14%", "vs prior 90d"],
-      ["Outstanding", "$6,400", "5 invoices", "due"],
-      ["Conversion", "17.6%", "+2.0 pts", "vs prior 90d"],
-    ]),
-  },
-  revenue: [
-    ["Dec", 28000],
-    ["Jan", 31000],
-    ["Feb", 30000],
-    ["Mar", 34000],
-    ["Apr", 36000],
-    ["May", 33000],
-    ["Jun", 38000],
-    ["Jul", 41000],
-    ["Aug", 40000],
-    ["Sep", 44000],
-    ["Oct", 46000],
-    ["Nov", 48250],
-  ].map(([month, amount]) => ({ month: month as string, amount: amount as number })),
-  revenueSummary: { total: "$48,250", change: "+9.4% vs October" },
-  pipeline: {
-    name: "Coaching Sales",
-    openDeals: 46,
-    conversion: "18.4%",
-    stages: [
-      { name: "New inquiry", count: 18, value: 42000 },
-      { name: "Discovery call", count: 11, value: 35500 },
-      { name: "Proposal sent", count: 7, value: 28000 },
-      { name: "Negotiation", count: 4, value: 19500 },
-      { name: "Won this month", count: 6, value: 24750, isWon: true },
-    ],
-  },
+export const mockDashboard: Pick<DashboardData, "sessions" | "tasks" | "activity" | "quickActions"> = {
   sessions: [
     { id: "s1", time: "9:30", day: "Today", title: "Leadership coaching · Session 6", who: "Maya Chen · Brightline Labs", type: "Video" },
     { id: "s2", time: "11:00", day: "Today", title: "Discovery call", who: "Jordan Ellis · New lead", type: "Call" },

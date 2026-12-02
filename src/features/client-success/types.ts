@@ -57,6 +57,9 @@ export type ClientProgressRow = {
   health: ProgressHealth;
 };
 
+/** The outreach part of a progress row, kept per client until the API exists. */
+export type OutreachStats = Omit<ClientProgressRow, "clientId" | "practice" | "leads">;
+
 export type ClientProgressData = {
   monthLabel: string;
   kpis: KpiItem[];
@@ -69,6 +72,10 @@ export type MediaAsset = {
   id: string;
   name: string;
   kind: MediaKind;
+  /** A client id, "all" (in every client's portal), or null (internal, never in a portal). */
+  clientId: string | null;
+  /** Display name, filled in from the client list. */
+  client: string;
   size: string;
   added: string;
   folder: string;

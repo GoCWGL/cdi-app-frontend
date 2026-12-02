@@ -1,7 +1,7 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import type { IconName } from "@/assets/icons/paths";
 import { SplitLayout } from "@/components/layout/SplitLayout";
 import { Toolbar, toolbarSearchClass } from "@/components/layout/Toolbar";
 import { Avatar } from "@/components/ui/Avatar";
@@ -11,38 +11,54 @@ import { Card } from "@/components/ui/Card";
 import { CardHeader } from "@/components/ui/CardHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconTile } from "@/components/ui/IconTile";
+import { SelectField } from "@/components/ui/Field";
 import { SearchField } from "@/components/ui/SearchField";
 import { Table } from "@/components/ui/Table";
 import type { Tone } from "@/components/ui/tone";
 import { UnderlineTabs } from "@/components/ui/UnderlineTabs";
-import type { CrmDocument, DocKind, DocStatus, DocumentsData } from "../types";
+import { routes } from "@/config/routes";
+import { docKindMeta, docStatusTone, needsSignature } from "../lib/document-meta";
+import { ALL_CLIENTS, type CrmDocument, type DocumentsData } from "../types";
 import styles from "./DocumentsWorkspace.module.scss";
 
 type View = "all" | "awaiting" | "signed" | "draft";
 
-const statusTone: Record<DocStatus, Tone> = { Signed: "success", "Awaiting signature": "warning", Viewed: "info", Draft: "neutral" };
-const kindMeta: Record<DocKind, { icon: IconName; tone: Tone }> = {
-  Agreement: { icon: "edit", tone: "primary" },
-  Proposal: { icon: "briefcase", tone: "violet" },
-  Intake: { icon: "clipboard", tone: "teal" },
-  Template: { icon: "copy", tone: "neutral" },
-  Policy: { icon: "shield", tone: "info" },
-};
 const ownerTone: Record<string, Tone> = { "Alex Morgan": "indigo", "Jamie Lee": "pink", "Riley Park": "green" };
 
 const inView: Record<View, (d: CrmDocument) => boolean> = {
   all: () => true,
-  awaiting: (d) => d.status === "Awaiting signature" || d.status === "Viewed",
+  awaiting: (d) => needsSignature(d.status),
   signed: (d) => d.status === "Signed",
   draft: (d) => d.status === "Draft",
 };
 
-export function DocumentsWorkspace({ documents, templates }: Pick<DocumentsData, "documents" | "templates">) {
+type DocumentsWorkspaceProps = Pick<DocumentsData, "documents" | "templates"> & {
+  /** Every client, for the client filter. */
+  clients: { id: string; name: string }[];
+};
+
+const ANY = "any";
+const INTERNAL = "internal";
+
+/** Admin documents for every client, filterable by client. */
+export function DocumentsWorkspace({ documents, templates, clients }: DocumentsWorkspaceProps) {
   const [view, setView] = useState<View>("all");
   const [query, setQuery] = useState("");
+  const [client, setClient] = useState(ANY);
+
+  const clientOptions = [
+    { value: ANY, label: "All clients" },
+    ...clients.map((c) => ({ value: c.id, label: c.name })),
+    { value: ALL_CLIENTS, label: "Shared with every client" },
+    { value: INTERNAL, label: "Internal only" },
+  ];
+  // A client's filter includes shared documents, since those are in their portal too.
+  const forClient = (d: CrmDocument) =>
+    client === ANY ||
+    (client === INTERNAL ? d.clientId === null : client === ALL_CLIENTS ? d.clientId === ALL_CLIENTS : d.clientId === client || d.clientId === ALL_CLIENTS);
 
   const q = query.trim().toLowerCase();
-  const searched = documents.filter((d) => !q || `${d.name} ${d.client}`.toLowerCase().includes(q));
+  const searched = documents.filter((d) => forClient(d) && (!q || `${d.name} ${d.client}`.toLowerCase().includes(q)));
   const shown = searched.filter(inView[view]);
   const count = (v: View) => searched.filter(inView[v]).length;
 
@@ -82,6 +98,7 @@ export function DocumentsWorkspace({ documents, templates }: Pick<DocumentsData,
       />
       <Toolbar className="u-rise u-delay-2">
         <SearchField id="doc-search" label="Search documents" placeholder="Search by name or client" value={query} onChange={(e) => setQuery(e.target.value)} className={toolbarSearchClass} />
+        <SelectField id="doc-client" label="Client" labelStyle="compact" options={clientOptions} value={client} onChange={(e) => setClient(e.target.value)} />
       </Toolbar>
       <Card padding="xs" className="u-rise u-delay-3">
         {shown.length === 0 ? (
@@ -105,16 +122,24 @@ export function DocumentsWorkspace({ documents, templates }: Pick<DocumentsData,
                 <tr key={d.id} className={styles.row}>
                   <td>
                     <span className={styles.doc}>
-                      <IconTile icon={kindMeta[d.kind].icon} tone={kindMeta[d.kind].tone} size="sm" />
+                      <IconTile icon={docKindMeta[d.kind].icon} tone={docKindMeta[d.kind].tone} size="sm" />
                       <span className={styles.stack}>
                         <span className={styles.strong}>{d.name}</span>
                         <span className={styles.sub}>{d.kind}</span>
                       </span>
                     </span>
                   </td>
-                  <td className={styles.secondary}>{d.client}</td>
+                  <td className={styles.secondary}>
+                    {d.clientId && d.clientId !== ALL_CLIENTS ? (
+                      <Link href={routes.admin.clientPortal(d.clientId).marketing} className={styles.clientLink} title="Open in their portal">
+                        {d.client}
+                      </Link>
+                    ) : (
+                      d.client
+                    )}
+                  </td>
                   <td>
-                    <Badge tone={statusTone[d.status]} size="sm">
+                    <Badge tone={docStatusTone[d.status]} size="sm">
                       {d.status}
                     </Badge>
                   </td>
@@ -124,7 +149,7 @@ export function DocumentsWorkspace({ documents, templates }: Pick<DocumentsData,
                   </td>
                   <td className={styles.muted}>{d.updated}</td>
                   <td className={styles.action}>
-                    {d.status === "Awaiting signature" || d.status === "Viewed" ? (
+                    {needsSignature(d.status) ? (
                       <Button size="sm" icon="send">
                         Remind
                       </Button>

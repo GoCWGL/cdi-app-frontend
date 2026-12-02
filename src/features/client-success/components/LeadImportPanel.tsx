@@ -11,7 +11,7 @@ import { routes } from "@/config/routes";
 import { monthBucket } from "@/features/leads/lib/lead-month";
 import type { LeadImportResult, LeadImportRow } from "@/features/leads/types";
 import { cx } from "@/utils/cx";
-import { leadsCsvTemplate, parseLeadsCsv, type ParsedLeads } from "../lib/parse-leads-csv";
+import { buildLeadsCsvTemplate, leadsCsvAllowedValues, leadsCsvColumns, parseLeadsCsv, type ParsedLeads } from "../lib/parse-leads-csv";
 import styles from "./LeadImportPanel.module.scss";
 
 export type ClientOption = { id: string; name: string };
@@ -27,7 +27,7 @@ const MAX_FILE_BYTES = 2 * 1024 * 1024;
 const PREVIEW_ROWS = 6;
 
 function downloadTemplate() {
-  const url = URL.createObjectURL(new Blob([leadsCsvTemplate], { type: "text/csv" }));
+  const url = URL.createObjectURL(new Blob([buildLeadsCsvTemplate()], { type: "text/csv;charset=utf-8" }));
   const a = document.createElement("a");
   a.href = url;
   a.download = "lead-import-template.csv";
@@ -131,10 +131,11 @@ export function LeadImportPanel({ clients, initialClientId, onImport, onClose }:
                   { value: "paste", label: "Paste" },
                 ]}
               />
-              <button type="button" className={styles.template} onClick={downloadTemplate}>
-                <Icon name="download" size={14} strokeWidth={2} />
-                Template
-              </button>
+              <span className={styles.templateSlot}>
+                <Button size="sm" icon="download" onClick={downloadTemplate}>
+                  Download CSV template
+                </Button>
+              </span>
             </div>
 
             {mode === "file" ? (
@@ -143,7 +144,7 @@ export function LeadImportPanel({ clients, initialClientId, onImport, onClose }:
                 <Icon name="file" size={22} />
                 <span className={styles.dropTitle}>{fileName ?? "Choose a CSV file"}</span>
                 <span className={styles.dropSub}>
-                  Columns: Office, Month ’26, Contact / Lead Name (required), Business Connect, Contact Number, Email, Status, Stage, Source, Notes
+                  Columns: {leadsCsvColumns.map((c) => (c === "Contact / Lead Name" ? `${c} (required)` : c)).join(", ")}
                 </span>
               </label>
             ) : (
@@ -167,6 +168,23 @@ export function LeadImportPanel({ clients, initialClientId, onImport, onClose }:
                 <Icon name="alert" size={14} strokeWidth={2} /> {parsed.error}
               </p>
             )}
+
+            <details className={styles.allowed}>
+              <summary>Allowed values</summary>
+              <dl>
+                {leadsCsvAllowedValues.map(({ column, values }) => (
+                  <div key={column}>
+                    <dt>{column}</dt>
+                    <dd>{values.join(", ")}</dd>
+                  </div>
+                ))}
+                <div>
+                  <dt>Month ’26</dt>
+                  <dd>Like “{monthBucket()}”, “December 2026” or “12/2026”. Left empty, it’s this month.</dd>
+                </div>
+              </dl>
+              <p className={styles.allowedNote}>Rows named “Example — …” are the template’s samples and are skipped on import.</p>
+            </details>
           </div>
         </li>
 
@@ -182,6 +200,11 @@ export function LeadImportPanel({ clients, initialClientId, onImport, onClose }:
                 {parsed.missingName > 0 && (
                   <Badge tone="warning" size="sm">
                     {parsed.missingName} without a name skipped
+                  </Badge>
+                )}
+                {!!parsed.examples && (
+                  <Badge tone="info" size="sm">
+                    {parsed.examples} example row{parsed.examples === 1 ? "" : "s"} skipped
                   </Badge>
                 )}
                 {!!parsed.badMonth && (

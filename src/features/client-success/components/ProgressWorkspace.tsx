@@ -35,9 +35,11 @@ export function ProgressWorkspace({ rows, clients, initialImport, onImport }: Pr
 
   return (
     <>
-      {open?.kind === "add" ? (
+      {/* Add leads is a popup over the page; the import stays an inline panel. */}
+      {open?.kind === "add" && (
         <AddLeadPanel key={`add-${open.clientId}`} clients={clients} initialClientId={open.clientId} onAdd={onImport} onClose={close} />
-      ) : open?.kind === "import" ? (
+      )}
+      {open?.kind === "import" ? (
         <LeadImportPanel key={`import-${open.clientId}`} clients={clients} initialClientId={open.clientId} onImport={onImport} onClose={close} />
       ) : (
         <Card padding="sm" className={`${styles.importCta} u-rise u-delay-2`}>
@@ -98,7 +100,7 @@ export function ProgressWorkspace({ rows, clients, initialImport, onImport }: Pr
                         <span key={g} aria-hidden="true" className={g < c.eventsDone ? styles.dotOn : styles.dot} />
                       ))}
                       <span className={styles.dotsLabel} aria-hidden="true">
-                        {c.eventsDone}/{c.eventsTarget}
+                        {c.eventsTarget ? `${c.eventsDone}/${c.eventsTarget}` : "—"}
                       </span>
                     </span>
                   </td>
@@ -116,7 +118,7 @@ export function ProgressWorkspace({ rows, clients, initialImport, onImport }: Pr
                     <span className={styles.meter}>
                       <ProgressBar value={leadPct} size="sm" delayMs={300 + i * 60} className={styles.bar} color={leadPct >= 100 ? "var(--tone-success-solid)" : undefined} />
                       <span className={styles.meterValue}>
-                        {c.leads}/{c.leadGoal}
+                        {c.leadGoal ? `${c.leads}/${c.leadGoal}` : `${c.leads} · no goal`}
                       </span>
                     </span>
                   </td>

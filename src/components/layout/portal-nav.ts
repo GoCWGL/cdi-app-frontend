@@ -14,6 +14,7 @@ export const portalMainItems: PortalNavItem[] = [
   { label: "Dashboard", route: "dashboard", icon: "dashboard" },
   { label: "Leads", route: "leads", icon: "target", badge: "8" },
   { label: "Announcements", route: "announcements", icon: "megaphone", badge: "2" },
+  { label: "Marketing", route: "marketing", icon: "image" },
   { label: "Memberships", route: "memberships", icon: "star" },
 ];
 

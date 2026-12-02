@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { routes } from "@/config/routes";
 import { getClientAccount } from "@/features/clients/api/get-clients";
 import { requireSession } from "@/lib/auth/session";
 import { addImportedLeads } from "../api/imported-leads";
@@ -68,6 +69,9 @@ export async function importLeads(clientId: string, rows: LeadImportRow[]): Prom
   addImportedLeads(account.id, leads);
   revalidatePath("/admin/clients/[clientId]/portal", "layout");
   revalidatePath("/client", "layout");
+  // This month's lead counts on Clients and Client Progress include these.
+  revalidatePath(routes.admin.clients);
+  revalidatePath(routes.admin.clientProgress);
 
   return { ok: true, imported: leads.length, skipped: rows.length - leads.length };
 }

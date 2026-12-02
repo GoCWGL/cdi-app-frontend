@@ -10,7 +10,7 @@ export async function EmailCampaignsScreen() {
   return (
     <>
       <PageHeader
-        breadcrumb={["Marketing & Automation", "Email Campaigns"]}
+        breadcrumb={["Operations", "Email Campaigns"]}
         title="Email Campaigns"
         description="Newsletters, launches and announcements to your contacts, with opens and clicks tracked back to each person."
         actions={

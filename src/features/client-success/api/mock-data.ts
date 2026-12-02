@@ -1,4 +1,4 @@
-import type { ClientProgressData, MediaLibraryData, OnboardingData } from "../types";
+import type { ClientProgressData, MediaLibraryData, OnboardingData, OutreachStats } from "../types";
 
 // Sample data that matches the dashboard's clients. Remove once the API is wired up.
 
@@ -63,22 +63,26 @@ export const mockOnboarding: OnboardingData = {
   ],
 };
 
-export const mockClientProgress: ClientProgressData = {
-  monthLabel: "November 2026",
-  kpis: [
-    { label: "Leads generated", value: "118", delta: "+14%", sub: "vs October", icon: "userPlus", tone: "primary" },
-    { label: "Lead conversion", value: "27%", delta: "+3 pts", sub: "leads → booked patients", icon: "trendUp", tone: "success" },
-    { label: "Community events", value: "9", delta: "of 10", sub: "planned this month", icon: "calendar", tone: "info" },
-    { label: "Referral partners", value: "46", delta: "+7", sub: "new this month", icon: "link", tone: "violet" },
-  ],
-  clients: [
-    { clientId: "lakeview-dental", practice: "Lakeview Dental Group", specialty: "Family dentistry · 3 offices", owner: "Alex Morgan", eventsDone: 3, eventsTarget: 3, providerRelationships: 22, referralPartners: 15, newPartners: 3, assetsDelivered: 4, leads: 42, leadGoal: 40, converted: 13, health: "On track" },
-    { clientId: "northpeak-physio", practice: "Northpeak Physiotherapy", specialty: "Physical therapy · 2 offices", owner: "Jamie Lee", eventsDone: 2, eventsTarget: 2, providerRelationships: 17, referralPartners: 12, newPartners: 2, assetsDelivered: 2, leads: 27, leadGoal: 30, converted: 8, health: "On track" },
-    { clientId: "brightwater-pediatrics", practice: "Brightwater Pediatrics", specialty: "Pediatrics · 2 offices", owner: "Alex Morgan", eventsDone: 2, eventsTarget: 2, providerRelationships: 14, referralPartners: 11, newPartners: 1, assetsDelivered: 3, leads: 31, leadGoal: 35, converted: 7, health: "Needs attention" },
-    { clientId: "summit-smiles", practice: "Summit Smiles Orthodontics", specialty: "Orthodontics · 1 office", owner: "Jamie Lee", eventsDone: 1, eventsTarget: 2, providerRelationships: 9, referralPartners: 6, newPartners: 1, assetsDelivered: 1, leads: 18, leadGoal: 25, converted: 4, health: "At risk" },
-    { clientId: "harbor-family-law", practice: "Harbor Family Law", specialty: "Family law · onboarding", owner: "Jamie Lee", eventsDone: 1, eventsTarget: 1, providerRelationships: 4, referralPartners: 2, newPartners: 2, assetsDelivered: 0, leads: 0, leadGoal: 10, converted: 0, health: "Needs attention" },
-  ],
+/**
+ * Sample outreach results per client id. Who the practice is, and its lead
+ * count, come from the client list so this page matches the Clients page.
+ */
+export const mockOutreach: Record<string, OutreachStats> = {
+  "lakeview-dental": { specialty: "Family dentistry", owner: "Alex Morgan", eventsDone: 3, eventsTarget: 3, providerRelationships: 22, referralPartners: 15, newPartners: 3, assetsDelivered: 4, leadGoal: 40, converted: 13, health: "On track" },
+  "northpeak-physio": { specialty: "Physical therapy", owner: "Jamie Lee", eventsDone: 2, eventsTarget: 2, providerRelationships: 17, referralPartners: 12, newPartners: 2, assetsDelivered: 2, leadGoal: 30, converted: 8, health: "On track" },
+  "brightwater-pediatrics": { specialty: "Pediatrics", owner: "Alex Morgan", eventsDone: 2, eventsTarget: 2, providerRelationships: 14, referralPartners: 11, newPartners: 1, assetsDelivered: 3, leadGoal: 35, converted: 7, health: "Needs attention" },
+  "summit-smiles": { specialty: "Orthodontics", owner: "Jamie Lee", eventsDone: 1, eventsTarget: 2, providerRelationships: 9, referralPartners: 6, newPartners: 1, assetsDelivered: 1, leadGoal: 25, converted: 4, health: "At risk" },
+  "harbor-family-law": { specialty: "Family law", owner: "Jamie Lee", eventsDone: 1, eventsTarget: 1, providerRelationships: 4, referralPartners: 2, newPartners: 2, assetsDelivered: 0, leadGoal: 10, converted: 0, health: "Needs attention" },
+  "riverside-chiro": { specialty: "Chiropractic", owner: "Alex Morgan", eventsDone: 0, eventsTarget: 2, providerRelationships: 3, referralPartners: 1, newPartners: 1, assetsDelivered: 2, leadGoal: 10, converted: 0, health: "On track" },
 };
+
+/** Month-level tiles; "Leads generated" is replaced with the live total. */
+export const mockProgressKpis: ClientProgressData["kpis"] = [
+  { label: "Leads generated", value: "0", delta: "this month", sub: "across all practices", icon: "userPlus", tone: "primary" },
+  { label: "Lead conversion", value: "27%", delta: "+3 pts", sub: "leads → booked patients", icon: "trendUp", tone: "success" },
+  { label: "Community events", value: "9", delta: "of 10", sub: "planned this month", icon: "calendar", tone: "info" },
+  { label: "Referral partners", value: "46", delta: "+7", sub: "new this month", icon: "link", tone: "violet" },
+];
 
 export const mockMediaLibrary: MediaLibraryData = {
   storage: {
@@ -91,24 +95,28 @@ export const mockMediaLibrary: MediaLibraryData = {
       { kind: "Audio", gb: 0.8 },
     ],
   },
+  // Folder file counts are worked out from the assets in get-client-success.ts.
   folders: [
-    { name: "Program materials", count: 48, tone: "primary" },
-    { name: "Session recordings", count: 112, tone: "violet" },
-    { name: "Worksheets", count: 36, tone: "teal" },
-    { name: "Brand assets", count: 24, tone: "amber" },
+    { name: "Print materials", count: 0, tone: "primary" },
+    { name: "Event photos", count: 0, tone: "violet" },
+    { name: "Videos", count: 0, tone: "teal" },
+    { name: "Brand assets", count: 0, tone: "amber" },
   ],
+  // clientId: whose marketing asset it is ("all" = every client, null = internal).
+  // The client name is looked up from the client list.
   assets: [
-    { id: "f1", name: "Leadership Foundations — Module 1.mp4", kind: "Video", size: "412 MB", added: "Nov 24", folder: "Program materials" },
-    { id: "f2", name: "Goal-setting worksheet.pdf", kind: "Document", size: "1.2 MB", added: "Nov 23", folder: "Worksheets" },
-    { id: "f3", name: "Welcome banner.png", kind: "Image", size: "840 KB", added: "Nov 22", folder: "Brand assets" },
-    { id: "f4", name: "Maya Chen — Session 5.mp4", kind: "Video", size: "286 MB", added: "Nov 19", folder: "Session recordings" },
-    { id: "f5", name: "Morning focus meditation.mp3", kind: "Audio", size: "18 MB", added: "Nov 18", folder: "Program materials" },
-    { id: "f6", name: "360° feedback template.docx", kind: "Document", size: "96 KB", added: "Nov 17", folder: "Worksheets" },
-    { id: "f7", name: "Coach headshot — Alex.jpg", kind: "Image", size: "2.4 MB", added: "Nov 15", folder: "Brand assets" },
-    { id: "f8", name: "Quarterly strategy deck.pdf", kind: "Document", size: "6.8 MB", added: "Nov 14", folder: "Program materials" },
-    { id: "f9", name: "Testimonial — Aisha Bello.mp4", kind: "Video", size: "154 MB", added: "Nov 12", folder: "Brand assets" },
-    { id: "f10", name: "Course cover — Founder Track.png", kind: "Image", size: "1.1 MB", added: "Nov 10", folder: "Brand assets" },
-    { id: "f11", name: "Values exercise.pdf", kind: "Document", size: "640 KB", added: "Nov 8", folder: "Worksheets" },
-    { id: "f12", name: "Podcast interview — Ep. 14.mp3", kind: "Audio", size: "42 MB", added: "Nov 5", folder: "Program materials" },
+    { id: "f1", name: "Lakeview new-patient brochure.pdf", kind: "Document", clientId: "lakeview-dental", client: "", size: "4.2 MB", added: "Nov 24", folder: "Print materials" },
+    { id: "f2", name: "Lakeview referral partner cards.pdf", kind: "Document", clientId: "lakeview-dental", client: "", size: "1.1 MB", added: "Nov 20", folder: "Print materials" },
+    { id: "f3", name: "Lakeview at the Fall health fair.jpg", kind: "Image", clientId: "lakeview-dental", client: "", size: "3.6 MB", added: "Nov 9", folder: "Event photos" },
+    { id: "f4", name: "Northpeak sports clinic flyer.pdf", kind: "Document", clientId: "northpeak-physio", client: "", size: "2.3 MB", added: "Nov 22", folder: "Print materials" },
+    { id: "f5", name: "Northpeak patient testimonial.mp4", kind: "Video", clientId: "northpeak-physio", client: "", size: "184 MB", added: "Nov 15", folder: "Videos" },
+    { id: "f6", name: "Brightwater health fair booth banner.png", kind: "Image", clientId: "brightwater-pediatrics", client: "", size: "6.4 MB", added: "Nov 26", folder: "Print materials" },
+    { id: "f7", name: "Brightwater back-to-school event.jpg", kind: "Image", clientId: "brightwater-pediatrics", client: "", size: "2.9 MB", added: "Sep 2", folder: "Event photos" },
+    { id: "f8", name: "Summit Smiles Invisalign promo.mp4", kind: "Video", clientId: "summit-smiles", client: "", size: "96 MB", added: "Nov 12", folder: "Videos" },
+    { id: "f9", name: "Riverside new-patient flyer.pdf", kind: "Document", clientId: "riverside-chiro", client: "", size: "1.8 MB", added: "Nov 28", folder: "Print materials" },
+    { id: "f10", name: "Harbor Family Law brochure draft.pdf", kind: "Document", clientId: "harbor-family-law", client: "", size: "3.1 MB", added: "Nov 21", folder: "Print materials" },
+    { id: "f11", name: "Champion co-branding logo pack.zip", kind: "Image", clientId: "all", client: "", size: "12 MB", added: "Oct 30", folder: "Brand assets" },
+    { id: "f12", name: "Community event photo guidelines.pdf", kind: "Document", clientId: "all", client: "", size: "640 KB", added: "Oct 14", folder: "Brand assets" },
+    { id: "f13", name: "Outreach manager training.mp4", kind: "Video", clientId: null, client: "", size: "412 MB", added: "Oct 2", folder: "Videos" },
   ],
 };

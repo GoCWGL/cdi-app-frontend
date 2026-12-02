@@ -46,8 +46,10 @@ export function TextField({ type = "text", placeholder, defaultValue, value, onC
   );
 }
 
+export type SelectOption = string | { value: string; label: string };
+
 type SelectFieldProps = BaseProps & {
-  options: readonly string[];
+  options: readonly SelectOption[];
   defaultValue?: string;
   value?: string;
   onChange?: (event: ChangeEvent<HTMLSelectElement>) => void;
@@ -62,11 +64,14 @@ export function SelectField({ options, defaultValue, value, onChange, controlCla
         className={cx(styles.control, styles.select, controlClassName)}
         {...(onChange ? { value, onChange } : { defaultValue })}
       >
-        {options.map((option) => (
-          <option key={option} value={option}>
-            {option}
-          </option>
-        ))}
+        {options.map((option) => {
+          const { value, label } = typeof option === "string" ? { value: option, label: option } : option;
+          return (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          );
+        })}
       </select>
     </FieldShell>
   );

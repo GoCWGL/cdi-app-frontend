@@ -1,5 +1,5 @@
-import { parseLeadMonth } from "@/features/leads/lib/lead-month";
-import type { LeadImportRow } from "@/features/leads/types";
+import { monthBucket, parseLeadMonth } from "@/features/leads/lib/lead-month";
+import { businessConnects, leadSources, leadStages, leadStatuses, offices, type LeadImportRow } from "@/features/leads/types";
 
 /** Splits CSV text into rows of cells, honoring quoted fields ("a, b" and "" escapes). */
 function parseCsv(text: string): string[][] {
@@ -70,6 +70,8 @@ export type ParsedLeads = {
   missingName: number;
   /** Rows whose month can't be read; they will be skipped. */
   badMonth?: number;
+  /** The template's "Example — …" sample rows; they will be skipped. */
+  examples?: number;
   /** Header names we could not map. */
   ignoredColumns: string[];
   error?: string;
@@ -92,12 +94,17 @@ export function parseLeadsCsv(text: string): ParsedLeads {
 
   let missingName = 0;
   let badMonth = 0;
+  let examples = 0;
   const rows: LeadImportRow[] = [];
   for (const cells of table.slice(1)) {
     const get = (field: keyof LeadImportRow) => (index[field] === undefined ? "" : (cells[index[field]] ?? "").trim());
     const name = get("name");
     if (!name) {
       missingName++;
+      continue;
+    }
+    if (EXAMPLE.test(name)) {
+      examples++;
       continue;
     }
     const monthCell = get("month");
@@ -119,11 +126,48 @@ export function parseLeadsCsv(text: string): ParsedLeads {
       notes: get("notes"),
     });
   }
-  return { rows, missingName, badMonth, ignoredColumns };
+  if (rows.length === 0 && examples > 0) {
+    return { rows, missingName, badMonth, examples, ignoredColumns, error: "Only the template’s example rows are here. Replace them with your leads." };
+  }
+  return { rows, missingName, badMonth, examples, ignoredColumns };
 }
 
-export const leadsCsvTemplate = [
-  "Office,Month '26,Contact / Lead Name,Business Connect,Contact Number,Email,Status,Stage,Source,Notes",
-  'Downtown,Nov 2026,Jane Doe,In person,(503) 555-0100,jane.doe@example.com,New,Inquiry,Community event,"Met at the winter health fair, wants a cleaning"',
-  "Westside,Nov 2026,John Roe,Phone call,(503) 555-0101,john.roe@example.com,Contacted,Follow-up,Referral partner,Referred by CoreFit Gym",
-].join("\n");
+/** Rows named like this in the template are samples: the import skips them, so a template left as-is adds nothing. */
+const EXAMPLE = /^example\b/i;
+
+export const leadsCsvColumns = [
+  "Office",
+  "Month '26",
+  "Contact / Lead Name",
+  "Business Connect",
+  "Contact Number",
+  "Email",
+  "Status",
+  "Stage",
+  "Source",
+  "Notes",
+] as const;
+
+const csvCell = (value: string) => (/[",\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value);
+
+/**
+ * The downloadable import template: the lead sheet's columns and two sample
+ * rows for this month, using the same values as the Add leads form.
+ */
+export function buildLeadsCsvTemplate(month = monthBucket()): string {
+  const rows = [
+    [offices[0], month, "Example — Jane Doe", "In person", "(503) 555-0100", "jane.doe@example.com", "New", "Inquiry", "Community event", "Met at the health fair, wants a cleaning. Delete this row."],
+    [offices[1], month, "Example — John Roe", "Phone call", "(503) 555-0101", "john.roe@example.com", "Contacted", "Follow-up", "Referral partner", "Referred by a partner gym. Delete this row."],
+  ];
+  // Leading BOM so Excel opens it as UTF-8 (keeps the em dash and curly quotes intact).
+  return "﻿" + [leadsCsvColumns, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+}
+
+/** Allowed values shown next to the upload box. */
+export const leadsCsvAllowedValues = [
+  { column: "Office", values: offices },
+  { column: "Business Connect", values: businessConnects },
+  { column: "Status", values: leadStatuses },
+  { column: "Stage", values: leadStages },
+  { column: "Source", values: leadSources },
+];

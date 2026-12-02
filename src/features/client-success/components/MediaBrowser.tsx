@@ -1,28 +1,25 @@
 "use client";
 
 import { useState } from "react";
-import type { IconName } from "@/assets/icons/paths";
 import { Toolbar, toolbarSearchClass } from "@/components/layout/Toolbar";
 import { Card } from "@/components/ui/Card";
 import { CardHeader } from "@/components/ui/CardHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Icon } from "@/components/ui/Icon";
 import { IconTile } from "@/components/ui/IconTile";
+import { SelectField } from "@/components/ui/Field";
 import { SearchField } from "@/components/ui/SearchField";
+import { ALL_CLIENTS } from "@/features/operations/types";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { toneClass, type Tone } from "@/components/ui/tone";
+import { toneClass } from "@/components/ui/tone";
 import { cx } from "@/utils/cx";
+import { mediaKindMeta } from "../lib/media-meta";
 import type { MediaKind, MediaLibraryData } from "../types";
 import styles from "./MediaBrowser.module.scss";
 
 type Filter = "all" | MediaKind;
 
-const kindMeta: Record<MediaKind, { icon: IconName; tone: Tone; color: string }> = {
-  Video: { icon: "video", tone: "violet", color: "var(--tone-violet-solid)" },
-  Image: { icon: "image", tone: "sky", color: "var(--tone-sky-solid)" },
-  Document: { icon: "file", tone: "primary", color: "var(--color-primary)" },
-  Audio: { icon: "play", tone: "teal", color: "var(--tone-teal-solid)" },
-};
+const kindMeta = mediaKindMeta;
 
 const filters: { value: Filter; label: string }[] = [
   { value: "all", label: "All" },
@@ -32,15 +29,39 @@ const filters: { value: Filter; label: string }[] = [
   { value: "Audio", label: "Audio" },
 ];
 
-/** Storage summary, folders and a filterable asset grid. */
-export function MediaBrowser({ storage, folders, assets }: MediaLibraryData) {
+const ANY = "any";
+const INTERNAL = "internal";
+
+type MediaBrowserProps = MediaLibraryData & {
+  /** Every client, for the client filter. */
+  clients: { id: string; name: string }[];
+};
+
+/** Storage summary, folders and an asset grid filterable by type, folder and client. */
+export function MediaBrowser({ storage, folders, assets, clients }: MediaBrowserProps) {
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
   const [folder, setFolder] = useState<string | null>(null);
+  const [client, setClient] = useState(ANY);
+
+  const clientOptions = [
+    { value: ANY, label: "All clients" },
+    ...clients.map((c) => ({ value: c.id, label: c.name })),
+    { value: ALL_CLIENTS, label: "Shared with every client" },
+    { value: INTERNAL, label: "Internal only" },
+  ];
+  // A client's filter includes shared files, since those are on their portal too.
+  const forClient = (clientId: string | null) =>
+    client === ANY ||
+    (client === INTERNAL ? clientId === null : client === ALL_CLIENTS ? clientId === ALL_CLIENTS : clientId === client || clientId === ALL_CLIENTS);
 
   const q = query.trim().toLowerCase();
   const shown = assets.filter(
-    (a) => (filter === "all" || a.kind === filter) && (!folder || a.folder === folder) && (!q || a.name.toLowerCase().includes(q)),
+    (a) =>
+      (filter === "all" || a.kind === filter) &&
+      (!folder || a.folder === folder) &&
+      forClient(a.clientId) &&
+      (!q || `${a.name} ${a.client}`.toLowerCase().includes(q)),
   );
   const usedPct = Math.round((storage.usedGb / storage.totalGb) * 100);
 
@@ -91,7 +112,8 @@ export function MediaBrowser({ storage, folders, assets }: MediaLibraryData) {
         className="u-rise u-delay-3"
         end={<SegmentedControl ariaLabel="File type" options={filters} value={filter} onChange={setFilter} size="sm" />}
       >
-        <SearchField id="media-search" label="Search files" placeholder="Search files" value={query} onChange={(e) => setQuery(e.target.value)} className={toolbarSearchClass} />
+        <SearchField id="media-search" label="Search files" placeholder="Search files or clients" value={query} onChange={(e) => setQuery(e.target.value)} className={toolbarSearchClass} />
+        <SelectField id="media-client" label="Client" labelStyle="compact" options={clientOptions} value={client} onChange={(e) => setClient(e.target.value)} />
         {folder && (
           <button type="button" className={styles.chip} onClick={() => setFolder(null)}>
             {folder} <span aria-hidden="true">×</span>
@@ -117,6 +139,9 @@ export function MediaBrowser({ storage, folders, assets }: MediaLibraryData) {
                 <div className={styles.assetBody}>
                   <span className={styles.assetName} title={asset.name}>
                     {asset.name}
+                  </span>
+                  <span className={styles.assetMeta} title={asset.client}>
+                    {asset.client}
                   </span>
                   <span className={styles.assetMeta}>
                     {asset.size} · {asset.added}

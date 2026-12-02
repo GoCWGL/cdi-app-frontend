@@ -6,6 +6,7 @@ export function portalRoutes(base: string) {
     dashboard: base,
     leads: `${base}/leads`,
     announcements: `${base}/announcements`,
+    marketing: `${base}/marketing`,
     memberships: `${base}/memberships`,
     settings: `${base}/settings`,
     profile: `${base}/profile`,

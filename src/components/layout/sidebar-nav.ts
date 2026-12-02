@@ -9,6 +9,8 @@ export type SidebarItem = {
   badge?: string;
   /** Locked on the Growth plan. */
   premium?: boolean;
+  /** Heading shown above the first item of each section; items of a section stay together. */
+  section?: string;
 };
 
 export type SidebarGroup = {
@@ -50,7 +52,6 @@ export const sidebarGroups: SidebarGroup[] = [
     items: [
       { label: "Clients", icon: "briefcase", href: routes.admin.clients },
       { label: "Client Progress", icon: "trendUp", href: routes.admin.clientProgress },
-      { label: "Media Library", icon: "image", href: routes.admin.mediaLibrary },
     ],
   },
   {
@@ -58,25 +59,26 @@ export const sidebarGroups: SidebarGroup[] = [
     short: "Operations",
     label: "Operations",
     icon: "checkSquare",
-    description: "Day-to-day business work",
+    description: "Planning, outreach and your website",
     items: [
-      { label: "Tasks", icon: "checkSquare", href: routes.admin.tasks, badge: "5" },
-      { label: "Calendar", icon: "calendar", href: routes.admin.calendar },
-      { label: "Forms", icon: "clipboard", href: routes.admin.forms },
-      { label: "Pages & Website", icon: "globe", href: routes.admin.website },
-      { label: "Documents", icon: "file", href: routes.admin.documents },
+      { section: "Planning", label: "Tasks", icon: "checkSquare", href: routes.admin.tasks, badge: "5" },
+      { section: "Planning", label: "Calendar", icon: "calendar", href: routes.admin.calendar },
+      { section: "Outreach", label: "Email Campaigns", icon: "mail", href: routes.admin.emailCampaigns },
+      { section: "Outreach", label: "SMS & Communications", icon: "message", href: routes.admin.messages },
+      { section: "Outreach", label: "Automations", icon: "zap", href: routes.admin.automations },
+      { section: "Website & forms", label: "Pages & Website", icon: "globe", href: routes.admin.website },
+      { section: "Website & forms", label: "Forms", icon: "clipboard", href: routes.admin.forms },
     ],
   },
   {
     id: "marketing",
     short: "Marketing",
-    label: "Marketing & Automation",
-    icon: "zap",
-    description: "Reach and nurture contacts",
+    label: "Marketing",
+    icon: "megaphone",
+    description: "Documents and brand assets",
     items: [
-      { label: "Email Campaigns", icon: "mail", href: routes.admin.emailCampaigns },
-      { label: "SMS & Communications", icon: "message", href: routes.admin.messages },
-      { label: "Automations", icon: "zap", href: routes.admin.automations },
+      { label: "Documents", icon: "file", href: routes.admin.documents },
+      { label: "Media Library", icon: "image", href: routes.admin.mediaLibrary },
     ],
   },
   {

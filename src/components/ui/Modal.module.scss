@@ -1,0 +1,87 @@
+@use "abstracts" as *;
+
+.dialog {
+  @include glass;
+  width: min(100% - 2 * var(--space-4), 560px);
+  max-height: calc(100dvh - 2 * var(--space-6));
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  background: var(--color-glass-strong);
+  color: inherit;
+
+  &::backdrop {
+    background: rgba(15, 23, 42, 0.35);
+    backdrop-filter: blur(3px);
+  }
+
+  &[open] {
+    animation: modal-in 180ms ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[open] {
+      animation: none;
+    }
+  }
+}
+
+.lg {
+  width: min(100% - 2 * var(--space-4), 720px);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-6-5);
+
+  @media (max-width: 560px) {
+    padding: var(--space-4-5);
+  }
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3-5);
+}
+
+.headText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.title {
+  font-size: var(--font-size-17);
+  font-weight: var(--font-weight-semibold);
+}
+
+.sub {
+  font-size: var(--font-size-13);
+  color: var(--color-text-muted);
+}
+
+.close {
+  @include button-reset;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-22);
+  line-height: 1;
+  color: var(--color-text-subtle);
+
+  &:hover {
+    background: var(--color-hover);
+    color: var(--color-text);
+  }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}

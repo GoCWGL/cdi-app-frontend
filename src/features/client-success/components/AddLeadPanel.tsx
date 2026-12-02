@@ -2,7 +2,8 @@
 
 import { useId, useState, useTransition, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
+import { IconTile } from "@/components/ui/IconTile";
+import { Modal } from "@/components/ui/Modal";
 import { SelectField, TextField } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
 import { routes } from "@/config/routes";
@@ -46,7 +47,10 @@ const emptyLead = (): Required<LeadImportRow> => ({
 
 type Added = { key: number; name: string; clientId: string; clientName: string };
 
-/** Enter one lead at a time for a chosen client. The client stays selected so several can be added in a row. */
+/**
+ * Popup to enter one lead at a time for a chosen client. Open while mounted;
+ * the client stays selected so several can be added in a row.
+ */
 export function AddLeadPanel({ clients, initialClientId, onAdd, onClose }: AddLeadPanelProps) {
   const id = useId();
   const [clientId, setClientId] = useState(initialClientId);
@@ -79,22 +83,14 @@ export function AddLeadPanel({ clients, initialClientId, onAdd, onClose }: AddLe
   };
 
   return (
-    <Card as="section" padding="lg" aria-labelledby={`${id}-title`} className={`${panel.panel} u-rise u-delay-2`}>
-      <header className={panel.head}>
-        <span className={panel.headIcon}>
-          <Icon name="userPlus" size={20} strokeWidth={2} />
-        </span>
-        <div className={panel.headText}>
-          <h2 id={`${id}-title`} className={panel.title}>
-            Add leads
-          </h2>
-          <p className={panel.sub}>Enter leads one at a time. Each one appears on the chosen client’s portal Leads page, and the month’s total updates on its own.</p>
-        </div>
-        <button type="button" className={panel.close} onClick={onClose} aria-label="Close add leads">
-          ×
-        </button>
-      </header>
-
+    <Modal
+      open
+      onClose={onClose}
+      size="lg"
+      title="Add leads"
+      description="Enter leads one at a time. Each one appears on the chosen client’s portal Leads page, and the month’s total updates on its own."
+      icon={<IconTile icon="userPlus" tone="primary" size="lg" variant="solid" />}
+    >
       <form className={styles.form} onSubmit={submit} noValidate>
         <div className={styles.client}>
           <label htmlFor={`${id}-client`} className={panel.stepTitle}>
@@ -162,6 +158,6 @@ export function AddLeadPanel({ clients, initialClientId, onAdd, onClose }: AddLe
           </Button>
         </footer>
       </form>
-    </Card>
+    </Modal>
   );
 }

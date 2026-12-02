@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useState, type CSSProperties, type ReactNode } from "react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Icon } from "@/components/ui/Icon";
@@ -152,14 +152,26 @@ export function Sidebar({ plan, workspace, user, accountAction }: SidebarProps) 
                     {locked && <Icon name="lock" size={14} strokeWidth={2} label="Available on Premium" />}
                   </>
                 );
-                return item.href && !locked ? (
-                  <Link key={item.label} href={item.href} aria-current={current ? "page" : undefined} className={className} style={style}>
-                    {content}
-                  </Link>
-                ) : (
-                  <span key={item.label} aria-disabled="true" title={locked ? "Available on Premium" : "Coming soon"} className={className} style={style}>
-                    {content}
-                  </span>
+                const link =
+                  item.href && !locked ? (
+                    <Link href={item.href} aria-current={current ? "page" : undefined} className={className} style={style}>
+                      {content}
+                    </Link>
+                  ) : (
+                    <span aria-disabled="true" title={locked ? "Available on Premium" : "Coming soon"} className={className} style={style}>
+                      {content}
+                    </span>
+                  );
+                const startsSection = item.section && item.section !== selected.items[i - 1]?.section;
+                return (
+                  <Fragment key={item.label}>
+                    {startsSection && (
+                      <span className={cx(styles.section, i === 0 && styles.sectionFirst)} style={style}>
+                        {item.section}
+                      </span>
+                    )}
+                    {link}
+                  </Fragment>
                 );
               })}
             </div>

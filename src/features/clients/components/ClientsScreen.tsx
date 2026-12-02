@@ -1,4 +1,3 @@
-import { PageHeader } from "@/components/layout/PageHeader";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -6,31 +5,46 @@ import { Card } from "@/components/ui/Card";
 import { avatarTone } from "@/components/ui/tone";
 import { Table } from "@/components/ui/Table";
 import { routes } from "@/config/routes";
+import {
+  getPackages,
+  getPaidByClient,
+} from "@/features/finance/api/get-finance";
+import { formatCurrency } from "@/utils/format/currency";
+import { addClient, updateClient } from "../actions/clients";
 import { getClients } from "../api/get-clients";
+import { contractStatus } from "../lib/contract";
+import { ClientsHeader } from "./ClientsHeader";
+import { EditClientButton } from "./EditClientButton";
+import type { ClientAccount } from "../types";
 import styles from "./ClientsScreen.module.scss";
 
 /** Admin list of client accounts, each with a link to view their portal. */
 export async function ClientsScreen() {
-  const clients = await getClients();
+  const [clients, packages, paid] = await Promise.all([
+    getClients(),
+    getPackages(),
+    getPaidByClient(),
+  ]);
+  const plans = packages.map((p) => ({
+    value: p.id,
+    label: `${p.name} · ${formatCurrency(p.price)} ${p.billing}`,
+  }));
   return (
     <>
-      <PageHeader
-        breadcrumb={["Clients", "Client portals"]}
-        title="Clients"
-        description="Every client business and their portal. Open a portal to see it exactly as the client does."
-      />
+      <ClientsHeader plans={plans} onAdd={addClient} />
       <Card padding="xs" className="u-rise u-delay-2">
-        <Table minWidth={760}>
+        <Table minWidth={1080}>
           <thead>
             <tr>
               <th>Client</th>
               <th>Primary contact</th>
               <th>Plan</th>
-              <th>Offices</th>
               <th>Leads this month</th>
+              <th>Total paid</th>
+              <th>Contract</th>
               <th>Status</th>
               <th>
-                <span className="sr-only">Portal</span>
+                <span className="sr-only">Actions</span>
               </th>
             </tr>
           </thead>
@@ -39,29 +53,71 @@ export async function ClientsScreen() {
               <tr key={client.id} className={styles.row}>
                 <td>
                   <span className={styles.client}>
-                    <Avatar name={client.businessName} initials={client.initials} tone={avatarTone(i + 4)} size="lg" />
+                    <Avatar
+                      name={client.businessName}
+                      initials={client.initials}
+                      tone={avatarTone(i + 4)}
+                      size="lg"
+                    />
                     <span className={styles.stack}>
                       <span className={styles.name}>{client.businessName}</span>
-                      <span className={styles.sub}>{client.id}</span>
+                      <span className={styles.sub}>{client.displayName}</span>
                     </span>
                   </span>
                 </td>
                 <td>
                   <span className={styles.stack}>
-                    <span>{client.primaryContact.name}</span>
-                    <span className={styles.sub}>{client.primaryContact.email}</span>
+                    <span>
+                      {client.primaryContact.name}
+                      <span className={styles.sub}>
+                        {" "}
+                        · {client.primaryContact.role}
+                      </span>
+                    </span>
+                    <span className={styles.sub}>
+                      {client.primaryContact.email}
+                    </span>
                   </span>
                 </td>
                 <td>{client.plan}</td>
-                <td>{client.offices}</td>
                 <td className={styles.strong}>{client.leadsThisMonth}</td>
                 <td>
-                  <Badge tone={client.status === "Active" ? "success" : "warning"}>{client.status}</Badge>
+                  <span className={styles.stack}>
+                    <span className={styles.strong}>
+                      {formatCurrency(paid.get(client.id)?.paid ?? 0)}
+                    </span>
+                    {(paid.get(client.id)?.pending ?? 0) > 0 && (
+                      <span className={styles.sub}>
+                        {formatCurrency(paid.get(client.id)!.pending)} pending
+                      </span>
+                    )}
+                  </span>
+                </td>
+                <td>
+                  <ContractCell contract={client.contract} />
+                </td>
+                <td>
+                  <Badge
+                    tone={client.status === "Active" ? "success" : "warning"}
+                  >
+                    {client.status}
+                  </Badge>
                 </td>
                 <td className={styles.action}>
-                  <Button href={routes.admin.clientPortal(client.id).dashboard} size="sm" icon="eye">
-                    View portal
-                  </Button>
+                  <span className={styles.actions}>
+                    <EditClientButton
+                      client={client}
+                      plans={plans}
+                      onUpdate={updateClient}
+                    />
+                    <Button
+                      href={routes.admin.clientPortal(client.id).dashboard}
+                      size="sm"
+                      icon="eye"
+                    >
+                      View portal
+                    </Button>
+                  </span>
                 </td>
               </tr>
             ))}
@@ -69,5 +125,24 @@ export async function ClientsScreen() {
         </Table>
       </Card>
     </>
+  );
+}
+
+/** Months left on the contract, with its length and dates underneath. */
+function ContractCell({ contract }: { contract: ClientAccount["contract"] }) {
+  const status = contract && contractStatus(contract);
+  if (!status) return <span className={styles.sub}>No contract</span>;
+  const headline = status.notStarted
+    ? `Starts ${status.startLabel}`
+    : status.remaining === 0
+      ? "Ended"
+      : `${status.remaining} month${status.remaining === 1 ? "" : "s"} left`;
+  return (
+    <span className={styles.stack}>
+      <span className={styles.strong}>{headline}</span>
+      <span className={styles.sub}>
+        {status.total}-month · {status.startLabel} – {status.endLabel}
+      </span>
+    </span>
   );
 }

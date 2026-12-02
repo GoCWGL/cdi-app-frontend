@@ -1,8 +1,6 @@
 import type { IconName } from "@/assets/icons/paths";
 import type { Tone } from "@/components/ui/tone";
 
-export type KpiRange = "7d" | "30d" | "90d";
-
 export type Kpi = {
   label: string;
   value: string;
@@ -54,9 +52,10 @@ export type QuickAction = { label: string; icon: IconName };
 
 export type DashboardData = {
   dateLabel: string;
-  kpis: Record<KpiRange, Kpi[]>;
+  /** Live figures computed from the other pages; no date range. */
+  kpis: Kpi[];
   revenue: RevenuePoint[];
-  revenueSummary: { total: string; change: string };
+  revenueSummary: { total: string; change: string; subtitle: string };
   pipeline: { name: string; openDeals: number; stages: PipelineStageSummary[]; conversion: string };
   sessions: UpcomingSession[];
   tasks: DashboardTask[];
