@@ -1,0 +1,120 @@
+@use "abstracts" as *;
+
+.importCta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  border-color: #{tint(18%, transparent)};
+  background:
+    linear-gradient(120deg, #{tint(9%, transparent)}, transparent 60%),
+    var(--color-glass);
+}
+
+.importText {
+  flex: 1 1 280px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.importTitle {
+  font-size: var(--font-size-15);
+  font-weight: var(--font-weight-semibold);
+}
+
+.importSub {
+  font-size: var(--font-size-13);
+  color: var(--color-text-muted);
+}
+
+.tableHead {
+  padding: var(--space-3-5) var(--space-3-5) var(--space-2);
+}
+
+.row:hover {
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  white-space: nowrap;
+}
+
+.strong {
+  font-weight: var(--font-weight-semibold);
+}
+
+.sub {
+  font-size: var(--font-size-12);
+  color: var(--color-text-subtle);
+}
+
+.new {
+  font-size: var(--font-size-12);
+  color: var(--tone-success-fg);
+}
+
+.num {
+  font-weight: var(--font-weight-semibold);
+}
+
+.dots {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.dot,
+.dotOn {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-full);
+}
+
+.dot {
+  border: 1.5px solid var(--color-border-dashed);
+}
+
+.dotOn {
+  background: var(--color-primary);
+  box-shadow: inset 0 0 0 3px #{tint(22%)};
+}
+
+.dotsLabel {
+  margin-left: var(--space-1);
+  font-size: var(--font-size-12);
+  color: var(--color-text-muted);
+}
+
+.meter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+}
+
+.bar {
+  width: 70px;
+}
+
+.meterValue {
+  font-size: var(--font-size-12-5);
+  font-weight: var(--font-weight-semibold);
+}
+
+.actions {
+  white-space: nowrap;
+  text-align: right;
+
+  > * + * {
+    margin-left: var(--space-1-5);
+  }
+}

@@ -1,0 +1,35 @@
+.tile {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.soft {
+  background: var(--tone-bg);
+  color: var(--tone-fg);
+}
+
+.solid {
+  background: var(--tone-solid);
+  color: var(--color-text-inverse);
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--tone-solid) 28%, transparent);
+}
+
+.sm {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-9);
+}
+
+.md {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-11);
+}
+
+.lg {
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-14);
+}

@@ -1,0 +1,84 @@
+@use "abstracts" as *;
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-4);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.statLabel {
+  font-size: var(--font-size-13);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+}
+
+.statValue {
+  @include display-font;
+  font-size: var(--font-size-26);
+  font-weight: var(--font-weight-semibold);
+}
+
+.statOf {
+  font-size: var(--font-size-16);
+  color: var(--color-text-subtle);
+}
+
+.statSub {
+  font-size: var(--font-size-12);
+  color: var(--color-text-subtle);
+}
+
+.row:hover {
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.strong {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--font-weight-semibold);
+}
+
+.sub {
+  font-size: var(--font-size-12);
+  color: var(--color-text-subtle);
+}
+
+.num {
+  font-weight: var(--font-weight-semibold);
+}
+
+.muted {
+  white-space: nowrap;
+  color: var(--color-text-muted);
+}
+
+.ok {
+  color: var(--tone-success-solid);
+}
+
+.warn {
+  color: var(--tone-warning-solid);
+}
+
+.action {
+  text-align: right;
+}

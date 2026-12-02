@@ -1,0 +1,94 @@
+@use "abstracts" as *;
+
+.row:hover {
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.campaign {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.strong {
+  font-weight: var(--font-weight-semibold);
+}
+
+.sub {
+  font-size: var(--font-size-12);
+  color: var(--color-text-subtle);
+}
+
+.secondary {
+  color: var(--color-text-secondary);
+}
+
+.muted {
+  white-space: nowrap;
+  color: var(--color-text-muted);
+}
+
+.rate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-semibold);
+}
+
+.rateBar {
+  width: 64px;
+}
+
+.latestName {
+  margin-top: var(--space-3);
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.4;
+}
+
+.funnel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3-5);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.funnelStep {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+}
+
+.funnelRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.funnelLabel {
+  font-size: var(--font-size-13);
+  color: var(--color-text-muted);
+}
+
+.funnelValue {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-semibold);
+}
+
+.funnelPct {
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-subtle);
+}

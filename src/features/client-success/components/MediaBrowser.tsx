@@ -1,0 +1,132 @@
+"use client";
+
+import { useState } from "react";
+import type { IconName } from "@/assets/icons/paths";
+import { Toolbar, toolbarSearchClass } from "@/components/layout/Toolbar";
+import { Card } from "@/components/ui/Card";
+import { CardHeader } from "@/components/ui/CardHeader";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Icon } from "@/components/ui/Icon";
+import { IconTile } from "@/components/ui/IconTile";
+import { SearchField } from "@/components/ui/SearchField";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { toneClass, type Tone } from "@/components/ui/tone";
+import { cx } from "@/utils/cx";
+import type { MediaKind, MediaLibraryData } from "../types";
+import styles from "./MediaBrowser.module.scss";
+
+type Filter = "all" | MediaKind;
+
+const kindMeta: Record<MediaKind, { icon: IconName; tone: Tone; color: string }> = {
+  Video: { icon: "video", tone: "violet", color: "var(--tone-violet-solid)" },
+  Image: { icon: "image", tone: "sky", color: "var(--tone-sky-solid)" },
+  Document: { icon: "file", tone: "primary", color: "var(--color-primary)" },
+  Audio: { icon: "play", tone: "teal", color: "var(--tone-teal-solid)" },
+};
+
+const filters: { value: Filter; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "Image", label: "Images" },
+  { value: "Video", label: "Videos" },
+  { value: "Document", label: "Docs" },
+  { value: "Audio", label: "Audio" },
+];
+
+/** Storage summary, folders and a filterable asset grid. */
+export function MediaBrowser({ storage, folders, assets }: MediaLibraryData) {
+  const [filter, setFilter] = useState<Filter>("all");
+  const [query, setQuery] = useState("");
+  const [folder, setFolder] = useState<string | null>(null);
+
+  const q = query.trim().toLowerCase();
+  const shown = assets.filter(
+    (a) => (filter === "all" || a.kind === filter) && (!folder || a.folder === folder) && (!q || a.name.toLowerCase().includes(q)),
+  );
+  const usedPct = Math.round((storage.usedGb / storage.totalGb) * 100);
+
+  return (
+    <>
+      <div className={styles.top}>
+        <Card className={`${styles.storage} u-rise u-delay-2`}>
+          <CardHeader title="Storage" subtitle={`${storage.usedGb} GB of ${storage.totalGb} GB used`} aside={<span className={styles.pct}>{usedPct}%</span>} />
+          <div className={styles.stacked} role="img" aria-label={`Storage used: ${storage.breakdown.map((b) => `${b.kind} ${b.gb} GB`).join(", ")}`}>
+            {storage.breakdown.map((b) => (
+              <span key={b.kind} style={{ width: `${(b.gb / storage.totalGb) * 100}%`, background: kindMeta[b.kind].color }} />
+            ))}
+          </div>
+          <ul className={styles.legend}>
+            {storage.breakdown.map((b) => (
+              <li key={b.kind}>
+                <span className={styles.swatch} style={{ background: kindMeta[b.kind].color }} />
+                {b.kind}s <strong>{b.gb} GB</strong>
+              </li>
+            ))}
+          </ul>
+        </Card>
+
+        <div className={styles.folders}>
+          {folders.map((f, i) => {
+            const on = folder === f.name;
+            return (
+              <button
+                key={f.name}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setFolder(on ? null : f.name)}
+                className={cx(styles.folder, on && styles.folderOn, "u-rise u-lift")}
+                style={{ animationDelay: `${180 + i * 60}ms` }}
+              >
+                <span className={cx(styles.folderIcon, toneClass(f.tone))}>
+                  <Icon name="folder" size={18} strokeWidth={2} />
+                </span>
+                <span className={styles.folderName}>{f.name}</span>
+                <span className={styles.folderCount}>{f.count} files</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <Toolbar
+        className="u-rise u-delay-3"
+        end={<SegmentedControl ariaLabel="File type" options={filters} value={filter} onChange={setFilter} size="sm" />}
+      >
+        <SearchField id="media-search" label="Search files" placeholder="Search files" value={query} onChange={(e) => setQuery(e.target.value)} className={toolbarSearchClass} />
+        {folder && (
+          <button type="button" className={styles.chip} onClick={() => setFolder(null)}>
+            {folder} <span aria-hidden="true">×</span>
+            <span className="sr-only">Clear folder filter</span>
+          </button>
+        )}
+      </Toolbar>
+
+      {shown.length === 0 ? (
+        <Card>
+          <EmptyState title="No files match" description="Try a different search, type or folder." />
+        </Card>
+      ) : (
+        <ul className={styles.grid}>
+          {shown.map((asset, i) => {
+            const meta = kindMeta[asset.kind];
+            return (
+              <li key={asset.id} className={cx(styles.asset, "u-rise u-lift")} style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
+                <div className={cx(styles.thumb, toneClass(meta.tone))}>
+                  <IconTile icon={meta.icon} tone={meta.tone} size="lg" variant="solid" />
+                  <span className={styles.kind}>{asset.kind}</span>
+                </div>
+                <div className={styles.assetBody}>
+                  <span className={styles.assetName} title={asset.name}>
+                    {asset.name}
+                  </span>
+                  <span className={styles.assetMeta}>
+                    {asset.size} · {asset.added}
+                  </span>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </>
+  );
+}

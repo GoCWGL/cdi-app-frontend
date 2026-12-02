@@ -1,0 +1,137 @@
+@use "abstracts" as *;
+
+.site {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.browser {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-hover);
+}
+
+.dots {
+  display: flex;
+  gap: 5px;
+
+  i {
+    width: 9px;
+    height: 9px;
+    border-radius: var(--radius-full);
+    background: var(--color-border-dashed);
+  }
+}
+
+.url {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: 1;
+  max-width: 360px;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  font-size: var(--font-size-12);
+  color: var(--color-text-muted);
+
+  svg {
+    color: var(--tone-success-solid);
+  }
+}
+
+.siteInfo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3-5);
+}
+
+.siteText {
+  flex: 1 1 200px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.domain {
+  @include display-font;
+  font-size: var(--font-size-20);
+  font-weight: var(--font-weight-semibold);
+}
+
+.siteSub {
+  font-size: var(--font-size-13);
+  color: var(--color-text-subtle);
+}
+
+.tableHead {
+  padding: var(--space-3-5) var(--space-3-5) var(--space-2);
+}
+
+.row:hover {
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.strong {
+  font-weight: var(--font-weight-semibold);
+}
+
+.path {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--font-size-12);
+  color: var(--color-text-subtle);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-medium);
+}
+
+.muted {
+  white-space: nowrap;
+  color: var(--color-text-muted);
+}
+
+.chart {
+  margin-top: var(--space-3-5);
+}
+
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2-5);
+  margin: var(--space-3-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  font-size: var(--font-size-13-5);
+
+  svg {
+    flex: none;
+    color: var(--tone-success-solid);
+  }
+}
+
+.checkWarn {
+  color: var(--color-text-secondary);
+
+  svg {
+    color: var(--tone-warning-solid);
+  }
+}

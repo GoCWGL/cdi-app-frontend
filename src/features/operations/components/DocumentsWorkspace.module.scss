@@ -1,0 +1,76 @@
+@use "abstracts" as *;
+
+.row:hover {
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.doc {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.strong {
+  font-weight: var(--font-weight-semibold);
+}
+
+.sub {
+  font-size: var(--font-size-12);
+  color: var(--color-text-subtle);
+}
+
+.secondary {
+  color: var(--color-text-secondary);
+}
+
+.muted {
+  white-space: nowrap;
+  color: var(--color-text-muted);
+}
+
+.action {
+  text-align: right;
+}
+
+.templates {
+  display: flex;
+  flex-direction: column;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.template {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2-5) 0;
+  border-top: 1px solid var(--color-border);
+
+  &:first-child {
+    border-top: 0;
+  }
+}
+
+.templateText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.templateName {
+  font-size: var(--font-size-13-5);
+  font-weight: var(--font-weight-semibold);
+}
+
+.templateUses {
+  font-size: var(--font-size-12);
+  color: var(--color-text-subtle);
+}

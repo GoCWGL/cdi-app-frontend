@@ -1,0 +1,102 @@
+import type { KpiItem } from "@/components/ui/KpiGrid";
+import type { Tone } from "@/components/ui/tone";
+
+// TODO(api): replace with Zod schemas once the CRM Server's endpoints exist.
+
+export type TaskPriority = "High" | "Medium" | "Low";
+export type TaskStatus = "To do" | "In progress" | "Waiting" | "Done";
+
+export type Task = {
+  id: string;
+  title: string;
+  relatedTo: string;
+  assignee: string;
+  due: string;
+  /** Drives the "Due today" / "Overdue" views. */
+  dueState: "overdue" | "today" | "upcoming" | "none";
+  priority: TaskPriority;
+  status: TaskStatus;
+  mine: boolean;
+};
+
+export type TasksData = { kpis: KpiItem[]; tasks: Task[] };
+
+export type EventKind = "Session" | "Discovery call" | "Internal" | "Workshop";
+
+export type CalendarEvent = {
+  id: string;
+  title: string;
+  who: string;
+  kind: EventKind;
+  /** 0 = Monday. */
+  day: number;
+  /** Decimal hours, e.g. 9.5 = 9:30. */
+  start: number;
+  end: number;
+  location: string;
+};
+
+export type BookingLink = { name: string; duration: string; booked: number; tone: Tone };
+
+export type CalendarData = {
+  /** Monday of the week shown, ISO date. */
+  weekStart: string;
+  /** Index of today within weekStart's week. */
+  todayIndex: number;
+  events: CalendarEvent[];
+  bookingLinks: BookingLink[];
+};
+
+export type FormStatus = "Live" | "Draft" | "Paused";
+
+export type CrmForm = {
+  id: string;
+  name: string;
+  purpose: string;
+  status: FormStatus;
+  views: number;
+  submissions: number;
+  lastSubmission: string;
+  placedOn: string;
+};
+
+export type FormSubmission = { id: string; who: string; form: string; when: string };
+
+export type FormsData = { kpis: KpiItem[]; forms: CrmForm[]; submissions: FormSubmission[] };
+
+export type PageKind = "Website" | "Landing page" | "Sales page";
+
+export type SitePage = {
+  id: string;
+  title: string;
+  path: string;
+  kind: PageKind;
+  status: "Published" | "Draft";
+  visits: number;
+  conversion: string;
+  updated: string;
+};
+
+export type WebsiteData = {
+  domain: string;
+  status: string;
+  visits: { label: string; value: number }[];
+  kpis: KpiItem[];
+  pages: SitePage[];
+  seo: { label: string; ok: boolean }[];
+};
+
+export type DocStatus = "Signed" | "Awaiting signature" | "Viewed" | "Draft";
+export type DocKind = "Agreement" | "Proposal" | "Intake" | "Template" | "Policy";
+
+export type CrmDocument = {
+  id: string;
+  name: string;
+  kind: DocKind;
+  client: string;
+  status: DocStatus;
+  owner: string;
+  updated: string;
+};
+
+export type DocumentsData = { kpis: KpiItem[]; documents: CrmDocument[]; templates: { name: string; uses: number }[] };

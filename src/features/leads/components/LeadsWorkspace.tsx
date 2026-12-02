@@ -21,7 +21,8 @@ const ALL_SOURCES = "All sources";
 
 /** Month tiles, filters and the expandable leads table. Filtering is client-side for now. */
 export function LeadsWorkspace({ months, leads, offices, statuses, sources }: LeadsData) {
-  const [month, setMonth] = useState("Nov 2026");
+  // Months arrive newest first after "All", so open on the latest month (where fresh imports land).
+  const [month, setMonth] = useState(() => months.find((m) => m.id !== "All")?.id ?? "All");
   const [office, setOffice] = useState(ALL_OFFICES);
   const [status, setStatus] = useState(ALL_STATUSES);
   const [source, setSource] = useState(ALL_SOURCES);
@@ -73,7 +74,7 @@ export function LeadsWorkspace({ months, leads, offices, statuses, sources }: Le
         <SelectField id="f-source" label="Source" labelStyle="compact" options={[ALL_SOURCES, ...sources]} value={source} onChange={(e) => setSource(e.target.value)} className={styles.selectField} />
         <span className={styles.spacer} />
         <span className={styles.count} aria-live="polite">
-          Showing {rows.length} sample leads
+          Showing {rows.length} leads
         </span>
       </section>
 

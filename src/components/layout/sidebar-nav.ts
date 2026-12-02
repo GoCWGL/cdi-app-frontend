@@ -49,9 +49,9 @@ export const sidebarGroups: SidebarGroup[] = [
     description: "Everything after the sale",
     items: [
       { label: "Clients", icon: "briefcase", href: routes.admin.clients },
-      { label: "Onboarding", icon: "checkCircle", badge: "3" },
-      { label: "Client Progress", icon: "trendUp" },
-      { label: "Media Library", icon: "file" },
+      { label: "Onboarding", icon: "checkCircle", href: routes.admin.onboarding, badge: "3" },
+      { label: "Client Progress", icon: "trendUp", href: routes.admin.clientProgress },
+      { label: "Media Library", icon: "image", href: routes.admin.mediaLibrary },
     ],
   },
   {
@@ -61,11 +61,11 @@ export const sidebarGroups: SidebarGroup[] = [
     icon: "checkSquare",
     description: "Day-to-day business work",
     items: [
-      { label: "Tasks", icon: "checkSquare", badge: "5" },
-      { label: "Calendar", icon: "calendar" },
-      { label: "Forms", icon: "clipboard" },
-      { label: "Pages & Website", icon: "globe" },
-      { label: "Documents", icon: "file" },
+      { label: "Tasks", icon: "checkSquare", href: routes.admin.tasks, badge: "5" },
+      { label: "Calendar", icon: "calendar", href: routes.admin.calendar },
+      { label: "Forms", icon: "clipboard", href: routes.admin.forms },
+      { label: "Pages & Website", icon: "globe", href: routes.admin.website },
+      { label: "Documents", icon: "file", href: routes.admin.documents },
     ],
   },
   {
@@ -75,9 +75,9 @@ export const sidebarGroups: SidebarGroup[] = [
     icon: "zap",
     description: "Reach and nurture contacts",
     items: [
-      { label: "Email Campaigns", icon: "mail" },
-      { label: "SMS & Communications", icon: "message" },
-      { label: "Automations", icon: "zap" },
+      { label: "Email Campaigns", icon: "mail", href: routes.admin.emailCampaigns },
+      { label: "SMS & Communications", icon: "message", href: routes.admin.messages },
+      { label: "Automations", icon: "zap", href: routes.admin.automations },
     ],
   },
   {
@@ -87,9 +87,9 @@ export const sidebarGroups: SidebarGroup[] = [
     icon: "receipt",
     description: "Get paid and track revenue",
     items: [
-      { label: "Products & Packages", icon: "tag" },
-      { label: "Invoices", icon: "receipt" },
-      { label: "Payments", icon: "card" },
+      { label: "Products & Packages", icon: "tag", href: routes.admin.products },
+      { label: "Invoices", icon: "receipt", href: routes.admin.invoices },
+      { label: "Payments", icon: "card", href: routes.admin.payments },
     ],
   },
 ];
@@ -106,9 +106,9 @@ export const accountGroup: SidebarGroup = {
   description: "Your profile and workspace settings",
   items: [
     { label: "Profile", icon: "user", href: routes.admin.profile },
-    { label: "Team Members", icon: "users" },
-    { label: "Roles & Permissions", icon: "shield" },
-    { label: "Integrations", icon: "plug" },
-    { label: "Settings", icon: "sliders" },
+    { label: "Team Members", icon: "users", href: routes.admin.team },
+    { label: "Roles & Permissions", icon: "shield", href: routes.admin.roles },
+    { label: "Integrations", icon: "plug", href: routes.admin.integrations },
+    { label: "Settings", icon: "sliders", href: routes.admin.settings },
   ],
 };

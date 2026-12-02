@@ -1,4 +1,4 @@
-import type { Lead, LeadsData, LeadSource, LeadStatus, Office } from "../types";
+import { leadSources, offices, type Lead, type LeadsData, type LeadSource, type LeadStatus, type Office } from "../types";
 
 // Sample data from the design. Remove once the API is wired up.
 
@@ -39,7 +39,7 @@ export const mockLeads: LeadsData = {
     { id: "Sep 2026", label: "September 2026", total: 35 },
   ],
   leads,
-  offices: ["Downtown", "Westside", "Northgate"],
+  offices: [...offices],
   statuses: ["New", "Contacted", "Booked", "No answer", "Not interested"],
-  sources: ["Facebook Ads", "Google Ads", "Website form", "Instagram", "Referral"],
+  sources: [...leadSources],
 };

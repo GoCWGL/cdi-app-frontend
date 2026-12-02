@@ -1,0 +1,350 @@
+@use "abstracts" as *;
+
+.calendar {
+  overflow: hidden;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4-5);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+
+.navButton {
+  @include button-reset;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-sm);
+  height: var(--control-sm);
+  border-radius: var(--radius-10);
+  color: var(--color-text-secondary);
+
+  &:hover {
+    background: var(--color-hover);
+  }
+}
+
+.range {
+  @include display-font;
+  margin-left: var(--space-2);
+  font-size: var(--font-size-17);
+  font-weight: var(--font-weight-semibold);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-12);
+  color: var(--color-text-muted);
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+  }
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.grid {
+  --hour: 52px;
+  display: grid;
+  grid-template-columns: 52px repeat(5, minmax(110px, 1fr)) repeat(2, minmax(70px, 0.6fr));
+  min-width: 760px;
+}
+
+.corner,
+.dayHead {
+  position: sticky;
+  top: 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.dayHead {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1-5);
+  padding: var(--space-2-5) var(--space-2-5);
+}
+
+.dayName {
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-subtle);
+}
+
+.dayNum {
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-semibold);
+}
+
+.dayHeadToday {
+  .dayName {
+    color: var(--color-primary);
+  }
+
+  .dayNum {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 26px;
+    height: 26px;
+    border-radius: var(--radius-full);
+    background: var(--color-primary);
+    color: var(--color-primary-contrast);
+    font-size: var(--font-size-13);
+  }
+}
+
+.times {
+  display: flex;
+  flex-direction: column;
+}
+
+.time {
+  height: var(--hour);
+  padding: var(--space-1) var(--space-2) 0 0;
+  font-size: var(--font-size-11);
+  text-align: right;
+  color: var(--color-text-subtle);
+}
+
+.day {
+  position: relative;
+  height: calc(var(--hour) * 10);
+  border-left: 1px solid var(--color-border);
+  background-image: linear-gradient(to bottom, var(--color-border) 1px, transparent 1px);
+  background-size: 100% var(--hour);
+}
+
+.weekend {
+  background-color: rgba(15, 23, 42, 0.018);
+}
+
+.today {
+  background-color: #{tint(4%, transparent)};
+}
+
+.event {
+  @include button-reset;
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  margin-top: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  overflow: hidden;
+  padding: var(--space-1) var(--space-2);
+  border-left: 3px solid var(--tone-solid);
+  border-radius: var(--radius-sm);
+  background: var(--tone-bg);
+  text-align: left;
+  color: var(--tone-fg);
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-raised);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.eventOn {
+  box-shadow: 0 0 0 2px var(--tone-solid);
+}
+
+.eventTitle {
+  @include truncate;
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-semibold);
+}
+
+.eventMeta {
+  @include truncate;
+  font-size: var(--font-size-11);
+  opacity: 0.85;
+}
+
+.now {
+  position: absolute;
+  left: -1px;
+  right: 0;
+  height: 2px;
+  background: var(--color-primary);
+  pointer-events: none;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: -5px;
+    width: 10px;
+    height: 10px;
+    border-radius: var(--radius-full);
+    background: var(--color-primary);
+  }
+}
+
+.agenda {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-3-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agendaItem {
+  @include button-reset;
+  display: flex;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2-5) var(--space-3);
+  border-left: 3px solid var(--tone-solid);
+  border-radius: var(--radius-10);
+  background: var(--color-glass-strong);
+  text-align: left;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: var(--color-surface);
+  }
+}
+
+.agendaTime {
+  flex: none;
+  width: 56px;
+  font-size: var(--font-size-12-5);
+  font-weight: var(--font-weight-semibold);
+  color: var(--tone-fg);
+}
+
+.agendaText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.agendaTitle {
+  font-size: var(--font-size-13-5);
+  font-weight: var(--font-weight-semibold);
+}
+
+.agendaWho {
+  @include truncate;
+  font-size: var(--font-size-12);
+  color: var(--color-text-subtle);
+}
+
+.details {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: var(--space-2-5) var(--space-3);
+  margin: var(--space-3-5) 0 0;
+  font-size: var(--font-size-13-5);
+
+  dt {
+    font-size: var(--font-size-12);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-subtle);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.kind {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+
+.detailActions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2-5) 0;
+  border-top: 1px solid var(--color-border);
+
+  &:first-child {
+    border-top: 0;
+  }
+}
+
+.linkText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.linkName {
+  font-size: var(--font-size-13-5);
+  font-weight: var(--font-weight-semibold);
+}
+
+.linkSub {
+  font-size: var(--font-size-12);
+  color: var(--color-text-subtle);
+}
+
+.linkCount {
+  @include display-font;
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-semibold);
+}
+
+.copy {
+  @include button-reset;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-subtle);
+
+  &:hover {
+    background: var(--color-hover);
+    color: var(--color-text);
+  }
+}

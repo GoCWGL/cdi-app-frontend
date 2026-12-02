@@ -1,0 +1,89 @@
+import type { IconName } from "@/assets/icons/paths";
+import type { KpiItem } from "@/components/ui/KpiGrid";
+import type { Tone } from "@/components/ui/tone";
+
+// TODO(api): replace with Zod schemas once the CRM Server's endpoints exist.
+
+export type OnboardingHealth = "On track" | "At risk" | "Stalled";
+
+export type OnboardingStep = { label: string; done: boolean };
+
+/** A health practice being set up on Champion's outreach and lead-generation service. */
+export type OnboardingClient = {
+  /** Client account id, used for the portal link and the first lead import. */
+  clientId: string;
+  practice: string;
+  specialty: string;
+  contact: string;
+  territory: string;
+  /** Champion outreach manager. */
+  owner: string;
+  startedOn: string;
+  launchBy: string;
+  health: OnboardingHealth;
+  nextStep: string;
+  steps: OnboardingStep[];
+};
+
+export type ActivityEvent = { id: string; who: string; what: string; when: string; tone: Tone };
+
+export type OnboardingTemplateStep = { label: string; detail: string; day: string; icon: IconName };
+
+export type OnboardingData = {
+  kpis: KpiItem[];
+  clients: OnboardingClient[];
+  template: OnboardingTemplateStep[];
+  activity: ActivityEvent[];
+};
+
+export type ProgressHealth = "On track" | "Needs attention" | "At risk";
+
+/** One practice's outreach results for the current month. */
+export type ClientProgressRow = {
+  clientId: string;
+  practice: string;
+  specialty: string;
+  owner: string;
+  eventsDone: number;
+  eventsTarget: number;
+  /** Local health businesses we maintain a relationship with. */
+  providerRelationships: number;
+  referralPartners: number;
+  newPartners: number;
+  assetsDelivered: number;
+  leads: number;
+  leadGoal: number;
+  converted: number;
+  health: ProgressHealth;
+};
+
+export type CommunityEvent = { id: string; title: string; host: string; date: string; practice: string; tone: Tone };
+
+export type Milestone = { id: string; client: string; title: string; when: string; tone: Tone };
+
+export type ClientProgressData = {
+  monthLabel: string;
+  kpis: KpiItem[];
+  clients: ClientProgressRow[];
+  events: CommunityEvent[];
+  milestones: Milestone[];
+};
+
+export type MediaKind = "Image" | "Video" | "Document" | "Audio";
+
+export type MediaAsset = {
+  id: string;
+  name: string;
+  kind: MediaKind;
+  size: string;
+  added: string;
+  folder: string;
+};
+
+export type MediaFolder = { name: string; count: number; tone: Tone };
+
+export type MediaLibraryData = {
+  storage: { usedGb: number; totalGb: number; breakdown: { kind: MediaKind; gb: number }[] };
+  folders: MediaFolder[];
+  assets: MediaAsset[];
+};

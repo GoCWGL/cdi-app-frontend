@@ -1,0 +1,178 @@
+@use "abstracts" as *;
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.storage {
+  flex: 1 1 300px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3-5);
+}
+
+.pct {
+  @include display-font;
+  font-size: var(--font-size-22);
+  font-weight: var(--font-weight-semibold);
+}
+
+.stacked {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-track);
+
+  span {
+    height: 100%;
+  }
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-12-5);
+  color: var(--color-text-muted);
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+  }
+
+  strong {
+    color: var(--color-text);
+  }
+}
+
+.swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+}
+
+.folders {
+  flex: 2 1 480px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-3);
+}
+
+.folder {
+  @include button-reset;
+  @include glass(var(--radius-lg));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  text-align: left;
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.folderOn {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px #{tint(14%, transparent)}, var(--shadow-glass);
+}
+
+.folderIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: var(--space-2);
+  border-radius: var(--radius-11);
+  background: var(--tone-bg);
+  color: var(--tone-fg);
+}
+
+.folderName {
+  font-size: var(--font-size-13-5);
+  font-weight: var(--font-weight-semibold);
+}
+
+.folderCount {
+  font-size: var(--font-size-12);
+  color: var(--color-text-subtle);
+}
+
+.chip {
+  @include button-reset;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  height: var(--control-sm);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-full);
+  background: tint(12%);
+  font-size: var(--font-size-13);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.asset {
+  @include glass(var(--radius-lg));
+  overflow: hidden;
+}
+
+.thumb {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 120px;
+  background:
+    radial-gradient(120px 90px at 20% 20%, rgba(255, 255, 255, 0.7), transparent 70%),
+    linear-gradient(135deg, var(--tone-bg), color-mix(in srgb, var(--tone-solid) 22%, var(--tone-bg)));
+}
+
+.kind {
+  position: absolute;
+  top: var(--space-2-5);
+  left: var(--space-2-5);
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.85);
+  font-size: var(--font-size-11);
+  font-weight: var(--font-weight-semibold);
+  color: var(--tone-fg);
+}
+
+.assetBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  padding: var(--space-3) var(--space-3-5) var(--space-3-5);
+}
+
+.assetName {
+  @include truncate;
+  font-size: var(--font-size-13-5);
+  font-weight: var(--font-weight-semibold);
+}
+
+.assetMeta {
+  font-size: var(--font-size-12);
+  color: var(--color-text-subtle);
+}

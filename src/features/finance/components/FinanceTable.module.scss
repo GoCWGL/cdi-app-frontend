@@ -1,0 +1,48 @@
+.row:hover {
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.strong {
+  font-weight: var(--font-weight-semibold);
+}
+
+.sub {
+  font-size: var(--font-size-12);
+  color: var(--color-text-subtle);
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--font-size-12-5);
+  font-weight: var(--font-weight-semibold);
+}
+
+.muted {
+  white-space: nowrap;
+  color: var(--color-text-muted);
+}
+
+.danger {
+  font-weight: var(--font-weight-semibold);
+  color: var(--tone-danger-fg);
+}
+
+.right {
+  text-align: right;
+}
+
+.amount {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-semibold);
+}
+
+.total {
+  font-size: var(--font-size-13);
+  color: var(--color-text-muted);
+}

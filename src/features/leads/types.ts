@@ -2,7 +2,26 @@ export type LeadStatus = "New" | "Contacted" | "Booked" | "No answer" | "Not int
 
 export type Office = "Downtown" | "Westside" | "Northgate";
 
-export type LeadSource = "Facebook Ads" | "Google Ads" | "Website form" | "Instagram" | "Referral";
+export type LeadSource =
+  | "Facebook Ads"
+  | "Google Ads"
+  | "Website form"
+  | "Instagram"
+  | "Referral"
+  | "Community event"
+  | "Referral partner";
+
+export const leadSources: readonly LeadSource[] = [
+  "Facebook Ads",
+  "Google Ads",
+  "Website form",
+  "Instagram",
+  "Referral",
+  "Community event",
+  "Referral partner",
+];
+
+export const offices: readonly Office[] = ["Downtown", "Westside", "Northgate"];
 
 export type Lead = {
   id: string;
@@ -33,3 +52,16 @@ export type LeadsData = {
   statuses: LeadStatus[];
   sources: LeadSource[];
 };
+
+/** One row of an admin's lead import, before it becomes a Lead. */
+export type LeadImportRow = {
+  name: string;
+  email?: string;
+  phone?: string;
+  source?: string;
+  office?: string;
+  channel?: string;
+  notes?: string;
+};
+
+export type LeadImportResult = { ok: true; imported: number; skipped: number } | { ok: false; error: string };
