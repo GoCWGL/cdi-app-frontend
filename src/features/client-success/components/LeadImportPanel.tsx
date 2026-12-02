@@ -8,7 +8,8 @@ import { Icon } from "@/components/ui/Icon";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Table } from "@/components/ui/Table";
 import { routes } from "@/config/routes";
-import type { LeadImportResult, LeadImportRow } from "@/features/leads";
+import { monthBucket } from "@/features/leads/lib/lead-month";
+import type { LeadImportResult, LeadImportRow } from "@/features/leads/types";
 import { cx } from "@/utils/cx";
 import { leadsCsvTemplate, parseLeadsCsv, type ParsedLeads } from "../lib/parse-leads-csv";
 import styles from "./LeadImportPanel.module.scss";
@@ -141,7 +142,9 @@ export function LeadImportPanel({ clients, initialClientId, onImport, onClose }:
                 <input type="file" accept=".csv,text/csv,.tsv,text/tab-separated-values" className="sr-only" onChange={onFile} />
                 <Icon name="file" size={22} />
                 <span className={styles.dropTitle}>{fileName ?? "Choose a CSV file"}</span>
-                <span className={styles.dropSub}>Columns: Name (required), Email, Phone, Source, Office, Channel, Notes</span>
+                <span className={styles.dropSub}>
+                  Columns: Office, Month ’26, Contact / Lead Name (required), Business Connect, Contact Number, Email, Status, Stage, Source, Notes
+                </span>
               </label>
             ) : (
               <>
@@ -154,7 +157,7 @@ export function LeadImportPanel({ clients, initialClientId, onImport, onClose }:
                   rows={5}
                   value={pasted}
                   onChange={(e) => onPaste(e.target.value)}
-                  placeholder={"Name,Email,Phone,Source\nJane Doe,jane@example.com,(503) 555-0100,Community event"}
+                  placeholder={"Office,Month '26,Contact / Lead Name,Business Connect,Contact Number,Email,Status,Stage,Source,Notes\nDowntown,Nov 2026,Jane Doe,In person,(503) 555-0100,jane@example.com,New,Inquiry,Community event,Met at the health fair"}
                 />
               </>
             )}
@@ -181,24 +184,39 @@ export function LeadImportPanel({ clients, initialClientId, onImport, onClose }:
                     {parsed.missingName} without a name skipped
                   </Badge>
                 )}
+                {!!parsed.badMonth && (
+                  <Badge tone="warning" size="sm">
+                    {parsed.badMonth} with an unreadable month skipped
+                  </Badge>
+                )}
                 {parsed.ignoredColumns.length > 0 && <span className={styles.ignored}>Ignored columns: {parsed.ignoredColumns.join(", ")}</span>}
               </div>
               <div className={styles.preview}>
-                <Table minWidth={560} density="compact">
+                <Table minWidth={980} density="compact">
                   <thead>
                     <tr>
-                      <th>Name</th>
+                      <th>Office</th>
+                      <th>Month</th>
+                      <th>Contact / Lead name</th>
+                      <th>Business connect</th>
+                      <th>Contact number</th>
                       <th>Email</th>
-                      <th>Phone</th>
+                      <th>Status</th>
+                      <th>Stage</th>
                       <th>Source</th>
                     </tr>
                   </thead>
                   <tbody>
                     {parsed.rows.slice(0, PREVIEW_ROWS).map((row, i) => (
                       <tr key={i}>
+                        <td>{row.office || "—"}</td>
+                        <td>{row.month || monthBucket()}</td>
                         <td className={styles.strong}>{row.name}</td>
-                        <td>{row.email || "—"}</td>
+                        <td>{row.channel || "—"}</td>
                         <td>{row.phone || "—"}</td>
+                        <td>{row.email || "—"}</td>
+                        <td>{row.status || "New"}</td>
+                        <td>{row.stage || "Inquiry"}</td>
                         <td>{row.source || "Community event"}</td>
                       </tr>
                     ))}

@@ -21,10 +21,14 @@ export async function getLeads(clientId: string): Promise<LeadsData> {
     let bucket = months.find((m) => m.id === lead.month);
     if (!bucket) {
       bucket = { id: lead.month, label: monthLabel(lead.month), total: 0 };
-      months.splice(1, 0, bucket);
+      months.push(bucket);
     }
     bucket.total += 1;
   }
+
+  // "All" first, then newest month first: the portal opens on the first month tile.
+  const time = (m: LeadMonth) => (m.id === "All" ? Infinity : new Date(`1 ${m.id}`).getTime());
+  months.sort((a, b) => time(b) - time(a));
 
   return { ...mockLeads, months, leads: [...imported, ...mockLeads.leads] };
 }

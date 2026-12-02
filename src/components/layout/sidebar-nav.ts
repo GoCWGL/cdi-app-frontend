@@ -49,7 +49,6 @@ export const sidebarGroups: SidebarGroup[] = [
     description: "Everything after the sale",
     items: [
       { label: "Clients", icon: "briefcase", href: routes.admin.clients },
-      { label: "Onboarding", icon: "checkCircle", href: routes.admin.onboarding, badge: "3" },
       { label: "Client Progress", icon: "trendUp", href: routes.admin.clientProgress },
       { label: "Media Library", icon: "image", href: routes.admin.mediaLibrary },
     ],

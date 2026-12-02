@@ -4,7 +4,19 @@ import { revalidatePath } from "next/cache";
 import { getClientAccount } from "@/features/clients/api/get-clients";
 import { requireSession } from "@/lib/auth/session";
 import { addImportedLeads } from "../api/imported-leads";
-import { leadSources, offices, type Lead, type LeadImportResult, type LeadImportRow, type LeadSource, type Office } from "../types";
+import { monthBucket, parseLeadMonth } from "../lib/lead-month";
+import {
+  leadSources,
+  leadStages,
+  leadStatuses,
+  offices,
+  type Lead,
+  type LeadImportResult,
+  type LeadImportRow,
+  type LeadSource,
+  type LeadStatus,
+  type Office,
+} from "../types";
 
 const MAX_ROWS = 1000;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -26,14 +38,16 @@ export async function importLeads(clientId: string, rows: LeadImportRow[]): Prom
   if (rows.length > MAX_ROWS) return { ok: false, error: `Import at most ${MAX_ROWS} leads at a time.` };
 
   const now = new Date();
-  const month = now.toLocaleString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+  const thisMonth = monthBucket(now);
   const stamp = now.getTime().toString(36);
 
   const leads: Lead[] = [];
   for (const row of rows) {
     const name = clean(row?.name, 120);
     const email = clean(row?.email, 200);
-    if (!name || (email && !EMAIL.test(email))) continue;
+    const monthCell = clean(row?.month, 40);
+    const month = monthCell ? parseLeadMonth(monthCell, now) : thisMonth;
+    if (!name || (email && !EMAIL.test(email)) || !month) continue;
     leads.push({
       id: `imp-${stamp}-${leads.length}`,
       office: pick<Office>(clean(row.office, 40), offices, offices[0]),
@@ -42,14 +56,14 @@ export async function importLeads(clientId: string, rows: LeadImportRow[]): Prom
       channel: clean(row.channel, 40) || "Imported list",
       phone: clean(row.phone, 40),
       email,
-      status: "New",
-      stage: "Inquiry",
+      status: pick<LeadStatus>(clean(row.status, 40), leadStatuses, "New"),
+      stage: pick<string>(clean(row.stage, 40), leadStages, clean(row.stage, 40) || "Inquiry"),
       source: pick<LeadSource>(clean(row.source, 40), leadSources, "Community event"),
       notes: clean(row.notes, 1000),
     });
   }
 
-  if (leads.length === 0) return { ok: false, error: "No valid rows: every lead needs a name, and emails must be valid." };
+  if (leads.length === 0) return { ok: false, error: "No valid rows: every lead needs a name, emails must be valid, and months must read like “Nov 2026”." };
 
   addImportedLeads(account.id, leads);
   revalidatePath("/admin/clients/[clientId]/portal", "layout");

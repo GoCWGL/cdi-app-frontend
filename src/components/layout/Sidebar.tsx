@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type CSSProperties, type ReactNode } from "react";
@@ -7,6 +8,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Icon } from "@/components/ui/Icon";
 import { PanelToggleIcon } from "@/components/ui/PanelToggleIcon";
+import cdiFavicon from "@/assets/brand/cdi-favicon.png";
 import { cx } from "@/utils/cx";
 import { accountGroup, sidebarGroups } from "./sidebar-nav";
 import styles from "./Sidebar.module.scss";
@@ -58,7 +60,7 @@ export function Sidebar({ plan, workspace, user, accountAction }: SidebarProps) 
           aria-label={`Switch workspace: ${workspace.name}`}
           title={workspace.name}
         >
-          {workspace.initials}
+          <Image src={cdiFavicon} alt="" width={28} height={28} priority className={styles.workspaceMark} />
         </button>
         <span aria-hidden="true" className={styles.separator} />
 

@@ -57,16 +57,10 @@ export type ClientProgressRow = {
   health: ProgressHealth;
 };
 
-export type CommunityEvent = { id: string; title: string; host: string; date: string; practice: string; tone: Tone };
-
-export type Milestone = { id: string; client: string; title: string; when: string; tone: Tone };
-
 export type ClientProgressData = {
   monthLabel: string;
   kpis: KpiItem[];
   clients: ClientProgressRow[];
-  events: CommunityEvent[];
-  milestones: Milestone[];
 };
 
 export type MediaKind = "Image" | "Video" | "Document" | "Audio";

@@ -78,18 +78,6 @@ export const mockClientProgress: ClientProgressData = {
     { clientId: "summit-smiles", practice: "Summit Smiles Orthodontics", specialty: "Orthodontics · 1 office", owner: "Jamie Lee", eventsDone: 1, eventsTarget: 2, providerRelationships: 9, referralPartners: 6, newPartners: 1, assetsDelivered: 1, leads: 18, leadGoal: 25, converted: 4, health: "At risk" },
     { clientId: "harbor-family-law", practice: "Harbor Family Law", specialty: "Family law · onboarding", owner: "Jamie Lee", eventsDone: 1, eventsTarget: 1, providerRelationships: 4, referralPartners: 2, newPartners: 2, assetsDelivered: 0, leads: 0, leadGoal: 10, converted: 0, health: "Needs attention" },
   ],
-  events: [
-    { id: "e1", title: "Eastgate Chamber of Commerce mixer", host: "Eastgate Chamber", date: "Dec 3", practice: "Riverside Chiropractic", tone: "primary" },
-    { id: "e2", title: "Winter family health fair", host: "Lakeview Community Center", date: "Dec 6", practice: "Lakeview Dental Group", tone: "teal" },
-    { id: "e3", title: "Back-to-sport injury talk", host: "Northpeak Runners Club", date: "Dec 9", practice: "Northpeak Physiotherapy", tone: "violet" },
-    { id: "e4", title: "Local business breakfast", host: "Summit Business Alliance", date: "Dec 12", practice: "Summit Smiles Orthodontics", tone: "info" },
-  ],
-  milestones: [
-    { id: "m1", client: "Lakeview Dental", title: "beat its lead goal: 42 of 40", when: "Today", tone: "success" },
-    { id: "m2", client: "Northpeak Physio", title: "signed a referral partnership with CoreFit Gym", when: "Yesterday", tone: "violet" },
-    { id: "m3", client: "Brightwater Pediatrics", title: "opportunity: two new daycares opening nearby", when: "3 days ago", tone: "primary" },
-    { id: "m4", client: "Summit Smiles", title: "received 500 promotional water bottles for events", when: "5 days ago", tone: "info" },
-  ],
 };
 
 export const mockMediaLibrary: MediaLibraryData = {

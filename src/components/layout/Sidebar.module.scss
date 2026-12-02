@@ -49,18 +49,22 @@ $rail-step: 60px; // rail button 56px + 4px gap
   justify-content: center;
   width: 42px;
   height: 42px;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--color-primary);
-  color: var(--color-primary-contrast);
-  font-family: var(--font-display);
-  font-size: var(--font-size-14);
-  font-weight: var(--font-weight-bold);
-  box-shadow: 0 6px 16px #{tint(35%, transparent)};
+  background: #fff;
+  box-shadow: 0 6px 16px #{tint(22%, transparent)};
   transition: transform 0.2s ease;
 
   &:hover {
     transform: scale(1.08);
   }
+}
+
+.workspaceMark {
+  display: block;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
 }
 
 .separator {

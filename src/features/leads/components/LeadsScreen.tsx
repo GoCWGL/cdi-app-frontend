@@ -2,6 +2,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import type { PortalScope } from "@/types/portal";
 import { getLeads } from "../api/get-leads";
+import { LeadsAutoRefresh } from "./LeadsAutoRefresh";
 import { LeadsWorkspace } from "./LeadsWorkspace";
 
 /** Client portal leads page. */
@@ -24,6 +25,7 @@ export async function LeadsScreen({ scope }: { scope: PortalScope }) {
         }
       />
       <LeadsWorkspace {...data} />
+      <LeadsAutoRefresh />
     </>
   );
 }

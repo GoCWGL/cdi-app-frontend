@@ -10,8 +10,9 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Table } from "@/components/ui/Table";
 import { avatarTone, type Tone } from "@/components/ui/tone";
 import { routes } from "@/config/routes";
-import type { LeadImportResult, LeadImportRow } from "@/features/leads";
+import type { LeadImportResult, LeadImportRow } from "@/features/leads/types";
 import type { ClientProgressRow, ProgressHealth } from "../types";
+import { AddLeadPanel } from "./AddLeadPanel";
 import { LeadImportPanel, type ClientOption } from "./LeadImportPanel";
 import styles from "./ProgressWorkspace.module.scss";
 
@@ -25,23 +26,33 @@ type ProgressWorkspaceProps = {
   onImport: (clientId: string, rows: LeadImportRow[]) => Promise<LeadImportResult>;
 };
 
-/** Per-practice outreach table; each row can open the lead import for that client. */
+type OpenPanel = { kind: "add" | "import"; clientId: string } | null;
+
+/** Per-practice outreach table; each row can open the lead import or manual add for that client. */
 export function ProgressWorkspace({ rows, clients, initialImport, onImport }: ProgressWorkspaceProps) {
-  const [importFor, setImportFor] = useState<string | null>(initialImport);
+  const [open, setOpen] = useState<OpenPanel>(initialImport === null ? null : { kind: "import", clientId: initialImport });
+  const close = () => setOpen(null);
 
   return (
     <>
-      {importFor !== null ? (
-        <LeadImportPanel key={importFor} clients={clients} initialClientId={importFor} onImport={onImport} onClose={() => setImportFor(null)} />
+      {open?.kind === "add" ? (
+        <AddLeadPanel key={`add-${open.clientId}`} clients={clients} initialClientId={open.clientId} onAdd={onImport} onClose={close} />
+      ) : open?.kind === "import" ? (
+        <LeadImportPanel key={`import-${open.clientId}`} clients={clients} initialClientId={open.clientId} onImport={onImport} onClose={close} />
       ) : (
         <Card padding="sm" className={`${styles.importCta} u-rise u-delay-2`}>
           <span className={styles.importText}>
             <span className={styles.importTitle}>Hand off new leads</span>
-            <span className={styles.importSub}>Import a list from an event or referral partner. It appears on the client’s portal Leads page right away.</span>
+            <span className={styles.importSub}>Add leads one by one, or import a list from an event or referral partner. They appear on the client’s portal Leads page right away.</span>
           </span>
-          <Button variant="primary" icon="upload" raised onClick={() => setImportFor("")}>
-            Import leads
-          </Button>
+          <span className={styles.importButtons}>
+            <Button icon="upload" onClick={() => setOpen({ kind: "import", clientId: "" })}>
+              Import leads
+            </Button>
+            <Button variant="primary" icon="userPlus" raised onClick={() => setOpen({ kind: "add", clientId: "" })}>
+              Add leads
+            </Button>
+          </span>
         </Card>
       )}
 
@@ -121,7 +132,10 @@ export function ProgressWorkspace({ rows, clients, initialImport, onImport }: Pr
                     </Badge>
                   </td>
                   <td className={styles.actions}>
-                    <Button size="sm" icon="upload" onClick={() => setImportFor(c.clientId)} aria-label={`Import leads for ${c.practice}`}>
+                    <Button size="sm" icon="userPlus" onClick={() => setOpen({ kind: "add", clientId: c.clientId })} aria-label={`Add a lead for ${c.practice}`}>
+                      Add
+                    </Button>
+                    <Button size="sm" icon="upload" onClick={() => setOpen({ kind: "import", clientId: c.clientId })} aria-label={`Import leads for ${c.practice}`}>
                       Import
                     </Button>
                     <Button size="sm" icon="eye" href={routes.admin.clientPortal(c.clientId).leads} aria-label={`View ${c.practice} portal leads`}>

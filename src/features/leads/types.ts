@@ -23,12 +23,21 @@ export const leadSources: readonly LeadSource[] = [
 
 export const offices: readonly Office[] = ["Downtown", "Westside", "Northgate"];
 
+export const leadStatuses: readonly LeadStatus[] = ["New", "Contacted", "Booked", "No answer", "Not interested"];
+
+/** Where the lead is in the patient journey ("Stage" column). */
+export const leadStages = ["Inquiry", "Follow-up", "Appointment set", "Patient", "Lost"] as const;
+
+/** How the lead first connected with the business ("Business Connect" column). Free text is also accepted. */
+export const businessConnects = ["Phone call", "SMS", "Email", "Messenger", "In person", "Walk-in"] as const;
+
 export type Lead = {
   id: string;
   office: Office;
   /** Month bucket, e.g. "Nov 2026". */
   month: string;
   name: string;
+  /** Shown as "Business Connect". */
   channel: string;
   phone: string;
   email: string;
@@ -53,14 +62,23 @@ export type LeadsData = {
   sources: LeadSource[];
 };
 
-/** One row of an admin's lead import, before it becomes a Lead. */
+/**
+ * One lead an admin adds or imports, before it becomes a Lead. Mirrors the
+ * client's lead sheet: Office, Month, Contact / Lead Name, Business Connect,
+ * Contact Number, Email, Status, Stage, Source, Notes. ("Total" is the monthly
+ * count, worked out from the leads themselves.)
+ */
 export type LeadImportRow = {
-  name: string;
-  email?: string;
-  phone?: string;
-  source?: string;
   office?: string;
+  /** "Nov 2026", "Nov", "November", "11/2026" or "2026-11"; blank means this month. */
+  month?: string;
+  name: string;
   channel?: string;
+  phone?: string;
+  email?: string;
+  status?: string;
+  stage?: string;
+  source?: string;
   notes?: string;
 };
 
