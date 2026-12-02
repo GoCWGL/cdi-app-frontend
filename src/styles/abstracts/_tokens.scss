@@ -3,11 +3,14 @@
 // Names follow the mobile design_system (primary, spacing-md, radius-sm).
 
 // ---- Colors -----------------------------------------------------------
-// TODO(brand): confirm the exact GoCWGL orange with the mobile team.
+// Brand orange sampled from the Champion Dentists & Doctors flame logo.
+// "primary" is the deepest flame tone so white text on it passes WCAG AA.
 $colors: (
-  "primary": #c2410c,
+  "primary": #c83f24,
   "primary-contrast": #ffffff,
-  "brand-mark": #ea580c,
+  "brand-mark": #f7754f,
+  "brand-flame-light": #f9ac50,
+  "brand-flame-dark": #ee4b3a,
 
   "text": #0f172a,
   "text-secondary": #334155,

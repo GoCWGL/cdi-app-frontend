@@ -3,7 +3,7 @@ import type { PackagesData } from "../types";
 // Package copy from the design. Move to a CMS or the CRM Server when ready.
 
 export const mockPackages: PackagesData = {
-  contactEmail: "support@gocwgl.com",
+  contactEmail: "support@championdentists.com",
   plans: [
     {
       id: "growth",

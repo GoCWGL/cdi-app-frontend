@@ -1,18 +1,246 @@
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+@use "abstracts" as *;
 
-  button[disabled] {
-    cursor: progress;
-    opacity: 0.75;
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
-.error {
-  padding: var(--space-2-5) var(--space-3);
+@keyframes sheen {
+  from {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  to {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.labelRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.label {
+  font-size: var(--font-size-13);
+  font-weight: var(--font-weight-semibold);
+  color: #1f2b52;
+}
+
+.forgot {
+  font-size: var(--font-size-12-5);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+// Soft-filled field that turns white with a brand glow on focus.
+.inputWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 52px;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-14);
+  background: rgba(241, 243, 248, 0.9);
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    background: rgba(234, 237, 244, 0.95);
+  }
+
+  &:focus-within {
+    border-color: var(--color-brand-mark);
+    background: #fff;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-brand-mark) 16%, transparent);
+  }
+
+  &.invalid {
+    border-color: var(--tone-danger-solid);
+    background: #fff;
+  }
+}
+
+.leadIcon {
+  position: absolute;
+  left: var(--space-4);
+  color: #8a93a8;
+  pointer-events: none;
+  transition: color 0.2s ease;
+
+  .inputWrap:focus-within & {
+    color: var(--color-primary);
+  }
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 var(--space-3) 0 calc(var(--space-4) + 18px + var(--space-3));
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  font-size: var(--font-size-15);
+  color: var(--color-text);
+  outline: none;
+
+  &::placeholder {
+    color: #8a93a8;
+  }
+
+  // Keep browser autofill from painting the field yellow.
+  &:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 40px #fff inset;
+    -webkit-text-fill-color: var(--color-text);
+  }
+}
+
+.reveal {
+  @include button-reset;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-right: var(--space-2);
   border-radius: var(--radius-10);
+  color: #8a93a8;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+
+  &:hover {
+    background: rgba(15, 23, 42, 0.06);
+    color: #1f2b52;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.revealOn {
+  color: var(--color-primary);
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3-5);
+  border-radius: var(--radius-md);
   background: var(--tone-danger-bg);
   font-size: var(--font-size-13);
+  line-height: 1.45;
   color: var(--tone-danger-fg);
+
+  svg {
+    flex: none;
+    margin-top: 1px;
+  }
+}
+
+// Flame-gradient button with a light sheen and an arrow that nudges on hover.
+.submit {
+  @include button-reset;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 52px;
+  margin-top: var(--space-1);
+  border-radius: var(--radius-14);
+  background: linear-gradient(135deg, var(--color-brand-mark) 0%, var(--color-primary) 60%, var(--color-brand-flame-dark) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 10px 24px -8px color-mix(in srgb, var(--color-primary) 70%, transparent);
+  font-size: var(--font-size-15);
+  font-weight: var(--font-weight-semibold);
+  color: #fff;
+  transition:
+    transform 0.2s var(--ease-out),
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+    transform: translateX(-120%) skewX(-20deg);
+    pointer-events: none;
+  }
+
+  &:hover:not([disabled]) {
+    transform: translateY(-1px);
+    filter: saturate(1.08);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.25),
+      0 14px 30px -8px color-mix(in srgb, var(--color-primary) 75%, transparent);
+
+    &::after {
+      animation: sheen 0.9s ease;
+    }
+
+    .submitArrow {
+      transform: translateX(3px);
+    }
+  }
+
+  &:active:not([disabled]) {
+    transform: translateY(0);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &[disabled] {
+    cursor: progress;
+    opacity: 0.85;
+  }
+}
+
+.submitArrow {
+  transition: transform 0.2s var(--ease-out);
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: var(--radius-full);
+  animation: spin 0.7s linear infinite;
+}
+
+@include reduced-motion {
+  .submit::after {
+    display: none;
+  }
 }

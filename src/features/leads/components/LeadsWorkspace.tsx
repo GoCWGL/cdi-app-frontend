@@ -153,7 +153,7 @@ export function LeadsWorkspace({ months, leads, offices, statuses, sources }: Le
                             <Button href={tel} variant="primary" size="md">
                               Call lead
                             </Button>
-                            <Button size="md">Add a note for GoCWGL</Button>
+                            <Button size="md">Add a note for Champion Dentists & Doctors</Button>
                           </div>
                         </div>
                       </td>

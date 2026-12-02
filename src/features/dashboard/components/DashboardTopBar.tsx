@@ -2,6 +2,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { NotificationButton } from "@/components/ui/NotificationButton";
 import { SearchField } from "@/components/ui/SearchField";
+import { SignOutButton } from "@/features/auth";
 import styles from "./DashboardTopBar.module.scss";
 
 export function DashboardTopBar() {
@@ -22,6 +23,7 @@ export function DashboardTopBar() {
       <Button variant="primary" icon="plus" raised>
         New
       </Button>
+      <SignOutButton variant="labeled" />
     </header>
   );
 }

@@ -19,7 +19,7 @@ export const mockSettings: SettingsData = {
     { key: "lead_sms", label: "New lead alerts by SMS", description: "Text message to (503) 555-0100", enabled: false },
     { key: "weekly", label: "Weekly summary", description: "Every Monday at 8:00 AM", enabled: true },
     { key: "monthly", label: "Monthly report", description: "Full lead report on the 1st", enabled: true },
-    { key: "news", label: "Announcements", description: "Campaign and service updates from GoCWGL", enabled: true },
+    { key: "news", label: "Announcements", description: "Campaign and service updates from Champion Dentists & Doctors", enabled: true },
   ],
   security: [
     { key: "twofa", label: "Two-step verification", description: "Ask for a code when signing in on a new device", enabled: true },

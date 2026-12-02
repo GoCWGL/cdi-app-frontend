@@ -45,7 +45,7 @@ export function AnnouncementsFeed({ announcements, aside }: AnnouncementsFeedPro
     <>
       <PageHeader
         title="Announcements"
-        description="Updates from your GoCWGL team: campaigns, reports and service news."
+        description="Updates from your Champion Dentists & Doctors team: campaigns, reports and service news."
         actions={
           <Button variant="glass" icon="checkDouble" onClick={markAllRead}>
             Mark all as read
@@ -78,7 +78,7 @@ export function AnnouncementsFeed({ announcements, aside }: AnnouncementsFeedPro
           ))}
           {items.length === 0 && (
             <Card className="u-rise">
-              <EmptyState title="You’re all caught up" description="New updates from your GoCWGL team will appear here." />
+              <EmptyState title="You’re all caught up" description="New updates from your Champion Dentists & Doctors team will appear here." />
             </Card>
           )}
         </div>

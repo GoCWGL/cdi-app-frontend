@@ -24,3 +24,14 @@
     opacity: 0.6;
   }
 }
+
+.labeled {
+  &:hover {
+    color: var(--tone-danger-fg);
+  }
+
+  &[disabled] {
+    cursor: progress;
+    opacity: 0.6;
+  }
+}

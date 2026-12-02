@@ -17,10 +17,10 @@ const spaceGrotesk = Space_Grotesk({
 
 export const metadata: Metadata = {
   title: {
-    default: "GoCWGL CRM",
-    template: "%s · GoCWGL CRM",
+    default: "Champion Dentists & Doctors",
+    template: "%s · Champion Dentists & Doctors",
   },
-  description: "GoCWGL Modern CRM and client portal.",
+  description: "Champion Dentists & Doctors CRM and client portal.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

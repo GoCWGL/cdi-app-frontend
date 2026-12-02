@@ -1,0 +1,127 @@
+@use "abstracts" as *;
+
+// Logo palette.
+$flame: var(--color-brand-mark);
+$flame-light: var(--color-brand-flame-light);
+$flame-dark: var(--color-brand-flame-dark);
+$navy: #1f2b52;
+$ink-muted: #56607a;
+
+// ---- Keyframes ----------------------------------------------------------
+
+@keyframes line-in {
+  from { opacity: 0; transform: translateY(18px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes shimmer {
+  to { background-position: 200% center; }
+}
+
+@keyframes live {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
+  50% { box-shadow: 0 0 0 5px rgba(16, 185, 129, 0); }
+}
+
+// ---- Panel --------------------------------------------------------------
+
+.showcase {
+  container: showcase / inline-size;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  color: $navy;
+}
+
+// ---- Layout -------------------------------------------------------------
+
+.main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: 620px;
+}
+
+.eyebrow {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1-5) var(--space-3);
+  border: 1px solid color-mix(in srgb, #{$flame} 30%, transparent);
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.7);
+  font-size: var(--font-size-13);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  animation: line-in 0.7s var(--ease-out) both;
+}
+
+.liveDot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background: var(--color-online);
+  animation: live 2s ease-in-out infinite;
+}
+
+.headline {
+  @include display-font;
+  display: flex;
+  flex-direction: column;
+  font-size: clamp(44px, 3.6vw, 68px);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.1;
+}
+
+.line {
+  animation: line-in 0.8s var(--ease-out) both;
+}
+
+.accent {
+  background: linear-gradient(90deg, #{$flame-dark}, #{$flame}, #{$flame-light}, #{$flame}, #{$flame-dark});
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation:
+    line-in 0.8s var(--ease-out) both,
+    shimmer 6s linear 1.2s infinite;
+}
+
+.tagline {
+  max-width: 540px;
+  font-size: clamp(17px, 1.15vw, 20px);
+  line-height: 1.6;
+  color: $ink-muted;
+  animation: line-in 0.8s var(--ease-out) 0.55s both;
+}
+
+.byline {
+  font-size: var(--font-size-15);
+  color: $ink-muted;
+  animation: line-in 0.8s var(--ease-out) 0.65s both;
+
+  strong {
+    color: $navy;
+  }
+}
+
+// ---- Narrower panels: stack copy above the stage ------------------------
+
+@include reduced-motion {
+  .accent,
+  .liveDot {
+    animation: none;
+  }
+}

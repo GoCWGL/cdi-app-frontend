@@ -20,7 +20,7 @@ export async function MembershipsScreen({ scope }: { scope: PortalScope }) {
     <>
       <PageHeader
         title="Memberships"
-        description="Your plan with GoCWGL, what’s included, and your billing history."
+        description="Your plan with Champion Dentists & Doctors, what’s included, and your billing history."
         actions={
           <>
             <Button href={`mailto:${data.billingEmail}`} variant="glass">

@@ -7,7 +7,7 @@ function optional(value: string | undefined): string | undefined {
 }
 
 export const env = {
-  /** Base URL of the GoCWGL CRM Server. Public: shipped to the browser. */
+  /** Base URL of the Champion Dentists & Doctors CRM Server. Public: shipped to the browser. */
   apiBaseUrl: optional(process.env.NEXT_PUBLIC_API_BASE_URL),
   isProduction: process.env.NODE_ENV === "production",
 } as const;

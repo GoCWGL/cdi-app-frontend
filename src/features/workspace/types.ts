@@ -3,7 +3,7 @@
 
 export type Plan = "Growth" | "Premium";
 
-/** The admin CRM workspace GoCWGL staff work in. */
+/** The admin CRM workspace Champion Dentists & Doctors staff work in. */
 export type Workspace = {
   name: string;
   initials: string;

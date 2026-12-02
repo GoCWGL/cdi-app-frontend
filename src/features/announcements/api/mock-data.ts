@@ -14,7 +14,7 @@ export const mockAnnouncements: AnnouncementsData = {
       cta: "View creatives",
       pinned: true,
       unread: true,
-      from: "GoCWGL Team",
+      from: "Champion Dentists & Doctors Team",
     },
     {
       id: "2",
@@ -25,7 +25,7 @@ export const mockAnnouncements: AnnouncementsData = {
       cta: "Download report",
       pinned: false,
       unread: true,
-      from: "GoCWGL Team",
+      from: "Champion Dentists & Doctors Team",
     },
     {
       id: "3",
@@ -36,7 +36,7 @@ export const mockAnnouncements: AnnouncementsData = {
       cta: "Connect now",
       pinned: false,
       unread: false,
-      from: "GoCWGL Team",
+      from: "Champion Dentists & Doctors Team",
     },
     {
       id: "4",
@@ -46,7 +46,7 @@ export const mockAnnouncements: AnnouncementsData = {
       date: "Nov 20",
       pinned: false,
       unread: false,
-      from: "GoCWGL Team",
+      from: "Champion Dentists & Doctors Team",
     },
     {
       id: "5",
@@ -57,7 +57,7 @@ export const mockAnnouncements: AnnouncementsData = {
       cta: "Download report",
       pinned: false,
       unread: false,
-      from: "GoCWGL Team",
+      from: "Champion Dentists & Doctors Team",
     },
   ],
   upcoming: [

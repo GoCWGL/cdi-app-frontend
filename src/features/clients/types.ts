@@ -2,7 +2,7 @@
 
 export type ClientStatus = "Active" | "Onboarding";
 
-/** A GoCWGL client business and the person who uses its portal. */
+/** A Champion Dentists & Doctors client business and the person who uses its portal. */
 export type ClientAccount = {
   id: string;
   /** Short name shown in the portal nav. */

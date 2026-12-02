@@ -1,4 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
+import championLogo from "@/assets/brand/champion-logo.webp";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { routes } from "@/config/routes";
@@ -17,8 +19,13 @@ export async function PackagesScreen() {
       <div className={`${styles.content} l-content`}>
         <header className={styles.header}>
           <Link href={routes.home} className={styles.brand}>
-            <span className={styles.logo}>Go</span>
-            <span className={styles.wordmark}>GoCWGL</span>
+            <Image
+              src={championLogo}
+              alt="Champion Dentists & Doctors"
+              className={styles.logo}
+              sizes="140px"
+              loading="eager"
+            />
           </Link>
           <nav aria-label="Site" className={styles.nav}>
             <Link href={routes.admin.dashboard} className={styles.navLink}>

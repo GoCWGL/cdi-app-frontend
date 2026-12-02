@@ -94,7 +94,7 @@ export function PortalNav({ basePath, client, user, supportEmail, accountAction 
 
       {expanded && (
         <div className={cx(styles.help, styles.fade)}>
-          <span className={styles.helpTitle}>Your GoCWGL team</span>
+          <span className={styles.helpTitle}>Your Champion Dentists & Doctors team</span>
           <span className={styles.helpText}>Questions about your leads or campaigns? We reply within one business day.</span>
           <a href={`mailto:${supportEmail}`} className={styles.helpLink}>
             {supportEmail}

@@ -2,13 +2,19 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { routes } from "@/config/routes";
 import { signOut } from "@/lib/auth/auth-client";
 import styles from "./SignOutButton.module.scss";
 
-/** Icon button that ends the session and returns to /login. */
-export function SignOutButton() {
+type SignOutButtonProps = {
+  /** "icon" for tight spots like the sidebar; "labeled" for top bars. */
+  variant?: "icon" | "labeled";
+};
+
+/** Ends the session and returns to /login. */
+export function SignOutButton({ variant = "icon" }: SignOutButtonProps) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
 
@@ -17,6 +23,14 @@ export function SignOutButton() {
     await signOut();
     router.replace(routes.login);
     router.refresh();
+  }
+
+  if (variant === "labeled") {
+    return (
+      <Button variant="glass" icon="logOut" onClick={onClick} disabled={pending} className={styles.labeled}>
+        {pending ? "Logging out…" : "Log out"}
+      </Button>
+    );
   }
 
   return (

@@ -1,0 +1,139 @@
+@use "abstracts" as *;
+
+// Logo palette.
+$flame: var(--color-brand-mark);
+$flame-light: var(--color-brand-flame-light);
+$sky: #0aa6f5;
+
+@keyframes drift-a {
+  50% { transform: translate(12%, 10%) scale(1.15); }
+  100% { transform: translate(4%, 22%) scale(0.95); }
+}
+
+@keyframes drift-b {
+  50% { transform: translate(-12%, 8%) scale(0.9); }
+  100% { transform: translate(-4%, -12%) scale(1.1); }
+}
+
+@keyframes grid-pan {
+  to { background-position: 36px 36px; }
+}
+
+@keyframes ember-rise {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.6); }
+  12% { opacity: 0.8; }
+  80% { opacity: 0.4; }
+  100% { opacity: 0; transform: translate3d(var(--ember-sway, 30px), -110vh, 0) scale(1.1); }
+}
+
+.backdrop {
+  --mx: 30%;
+  --my: 40%;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(150deg, #fff6ef 0%, #fdf1ea 38%, #f1f6fd 100%);
+}
+
+.glow {
+  position: absolute;
+  border-radius: var(--radius-full);
+  filter: blur(80px);
+  will-change: transform;
+}
+
+.glowFlame {
+  bottom: -30%;
+  left: -10%;
+  width: 40%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, #{$flame}, transparent 68%);
+  opacity: 0.32;
+  animation: drift-a 22s ease-in-out infinite alternate;
+}
+
+.glowSky {
+  top: -30%;
+  right: -8%;
+  width: 38%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, #{$sky}, transparent 68%);
+  opacity: 0.2;
+  animation: drift-b 26s ease-in-out infinite alternate;
+}
+
+.glowAmber {
+  top: 20%;
+  left: 25%;
+  width: 30%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, #{$flame-light}, transparent 68%);
+  opacity: 0.25;
+  animation: drift-b 30s ease-in-out infinite alternate-reverse;
+}
+
+.glowFlameRight {
+  bottom: -35%;
+  right: 10%;
+  width: 34%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, #{$flame}, transparent 68%);
+  opacity: 0.22;
+  animation: drift-a 28s ease-in-out infinite alternate-reverse;
+}
+
+// Follows the cursor (position set from LoginBackdrop.tsx).
+.spotlight {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(420px circle at var(--mx) var(--my), rgba(247, 117, 79, 0.13), transparent 70%);
+  transition: background 0.2s;
+}
+
+.grid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(31, 43, 82, 0.12) 1px, transparent 1.5px);
+  background-size: 36px 36px;
+  mask-image: radial-gradient(ellipse at 50% 50%, black 20%, transparent 75%);
+  animation: grid-pan 14s linear infinite;
+}
+
+.embers {
+  position: absolute;
+  inset: 0;
+}
+
+.ember {
+  position: absolute;
+  bottom: -20px;
+  border-radius: var(--radius-full);
+  background: radial-gradient(circle, #{$flame-light}, #{$flame} 65%);
+  opacity: 0;
+  animation: ember-rise linear infinite;
+
+  @for $i from 1 through 24 {
+    &:nth-child(#{$i}) {
+      $size: 3px + ($i * 7 % 6);
+      left: #{($i * 37 % 100) * 1%};
+      width: $size;
+      height: $size;
+      --ember-sway: #{(($i * 53 % 120) - 60) * 1px};
+      animation-duration: #{10 + ($i * 13 % 9)}s;
+      animation-delay: #{-1 * ($i * 1.5)}s;
+    }
+  }
+}
+
+@include reduced-motion {
+  .glow,
+  .grid {
+    animation: none;
+  }
+
+  .ember {
+    display: none;
+  }
+}

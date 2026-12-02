@@ -62,6 +62,7 @@ export const iconPaths = {
   laptop: "M4 5h16v11H4zM2 20h20",
   smartphone: "M7 2h10v20H7zM11 18h2",
   logOut: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5l-5-5M21 12H9",
+  arrowRight: "M5 12h14M13 5l7 7l-7 7",
   externalLink: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3",
 } as const;
 

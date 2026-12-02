@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import styles from "./AdminViewBanner.module.scss";
 
-/** Shown when GoCWGL staff view a client's portal. */
+/** Shown when Champion Dentists & Doctors staff view a client's portal. */
 export function AdminViewBanner({ clientName, backHref }: { clientName: string; backHref: string }) {
   return (
     <div role="status" className={`${styles.banner} u-rise`}>

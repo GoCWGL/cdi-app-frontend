@@ -14,14 +14,17 @@ type MockUser = {
   clientId?: string;
 };
 
+// The admin login comes from ADMIN_EMAIL / ADMIN_PASSWORD (set in .env.local,
+// never committed). With either missing, there is no admin account.
+function adminFromEnv(): MockUser[] {
+  const email = process.env.ADMIN_EMAIL?.trim();
+  const password = process.env.ADMIN_PASSWORD;
+  if (!email || !password) return [];
+  return [{ id: "u-admin-1", email, password, name: "Champion Admin", role: "admin" }];
+}
+
 const users: MockUser[] = [
-  {
-    id: "u-admin-1",
-    email: "admin@gocwgl.test",
-    password: "admin-demo-2026",
-    name: "Alex Rivera",
-    role: "admin",
-  },
+  ...adminFromEnv(),
   {
     id: "u-client-1",
     email: "dana@lakeviewdental.test",

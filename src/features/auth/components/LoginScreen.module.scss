@@ -1,78 +1,198 @@
 @use "abstracts" as *;
 
+// One centered container holds the brand copy and the sign-in card, over a
+// full-page moving background.
 .page {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   min-height: 100vh;
-  padding: var(--space-6) var(--space-4);
-  background-color: var(--color-background);
-  background-image:
-    radial-gradient(900px 520px at 0% 0%, #{tint(18%, transparent)}, transparent 70%),
-    radial-gradient(800px 600px at 100% 0%, rgba(99, 102, 241, 0.13), transparent 70%),
-    radial-gradient(800px 520px at 55% 100%, rgba(20, 184, 166, 0.1), transparent 70%);
 }
 
-.card {
+// Logo, copy and card as one group, sitting a little above the vertical
+// center (the larger bottom padding lifts it).
+.layout {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
-  width: 100%;
-  max-width: 420px;
-  padding: var(--space-8);
-  border-radius: var(--radius-2xl);
-}
-
-.brand {
-  display: flex;
   align-items: center;
-  gap: var(--space-2-5);
+  justify-content: center;
+  gap: clamp(32px, 5vh, 48px);
+  max-width: 1280px;
+  min-height: 100vh;
+  margin-inline: auto;
+  padding: var(--space-6) clamp(24px, 4vw, 48px) clamp(64px, calc(20vh - 64px), 200px);
 }
 
 .logo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-full);
-  background: var(--color-brand-mark);
-  color: var(--color-text-inverse);
-  font-family: var(--font-display);
-  font-size: var(--font-size-13);
-  font-weight: var(--font-weight-bold);
+  width: 220px;
+  height: auto;
 }
 
-.wordmark {
-  font-family: var(--font-display);
-  font-size: var(--font-size-20);
-  font-weight: var(--font-weight-bold);
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+  align-items: center;
+  gap: clamp(40px, 6vw, 112px);
+  width: 100%;
+}
+
+// Centered under both columns, pinned to the bottom of the page.
+.foot {
+  position: absolute;
+  bottom: var(--space-8);
+  left: 0;
+  right: 0;
+  z-index: 1;
+  padding-inline: var(--space-6);
+  font-size: var(--font-size-12-5);
+  color: var(--color-text-muted);
+  text-align: center;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--color-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+.formSide {
+  display: flex;
+  justify-content: center;
+}
+
+// Frosted card with a soft brand-gradient edge.
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+  width: 100%;
+  max-width: 452px;
+  padding: var(--space-10) var(--space-9) var(--space-8);
+  border: 1px solid transparent;
+  border-radius: 28px;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.86)) padding-box,
+    linear-gradient(
+        150deg,
+        rgba(255, 255, 255, 0.95),
+        color-mix(in srgb, var(--color-brand-mark) 35%, transparent) 45%,
+        rgba(10, 166, 245, 0.25)
+      )
+      border-box;
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  box-shadow:
+    0 1px 1px rgba(15, 23, 42, 0.03),
+    0 12px 24px -8px rgba(31, 43, 82, 0.08),
+    0 40px 80px -24px rgba(31, 43, 82, 0.18);
 }
 
 .heading {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1-5);
+  gap: var(--space-2);
+}
+
+.badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: var(--space-3);
+  border-radius: var(--radius-14);
+  background: linear-gradient(145deg, var(--color-brand-flame-light), var(--color-brand-mark) 55%, var(--color-primary));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 8px 20px -6px color-mix(in srgb, var(--color-brand-mark) 60%, transparent);
+  color: #fff;
 }
 
 .title {
   @include display-font;
-  font-size: var(--font-size-28);
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-30);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.1;
+  color: #1f2b52;
 }
 
-.lede,
-.help {
-  font-size: var(--font-size-14);
+.lede {
+  font-size: var(--font-size-14-5);
   line-height: 1.5;
   color: var(--color-text-muted);
 }
 
-.help {
+.cardFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
   font-size: var(--font-size-13);
+  color: var(--color-text-muted);
 
   a {
     font-weight: var(--font-weight-semibold);
     color: var(--color-primary);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+  }
+}
+
+.secure {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  padding: var(--space-1) var(--space-2-5);
+  border-radius: var(--radius-full);
+  background: rgba(16, 185, 129, 0.1);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-semibold);
+  color: #047857;
+}
+
+@include respond-to(md) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+
+  // Hide the brand copy (the first column).
+  .columns > :first-child {
+    display: none;
+  }
+
+  .card {
+    padding: var(--space-8) var(--space-6) var(--space-6);
+  }
+}
+
+// Short laptop screens: tighten vertical spacing so nothing scrolls.
+@media (max-height: 780px) and (min-width: 1025px) {
+  .layout {
+    gap: var(--space-5);
+  }
+
+  .logo {
+    width: 180px;
+  }
+
+  .card {
+    gap: var(--space-5);
+    padding-top: var(--space-7);
+    padding-bottom: var(--space-6);
+  }
+
+  .badge {
+    margin-bottom: var(--space-1);
   }
 }

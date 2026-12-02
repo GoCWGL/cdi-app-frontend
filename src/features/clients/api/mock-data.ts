@@ -14,7 +14,7 @@ export const mockClients: ClientAccount[] = [
     offices: 3,
     leadsThisMonth: 42,
     primaryContact: { name: "Dr. Dana Reyes", firstName: "Dana", initials: "DR", role: "Owner", email: "dana@lakeviewdental.co" },
-    supportEmail: "support@gocwgl.com",
+    supportEmail: "support@championdentists.com",
   },
   {
     id: "northpeak-physio",
@@ -26,7 +26,7 @@ export const mockClients: ClientAccount[] = [
     offices: 2,
     leadsThisMonth: 27,
     primaryContact: { name: "Sam Patel", firstName: "Sam", initials: "SP", role: "Clinic director", email: "sam@northpeakphysio.co" },
-    supportEmail: "support@gocwgl.com",
+    supportEmail: "support@championdentists.com",
   },
   {
     id: "harbor-family-law",
@@ -38,6 +38,6 @@ export const mockClients: ClientAccount[] = [
     offices: 1,
     leadsThisMonth: 9,
     primaryContact: { name: "Jordan Hale", firstName: "Jordan", initials: "JH", role: "Managing partner", email: "jordan@harborfamilylaw.co" },
-    supportEmail: "support@gocwgl.com",
+    supportEmail: "support@championdentists.com",
   },
 ];

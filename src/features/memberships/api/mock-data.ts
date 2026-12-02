@@ -4,7 +4,7 @@ import type { MembershipsData } from "../types";
 // TODO(pricing): "[Monthly fee]" and "[Fee]" are placeholders still to be set.
 
 export const mockMemberships: MembershipsData = {
-  billingEmail: "support@gocwgl.com",
+  billingEmail: "support@championdentists.com",
   currentPlan: { name: "Growth CRM", summary: "Business Growth CRM · Member since March 2026" },
   facts: [
     { label: "CRM build", value: "Paid in full" },

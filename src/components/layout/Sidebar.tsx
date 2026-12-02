@@ -96,7 +96,7 @@ export function Sidebar({ plan, workspace, user, accountAction }: SidebarProps) 
         >
           <PanelToggleIcon collapsed={collapsed} />
         </button>
-        <a href="mailto:support@gocwgl.com" aria-label="Help & Support" title="Help & Support" className={styles.railIcon}>
+        <a href="mailto:support@championdentists.com" aria-label="Help & Support" title="Help & Support" className={styles.railIcon}>
           <Icon name="help" />
         </a>
         <button type="button" aria-label={`Account: ${user.name}`} title={`${user.name} · ${user.role}`} className={styles.account}>
@@ -168,7 +168,7 @@ export function Sidebar({ plan, workspace, user, accountAction }: SidebarProps) 
                 Compare packages →
               </Link>
             )}
-            <span className={styles.powered}>Powered by GoCWGL</span>
+            <span className={styles.powered}>Powered by Champion Dentists & Doctors</span>
           </div>
         </div>
       </nav>

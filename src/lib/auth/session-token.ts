@@ -16,7 +16,7 @@ export type Session = {
   exp: number;
 };
 
-export const SESSION_COOKIE = "gocwgl_session";
+export const SESSION_COOKIE = "champion_session";
 export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 8; // 8 hours
 
 const DEV_FALLBACK_SECRET = "dev-only-session-secret-change-me";

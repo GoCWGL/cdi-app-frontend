@@ -26,7 +26,7 @@ export function ClientPortalShell({ access, children }: { access: PortalAccess; 
       }
       topBar={
         <>
-          <PortalTopBar />
+          <PortalTopBar accountAction={isAdminView ? undefined : <SignOutButton variant="labeled" />} />
           {isAdminView && <AdminViewBanner clientName={account.businessName} backHref={routes.admin.clients} />}
         </>
       }
