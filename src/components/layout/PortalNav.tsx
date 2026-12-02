@@ -16,7 +16,6 @@ export type PortalNavProps = {
   basePath: string;
   client: { name: string; initials: string };
   user: { name: string; initials: string; role: string };
-  supportEmail: string;
   /** Rendered next to the user, e.g. a sign-out button. */
   accountAction?: ReactNode;
 };
@@ -25,7 +24,7 @@ export type PortalNavProps = {
  * Client portal navigation. Client Component for the collapse toggle and
  * the sliding active-page indicator.
  */
-export function PortalNav({ basePath, client, user, supportEmail, accountAction }: PortalNavProps) {
+export function PortalNav({ basePath, client, user, accountAction }: PortalNavProps) {
   const pathname = usePathname();
   const paths = portalRoutes(basePath);
   const [collapsed, setCollapsed] = useState(false);
@@ -91,16 +90,6 @@ export function PortalNav({ basePath, client, user, supportEmail, accountAction 
 
       {expanded && <span className={cx(styles.section, styles.fade)}>Account</span>}
       {renderList(portalAccountItems, portalMainItems.length)}
-
-      {expanded && (
-        <div className={cx(styles.help, styles.fade)}>
-          <span className={styles.helpTitle}>Your Champion Dentists & Doctors team</span>
-          <span className={styles.helpText}>Questions about your leads or campaigns? We reply within one business day.</span>
-          <a href={`mailto:${supportEmail}`} className={styles.helpLink}>
-            {supportEmail}
-          </a>
-        </div>
-      )}
 
       <div className={styles.user}>
         <Avatar name={user.name} initials={user.initials} tone="sky" size="lg" online className={styles.userAvatar} />

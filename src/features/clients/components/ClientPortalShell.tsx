@@ -20,14 +20,19 @@ export function ClientPortalShell({ access, children }: { access: PortalAccess; 
           basePath={scope.basePath}
           client={{ name: account.displayName, initials: account.initials }}
           user={account.primaryContact}
-          supportEmail={account.supportEmail}
           accountAction={isAdminView ? undefined : <SignOutButton />}
         />
       }
       topBar={
         <>
           <PortalTopBar accountAction={isAdminView ? undefined : <SignOutButton variant="labeled" />} />
-          {isAdminView && <AdminViewBanner clientName={account.businessName} backHref={routes.admin.clients} />}
+          {isAdminView && (
+            <AdminViewBanner
+              clientName={account.businessName}
+              backHref={routes.admin.clients}
+              dashboardHref={routes.admin.dashboard}
+            />
+          )}
         </>
       }
     >

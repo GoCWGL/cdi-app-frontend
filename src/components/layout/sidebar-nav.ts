@@ -25,29 +25,21 @@ export type SidebarGroup = {
 export const sidebarGroups: SidebarGroup[] = [
   {
     id: "overview",
-    short: "Home",
-    label: "Overview",
+    short: "Dashboard",
+    label: "Dashboard",
     icon: "dashboard",
     description: "Your business at a glance",
     items: [
       { label: "Dashboard", icon: "dashboard", href: routes.admin.dashboard },
-      { label: "Reports", icon: "barChart" },
-      { label: "Calendar", icon: "calendar" },
     ],
   },
   {
-    id: "crm",
-    short: "CRM",
-    label: "CRM",
-    icon: "target",
-    description: "Leads, people and opportunities",
-    items: [
-      { label: "Leads", icon: "target", badge: "12" },
-      { label: "Contacts", icon: "users", href: routes.admin.contacts },
-      { label: "Companies", icon: "building" },
-      { label: "Sales Pipeline", icon: "pipeline", href: routes.admin.pipeline },
-      { label: "Deals", icon: "dollar" },
-    ],
+    id: "contacts",
+    short: "Contacts",
+    label: "Contacts",
+    icon: "users",
+    description: "People and relationships",
+    items: [{ label: "Contacts", icon: "users", href: routes.admin.contacts }],
   },
   {
     id: "clients",
@@ -58,24 +50,8 @@ export const sidebarGroups: SidebarGroup[] = [
     items: [
       { label: "Clients", icon: "briefcase", href: routes.admin.clients },
       { label: "Onboarding", icon: "checkCircle", badge: "3" },
-      { label: "Programs & Services", icon: "layers" },
-      { label: "Appointments & Sessions", icon: "calendar" },
       { label: "Client Progress", icon: "trendUp" },
-    ],
-  },
-  {
-    id: "courses",
-    short: "Courses",
-    label: "Courses & Learning",
-    icon: "book",
-    premium: true,
-    description: "Sell and deliver online learning",
-    items: [
-      { label: "Courses", icon: "book" },
-      { label: "Lessons", icon: "play", premium: true },
-      { label: "Students & Enrollments", icon: "graduation", premium: true },
-      { label: "Learning Progress", icon: "trendUp", premium: true },
-      { label: "Certificates", icon: "award", premium: true },
+      { label: "Media Library", icon: "file" },
     ],
   },
   {
@@ -116,28 +92,23 @@ export const sidebarGroups: SidebarGroup[] = [
       { label: "Payments", icon: "card" },
     ],
   },
-  {
-    id: "reports",
-    short: "Reports",
-    label: "Reports & Analytics",
-    icon: "barChart",
-    description: "Performance and insights",
-    items: [
-      { label: "Reports", icon: "barChart" },
-      { label: "Dashboards", icon: "dashboard" },
-    ],
-  },
-  {
-    id: "workspace",
-    short: "Settings",
-    label: "Workspace",
-    icon: "sliders",
-    description: "Team, access and configuration",
-    items: [
-      { label: "Team Members", icon: "users" },
-      { label: "Roles & Permissions", icon: "shield" },
-      { label: "Integrations", icon: "plug" },
-      { label: "Settings", icon: "sliders" },
-    ],
-  },
 ];
+
+/**
+ * Opened from the account avatar at the foot of the rail rather than from a
+ * rail button: the user's own profile plus workspace settings.
+ */
+export const accountGroup: SidebarGroup = {
+  id: "account",
+  short: "Account",
+  label: "Account",
+  icon: "user",
+  description: "Your profile and workspace settings",
+  items: [
+    { label: "Profile", icon: "user", href: routes.admin.profile },
+    { label: "Team Members", icon: "users" },
+    { label: "Roles & Permissions", icon: "shield" },
+    { label: "Integrations", icon: "plug" },
+    { label: "Settings", icon: "sliders" },
+  ],
+};

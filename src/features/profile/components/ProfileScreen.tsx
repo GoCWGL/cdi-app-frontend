@@ -5,15 +5,15 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { SelectField, TextField } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
-import type { PortalScope } from "@/types/portal";
-import { getProfile } from "../api/get-profile";
+import type { ProfileData } from "../types";
 import { ThemePicker } from "./ThemePicker";
 import styles from "./ProfileScreen.module.scss";
 
-/** Client portal profile. Server Component; only the theme picker is interactive. */
-export async function ProfileScreen({ scope }: { scope: PortalScope }) {
-  const profile = await getProfile(scope.clientId);
-
+/**
+ * Profile page for the signed-in user (client portal or admin portal).
+ * Server Component; only the theme picker is interactive.
+ */
+export function ProfileScreen({ profile }: { profile: ProfileData }) {
   return (
     <>
       <PageHeader title="Profile" description="Your personal details and sign-in settings." />
@@ -28,7 +28,7 @@ export async function ProfileScreen({ scope }: { scope: PortalScope }) {
           </span>
           <div className={styles.badges}>
             {profile.twoFactorEnabled && <Badge tone="success">Two-step verification on</Badge>}
-            <Badge variant="tag">Portal member since {profile.memberSince}</Badge>
+            <Badge variant="tag">Member since {profile.memberSince}</Badge>
           </div>
         </div>
         <div className={styles.heroActions}>

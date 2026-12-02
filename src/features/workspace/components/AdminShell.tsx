@@ -17,7 +17,7 @@ export async function AdminShell({ children }: { children: ReactNode }) {
           plan={workspace.plan}
           workspace={workspace}
           user={{ name: session.name, initials: initials(session.name), role: "Administrator" }}
-          accountAction={<SignOutButton />}
+          accountAction={<SignOutButton variant="menu" />}
         />
       }
     >

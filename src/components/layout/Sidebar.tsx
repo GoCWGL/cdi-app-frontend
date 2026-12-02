@@ -3,20 +3,19 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { routes } from "@/config/routes";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Icon } from "@/components/ui/Icon";
 import { PanelToggleIcon } from "@/components/ui/PanelToggleIcon";
 import { cx } from "@/utils/cx";
-import { sidebarGroups } from "./sidebar-nav";
+import { accountGroup, sidebarGroups } from "./sidebar-nav";
 import styles from "./Sidebar.module.scss";
 
 export type SidebarProps = {
   plan: "Growth" | "Premium";
   workspace: { name: string; initials: string };
   user: { name: string; initials: string; role: string };
-  /** Rendered under the account avatar, e.g. a sign-out button. */
+  /** Rendered at the foot of the Account panel (opened from the avatar), e.g. a sign-out button. */
   accountAction?: ReactNode;
 };
 
@@ -29,15 +28,18 @@ export function Sidebar({ plan, workspace, user, accountAction }: SidebarProps) 
   const pathname = usePathname();
   const isGrowth = plan !== "Premium";
 
+  const allGroups = [...sidebarGroups, accountGroup];
   const homeGroupId =
-    sidebarGroups.find((group) => group.items.some((item) => item.href === pathname))?.id ?? sidebarGroups[0].id;
+    allGroups.find((group) => group.items.some((item) => item.href === pathname))?.id ?? sidebarGroups[0].id;
 
   const [pickedGroupId, setPickedGroupId] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState(false);
 
   const selectedId = pickedGroupId ?? homeGroupId;
-  const selectedIndex = sidebarGroups.findIndex((group) => group.id === selectedId);
-  const selected = sidebarGroups[selectedIndex];
+  const selected = allGroups.find((group) => group.id === selectedId) ?? sidebarGroups[0];
+  /** -1 when the account panel is open: no rail button is highlighted. */
+  const selectedIndex = sidebarGroups.indexOf(selected);
+  const accountOn = selected === accountGroup;
 
   const pickGroup = (id: string) => {
     const isSelected = id === selectedId;
@@ -60,9 +62,13 @@ export function Sidebar({ plan, workspace, user, accountAction }: SidebarProps) 
         </button>
         <span aria-hidden="true" className={styles.separator} />
 
-        <div className={styles.railScroll} style={{ "--sb-index": selectedIndex } as CSSProperties}>
-          <span aria-hidden="true" className={styles.indicator} />
-          <span aria-hidden="true" className={styles.indicatorBar} />
+        <div className={styles.railScroll} style={{ "--sb-index": Math.max(selectedIndex, 0) } as CSSProperties}>
+          {selectedIndex >= 0 && (
+            <>
+              <span aria-hidden="true" className={styles.indicator} />
+              <span aria-hidden="true" className={styles.indicatorBar} />
+            </>
+          )}
           {sidebarGroups.map((group) => {
             const on = group.id === selectedId;
             return (
@@ -99,10 +105,16 @@ export function Sidebar({ plan, workspace, user, accountAction }: SidebarProps) 
         <a href="mailto:support@championdentists.com" aria-label="Help & Support" title="Help & Support" className={styles.railIcon}>
           <Icon name="help" />
         </a>
-        <button type="button" aria-label={`Account: ${user.name}`} title={`${user.name} · ${user.role}`} className={styles.account}>
+        <button
+          type="button"
+          onClick={() => pickGroup(accountGroup.id)}
+          aria-label={`Account: ${user.name}`}
+          aria-pressed={accountOn}
+          title={`${user.name} · ${user.role}`}
+          className={cx(styles.account, accountOn && styles.accountOn)}
+        >
           <Avatar name={user.name} initials={user.initials} tone="indigo" size="lg" online />
         </button>
-        {accountAction}
       </nav>
 
       <nav id="sidebar-panel" aria-label={`${selected.label} menu`} className={cx(styles.panel, collapsed && styles.collapsed)}>
@@ -149,27 +161,10 @@ export function Sidebar({ plan, workspace, user, accountAction }: SidebarProps) 
                 );
               })}
             </div>
+
+            {accountOn && accountAction && <div className={styles.accountAction}>{accountAction}</div>}
           </div>
 
-          <div className={styles.planCard}>
-            <div className={styles.planRow}>
-              <span className={styles.planName}>{isGrowth ? "Growth CRM" : "Premium CRM"}</span>
-              <Badge tone="success" size="sm">
-                Active
-              </Badge>
-            </div>
-            <span className={styles.planNote}>
-              {isGrowth
-                ? "Courses, advanced automation and custom modules unlock on Premium."
-                : "All modules enabled for this workspace."}
-            </span>
-            {isGrowth && (
-              <Link href={routes.packages} className={styles.planLink}>
-                Compare packages →
-              </Link>
-            )}
-            <span className={styles.powered}>Powered by Champion Dentists & Doctors</span>
-          </div>
         </div>
       </nav>
     </div>

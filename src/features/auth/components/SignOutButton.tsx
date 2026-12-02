@@ -9,8 +9,8 @@ import { signOut } from "@/lib/auth/auth-client";
 import styles from "./SignOutButton.module.scss";
 
 type SignOutButtonProps = {
-  /** "icon" for tight spots like the sidebar; "labeled" for top bars. */
-  variant?: "icon" | "labeled";
+  /** "icon" for tight spots; "labeled" for top bars; "menu" for a row in a sidebar menu. */
+  variant?: "icon" | "labeled" | "menu";
 };
 
 /** Ends the session and returns to /login. */
@@ -30,6 +30,15 @@ export function SignOutButton({ variant = "icon" }: SignOutButtonProps) {
       <Button variant="glass" icon="logOut" onClick={onClick} disabled={pending} className={styles.labeled}>
         {pending ? "Logging out…" : "Log out"}
       </Button>
+    );
+  }
+
+  if (variant === "menu") {
+    return (
+      <button type="button" onClick={onClick} disabled={pending} className={styles.menu}>
+        <Icon name="logOut" size={18} />
+        <span>{pending ? "Logging out…" : "Log out"}</span>
+      </button>
     );
   }
 

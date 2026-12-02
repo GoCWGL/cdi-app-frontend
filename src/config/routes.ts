@@ -23,6 +23,7 @@ export const routes = {
     pipeline: "/admin/pipeline",
     contacts: "/admin/contacts",
     clients: "/admin/clients",
+    profile: "/admin/profile",
     /** An admin viewing a client's portal exactly as the client sees it. */
     clientPortal: (clientId: string) => portalRoutes(`/admin/clients/${encodeURIComponent(clientId)}/portal`),
   },
