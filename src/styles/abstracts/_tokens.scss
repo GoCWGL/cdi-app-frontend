@@ -1,0 +1,189 @@
+// Design tokens. No CSS output here: base/_root.scss emits them as CSS
+// custom properties on :root so themes can switch at runtime.
+// Names follow the mobile design_system (primary, spacing-md, radius-sm).
+
+// ---- Colors -----------------------------------------------------------
+// TODO(brand): confirm the exact GoCWGL orange with the mobile team.
+$colors: (
+  "primary": #c2410c,
+  "primary-contrast": #ffffff,
+  "brand-mark": #ea580c,
+
+  "text": #0f172a,
+  "text-secondary": #334155,
+  "text-muted": #475569,
+  "text-subtle": #5b6478,
+  "text-disabled": #64748b,
+  "text-inverse": #ffffff,
+
+  "background": #f4f5f9,
+  "surface": #ffffff,
+  "surface-dark": #0f172a,
+  "surface-night": #1e1b4b,
+  "glass": rgba(255, 255, 255, 0.62),
+  "glass-strong": rgba(255, 255, 255, 0.85),
+  "glass-soft": rgba(255, 255, 255, 0.7),
+  "glass-faint": rgba(255, 255, 255, 0.45),
+  "glass-border": rgba(255, 255, 255, 0.9),
+
+  "border": rgba(15, 23, 42, 0.06),
+  "border-strong": rgba(15, 23, 42, 0.1),
+  "border-input": rgba(15, 23, 42, 0.12),
+  "border-dashed": rgba(15, 23, 42, 0.16),
+  "track": rgba(15, 23, 42, 0.06),
+  "hover": rgba(15, 23, 42, 0.05),
+  "premium": #7c3aed,
+  "online": #10b981,
+);
+
+// Semantic tones: used for badges, tags, avatars, dots and icon tiles.
+// Each tone exposes bg / fg / solid.
+$tones: (
+  "info": (bg: #eff6ff, fg: #1d4ed8, solid: #2563eb),
+  "violet": (bg: #f5f3ff, fg: #6d28d9, solid: #8b5cf6),
+  "success": (bg: #ecfdf5, fg: #047857, solid: #059669),
+  "warning": (bg: #fffbeb, fg: #b45309, solid: #d97706),
+  "teal": (bg: #f0fdfa, fg: #0f766e, solid: #0f766e),
+  "danger": (bg: #fef2f2, fg: #b91c1c, solid: #b91c1c),
+  "neutral": (bg: #f1f5f9, fg: #475569, solid: #64748b),
+  "orange": (bg: #fff7ed, fg: #9a3412, solid: #ea580c),
+  "indigo": (bg: #e0e7ff, fg: #3730a3, solid: #4f46e5),
+  "pink": (bg: #fce7f3, fg: #9d174d, solid: #be185d),
+  "green": (bg: #dcfce7, fg: #166534, solid: #10b981),
+  "amber": (bg: #fef3c7, fg: #92400e, solid: #f59e0b),
+  "sky": (bg: #e0f2fe, fg: #075985, solid: #0ea5e9),
+  "ocean": (bg: #e0f2fe, fg: #0369a1, solid: #0369a1),
+);
+
+// ---- Spacing (4px grid with half steps) ---------------------------------
+$space: (
+  "0-5": 2px,
+  "1": 4px,
+  "1-5": 6px,
+  "2": 8px,
+  "2-5": 10px,
+  "3": 12px,
+  "3-5": 14px,
+  "4": 16px,
+  "4-5": 18px,
+  "5": 20px,
+  "5-5": 22px,
+  "6": 24px,
+  "6-5": 26px,
+  "7": 28px,
+  "8": 32px,
+  "9": 36px,
+  "10": 40px,
+  "12": 48px,
+  "14": 56px,
+  "18": 72px,
+);
+
+// Semantic aliases shared with mobile.
+$spacing: (
+  "xs": 4px,
+  "sm": 8px,
+  "md": 12px,
+  "lg": 16px,
+  "xl": 24px,
+  "2xl": 32px,
+  "3xl": 48px,
+);
+
+// ---- Typography --------------------------------------------------------
+$font-sizes: (
+  "10": 10px,
+  "10-5": 10.5px,
+  "11": 11px,
+  "11-5": 11.5px,
+  "12": 12px,
+  "12-5": 12.5px,
+  "13": 13px,
+  "13-5": 13.5px,
+  "14": 14px,
+  "14-5": 14.5px,
+  "15": 15px,
+  "16": 16px,
+  "17": 17px,
+  "18": 18px,
+  "19": 19px,
+  "20": 20px,
+  "22": 22px,
+  "24": 24px,
+  "26": 26px,
+  "28": 28px,
+  "30": 30px,
+  "32": 32px,
+  "34": 34px,
+  "36": 36px,
+  "44": 44px,
+  "52": 52px,
+);
+
+$font-weights: (
+  "regular": 400,
+  "medium": 500,
+  "semibold": 600,
+  "bold": 700,
+);
+
+// ---- Radii -------------------------------------------------------------
+$radii: (
+  "xs": 6px,
+  "sm": 8px,
+  "9": 9px,
+  "10": 10px,
+  "11": 11px,
+  "md": 12px,
+  "14": 14px,
+  "lg": 16px,
+  "xl": 18px,
+  "2xl": 22px,
+  "full": 999px,
+);
+
+// ---- Control heights ---------------------------------------------------
+$controls: (
+  "xs": 34px,
+  "sm": 36px,
+  "sm-plus": 38px,
+  "md": 40px,
+  "lg": 44px,
+  "xl": 48px,
+);
+
+// ---- Shadows -----------------------------------------------------------
+$shadows: (
+  "xs": 0 1px 2px rgba(15, 23, 42, 0.05),
+  "glass": (0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 30px rgba(15, 23, 42, 0.06)),
+  "lift": (0 2px 4px rgba(15, 23, 42, 0.05), 0 18px 40px rgba(15, 23, 42, 0.1)),
+  "card-hover": (0 2px 4px rgba(15, 23, 42, 0.06), 0 12px 24px rgba(15, 23, 42, 0.08)),
+  "segment": 0 1px 3px rgba(15, 23, 42, 0.12),
+  "raised": (0 1px 2px rgba(15, 23, 42, 0.06), 0 6px 16px rgba(15, 23, 42, 0.07)),
+  "indicator": (0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 20px rgba(15, 23, 42, 0.08)),
+  "knob": 0 1px 3px rgba(15, 23, 42, 0.25),
+  "night": 0 10px 30px rgba(30, 27, 75, 0.25),
+  "avatar": (0 0 0 5px #ffffff, 0 12px 30px rgba(15, 23, 42, 0.15)),
+);
+
+// ---- Motion ------------------------------------------------------------
+$easings: (
+  "out": cubic-bezier(0.2, 0.7, 0.2, 1),
+  "spring": cubic-bezier(0.3, 1.3, 0.5, 1),
+);
+
+// ---- Layout ------------------------------------------------------------
+$layout: (
+  "sidebar-rail": 84px,
+  "sidebar-panel": 232px,
+  "portal-nav": 256px,
+  "portal-nav-collapsed": 76px,
+  "content-max": 1120px,
+);
+
+// Breakpoints (Sass only: media queries can't read custom properties).
+$breakpoints: (
+  "sm": 760px,
+  "md": 1024px,
+  "lg": 1280px,
+);

@@ -1,0 +1,48 @@
+@use "abstracts" as *;
+
+@keyframes fill-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.track {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-track);
+}
+
+.md {
+  height: 8px;
+}
+
+.sm {
+  height: 6px;
+  background: rgba(15, 23, 42, 0.08);
+}
+
+.fill {
+  display: block;
+  width: var(--bar-value);
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--bar-color);
+  transform-origin: left;
+  animation: fill-x 1.1s var(--ease-out) var(--bar-delay) both;
+  transition: width 0.5s var(--ease-out);
+}
+
+.flat {
+  border-radius: 0;
+}
+
+@include reduced-motion {
+  .fill {
+    animation: none;
+  }
+}

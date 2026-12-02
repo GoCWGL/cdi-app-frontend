@@ -1,0 +1,68 @@
+// SVG path data for the line icon set (24x24 viewBox, stroke-based).
+// Render with <Icon name="..." /> from components/ui.
+export const iconPaths = {
+  dashboard: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z",
+  target:
+    "M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M12 6a6 6 0 1 0 0 12a6 6 0 1 0 0-12M12 10a2 2 0 1 0 0 4a2 2 0 1 0 0-4",
+  targetSimple: "M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M12 6a6 6 0 1 0 0 12a6 6 0 1 0 0-12",
+  users:
+    "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75",
+  userPlus: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8M19 8v6M22 11h-6",
+  user: "M12 12a4 4 0 1 0 0-8a4 4 0 1 0 0 8M4 21a8 8 0 0 1 16 0",
+  building:
+    "M3 21h18M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M15 9h4a2 2 0 0 1 2 2v10M9 7h2M9 11h2M9 15h2",
+  pipeline: "M4 4h4v16H4zM10 4h4v10h-4zM16 4h4v6h-4z",
+  dollar: "M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6",
+  briefcase: "M3 7h18v13H3zM8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2",
+  checkCircle: "M22 11.08V12a10 10 0 1 1-5.93-9.14M22 4L12 14.01l-3-3",
+  layers: "M12 2L2 7l10 5l10-5zM2 17l10 5l10-5M2 12l10 5l10-5",
+  calendar: "M3 5h18v16H3zM16 3v4M8 3v4M3 10h18",
+  trendUp: "M23 6l-9.5 9.5l-5-5L1 18M17 6h6v6",
+  book: "M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5",
+  play: "M5 3l14 9l-14 9z",
+  graduation: "M22 10L12 5L2 10l10 5zM6 12v5c3 2 9 2 12 0v-5",
+  award: "M12 2a6 6 0 1 0 0 12a6 6 0 1 0 0-12M8.21 13.89L7 23l5-3l5 3l-1.21-9.12",
+  checkSquare: "M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11",
+  clipboard:
+    "M9 2h6v4H9zM16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M8 12h8M8 16h5",
+  globe: "M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20",
+  file: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6",
+  mail: "M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6",
+  message: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
+  zap: "M13 2L3 14h9l-1 8l10-12h-9z",
+  tag: "M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 7h.01",
+  receipt: "M4 2v20l3-2l3 2l3-2l3 2l3-2l1 .67V2l-3 2l-3-2l-3 2l-3-2l-3 2zM8 8h8M8 12h8M8 16h5",
+  receiptShort: "M4 2v20l3-2l3 2l3-2l3 2l3-2l1 .67V2l-3 2l-3-2l-3 2l-3-2l-3 2zM8 8h8M8 12h8",
+  card: "M1 4h22v16H1zM1 10h22",
+  barChart: "M18 20V10M12 20V4M6 20v-6",
+  shield: "M12 22s8-4 8-10V5l-8-3l-8 3v7c0 6 8 10 8 10z",
+  plug: "M12 22v-5M9 8V2M15 8V2M18 8v5a6 6 0 0 1-12 0V8z",
+  sliders: "M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6",
+  megaphone:
+    "M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13",
+  megaphoneSmall: "M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15.5 8.5a5 5 0 0 1 0 7",
+  star: "M12 2l3 6l6 .9l-4.5 4.4l1 6.2L12 16.8L6.5 19.5l1-6.2L3 8.9L9 8z",
+  search: "M11 3a8 8 0 1 0 0 16a8 8 0 1 0 0-16M21 21l-4.35-4.35",
+  bell: "M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0",
+  plus: "M12 5v14M5 12h14",
+  chevronDown: "M6 9l6 6l6-6",
+  chevronsLeft: "M11 17l-5-5l5-5M18 17l-5-5l5-5",
+  panel: "M3 4h18v16H3zM9 4v16",
+  panelChevron: "M16 10l-2 2l2 2",
+  help: "M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01",
+  lock: "M5 11h14v10H5zM7 11V7a5 5 0 0 1 10 0v4",
+  check: "M20 6L9 17l-5-5",
+  checkDouble: "M18 6L7 17l-5-5M22 10l-7.5 7.5L13 16",
+  phone:
+    "M22 16.92v3a2 2 0 0 1-2.18 2a19.79 19.79 0 0 1-8.63-3.07a19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z",
+  download: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5l5-5M12 15V3",
+  eye: "M1 12s4-8 11-8s11 8 11 8s-4 8-11 8s-11-8-11-8zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6",
+  pin: "M12 17v5M9 3h6l-1 7l4 3v2H6v-2l4-3z",
+  link: "M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71",
+  laptop: "M4 5h16v11H4zM2 20h20",
+  smartphone: "M7 2h10v20H7zM11 18h2",
+  logOut: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5l-5-5M21 12H9",
+  externalLink: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3",
+} as const;
+
+export type IconName = keyof typeof iconPaths;

@@ -1,0 +1,196 @@
+@use "abstracts" as *;
+
+.muted {
+  font-size: var(--font-size-14);
+  color: var(--color-text-muted);
+}
+
+.cardTitle {
+  font-size: var(--font-size-15);
+  font-weight: var(--font-weight-semibold);
+}
+
+.sectionTitle {
+  font-size: var(--font-size-17);
+  font-weight: var(--font-weight-semibold);
+}
+
+// Hero
+.hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5-5);
+  padding: var(--space-7);
+}
+
+.banner {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 92px;
+  background: linear-gradient(
+    120deg,
+    #{tint(22%, transparent)},
+    rgba(99, 102, 241, 0.16),
+    rgba(20, 184, 166, 0.14)
+  );
+}
+
+.avatar {
+  position: relative;
+  margin-top: var(--space-6);
+}
+
+.identity {
+  position: relative;
+  flex: 1 1 260px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  margin-top: var(--space-6);
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: var(--font-size-26);
+  font-weight: var(--font-weight-semibold);
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+
+  > * {
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-12);
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+.heroActions {
+  position: relative;
+  display: flex;
+  gap: var(--space-2-5);
+  margin-top: var(--space-6);
+}
+
+// Forms
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.personal {
+  flex: 2 1 520px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4-5);
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-4);
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--space-1-5);
+  border-top: 1px solid var(--color-border);
+}
+
+.side {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.sideCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+}
+
+.appearance {
+  gap: var(--space-3);
+}
+
+// Sessions
+.sessions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  padding: var(--space-6);
+}
+
+.sessionsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2-5);
+  margin-bottom: var(--space-1-5);
+}
+
+.session {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3-5);
+  padding: var(--space-3) var(--space-2);
+  border-radius: var(--radius-md);
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.75);
+  }
+}
+
+.deviceIcon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--color-hover);
+  color: var(--color-text-secondary);
+}
+
+.deviceText {
+  flex: 1 1 200px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.deviceName {
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-semibold);
+}
+
+.deviceWhere {
+  font-size: var(--font-size-12-5);
+  color: var(--color-text-subtle);
+}
+
+.current {
+  font-size: var(--font-size-12-5);
+}
+
+.lastActive {
+  font-size: var(--font-size-12-5);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-subtle);
+}

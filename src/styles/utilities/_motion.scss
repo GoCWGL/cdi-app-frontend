@@ -1,0 +1,60 @@
+@use "sass:list";
+@use "../abstracts" as *;
+
+// Entrance and hover motion shared across screens.
+.u-rise {
+  animation: rise 0.65s var(--ease-out) both;
+}
+
+.u-slide {
+  animation: slide-in 0.55s var(--ease-out) both;
+}
+
+@for $i from 1 through 5 {
+  .u-delay-#{$i} {
+    animation-delay: list.nth(0.06s 0.14s 0.24s 0.34s 0.44s, $i);
+  }
+}
+
+.u-lift {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+.u-press {
+  transition:
+    transform 0.2s ease,
+    filter 0.2s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+  }
+
+  &:active {
+    transform: translateY(0) scale(0.98);
+  }
+}
+
+.u-pulse {
+  animation: pulse 2s ease-out infinite;
+}
+
+@include reduced-motion {
+  .u-rise,
+  .u-slide,
+  .u-pulse {
+    animation: none !important;
+  }
+
+  .u-lift,
+  .u-press {
+    transition: none;
+  }
+}

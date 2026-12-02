@@ -1,0 +1,18 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+
+  button[disabled] {
+    cursor: progress;
+    opacity: 0.75;
+  }
+}
+
+.error {
+  padding: var(--space-2-5) var(--space-3);
+  border-radius: var(--radius-10);
+  background: var(--tone-danger-bg);
+  font-size: var(--font-size-13);
+  color: var(--tone-danger-fg);
+}

@@ -1,0 +1,78 @@
+@use "abstracts" as *;
+
+.page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: var(--space-6) var(--space-4);
+  background-color: var(--color-background);
+  background-image:
+    radial-gradient(900px 520px at 0% 0%, #{tint(18%, transparent)}, transparent 70%),
+    radial-gradient(800px 600px at 100% 0%, rgba(99, 102, 241, 0.13), transparent 70%),
+    radial-gradient(800px 520px at 55% 100%, rgba(20, 184, 166, 0.1), transparent 70%);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: 420px;
+  padding: var(--space-8);
+  border-radius: var(--radius-2xl);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  background: var(--color-brand-mark);
+  color: var(--color-text-inverse);
+  font-family: var(--font-display);
+  font-size: var(--font-size-13);
+  font-weight: var(--font-weight-bold);
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-size: var(--font-size-20);
+  font-weight: var(--font-weight-bold);
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+}
+
+.title {
+  @include display-font;
+  font-size: var(--font-size-28);
+  font-weight: var(--font-weight-semibold);
+}
+
+.lede,
+.help {
+  font-size: var(--font-size-14);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.help {
+  font-size: var(--font-size-13);
+
+  a {
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-primary);
+  }
+}

@@ -1,0 +1,44 @@
+// Child selectors use :where() so consuming modules can override cells and
+// rows with a plain `tr.someClass` / `.someClass td` selector.
+
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: var(--table-min);
+  border-collapse: collapse;
+  font-size: var(--font-size-13-5);
+
+  :where(th) {
+    text-align: left;
+    font-size: var(--font-size-12);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-subtle);
+    white-space: nowrap;
+  }
+
+  :where(tbody tr) {
+    border-top: 1px solid var(--color-border);
+    transition: background 0.2s ease;
+  }
+}
+
+.regular :where(th, td) {
+  padding: var(--space-3) var(--space-3-5);
+}
+
+.compact {
+  :where(th, td) {
+    padding: var(--space-2-5);
+  }
+
+  :where(th:first-child, td:first-child) {
+    padding-left: var(--space-3-5);
+  }
+
+  :where(th:last-child, td:last-child) {
+    padding-right: var(--space-3-5);
+  }
+}

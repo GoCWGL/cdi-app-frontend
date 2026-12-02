@@ -1,0 +1,133 @@
+@use "abstracts" as *;
+
+.saveView {
+  @include button-reset;
+  height: var(--control-md);
+  padding: 0 var(--space-2-5);
+  font-size: var(--font-size-13);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+
+  &:hover {
+    color: var(--color-text);
+  }
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2-5);
+}
+
+.search {
+  flex: 1 1 260px;
+  max-width: 360px;
+
+  input {
+    font-size: var(--font-size-13-5);
+  }
+}
+
+.spacer {
+  flex: 1;
+}
+
+.selected {
+  font-size: var(--font-size-13);
+  color: var(--color-text-muted);
+}
+
+.layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.tableCard {
+  flex: 999 1 560px;
+}
+
+.checkCol {
+  width: 40px;
+}
+
+.row:hover {
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.rowSelected,
+.rowSelected:hover {
+  background: color-mix(in srgb, var(--color-primary) 7%, rgba(255, 255, 255, 0.8));
+}
+
+.checkbox {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.person {
+  @include button-reset;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  text-align: left;
+}
+
+.personText {
+  display: flex;
+  flex-direction: column;
+}
+
+.personName {
+  font-weight: var(--font-weight-semibold);
+}
+
+.subtle {
+  font-size: var(--font-size-12);
+  color: var(--color-text-subtle);
+}
+
+.secondary {
+  color: var(--color-text-secondary);
+}
+
+.score {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.scoreBar {
+  width: 44px;
+}
+
+.scoreValue {
+  font-size: var(--font-size-12-5);
+  font-weight: var(--font-weight-semibold);
+}
+
+.last {
+  white-space: nowrap;
+  color: var(--color-text-muted);
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2-5);
+  padding: var(--space-3) var(--space-3-5) var(--space-2);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--font-size-13);
+  color: var(--color-text-muted);
+}
+
+.pages {
+  display: flex;
+  gap: var(--space-1-5);
+}

@@ -1,0 +1,6 @@
+// Page-level containers shared by every shell.
+.l-content {
+  width: 100%;
+  max-width: var(--layout-content-max);
+  margin-inline: auto;
+}

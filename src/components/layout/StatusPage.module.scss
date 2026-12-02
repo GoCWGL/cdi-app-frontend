@@ -1,0 +1,41 @@
+@use "abstracts" as *;
+
+.page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: var(--space-6);
+  background-color: var(--color-background);
+  background-image: radial-gradient(900px 520px at 0% 0%, #{tint(16%, transparent)}, transparent 70%);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 460px;
+}
+
+.code {
+  @include eyebrow;
+  color: var(--color-primary);
+}
+
+.title {
+  @include display-font;
+  font-size: var(--font-size-28);
+  font-weight: var(--font-weight-semibold);
+}
+
+.message {
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2-5);
+  margin-top: var(--space-2);
+}

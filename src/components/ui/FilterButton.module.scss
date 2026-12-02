@@ -1,0 +1,19 @@
+@use "abstracts" as *;
+
+.button {
+  @include button-reset;
+  @include glass(var(--radius-md));
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  height: var(--control-lg);
+  padding: 0 var(--space-3-5);
+  font-size: var(--font-size-13);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.95);
+  }
+}

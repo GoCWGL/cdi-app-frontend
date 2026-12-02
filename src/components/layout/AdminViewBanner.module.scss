@@ -1,0 +1,28 @@
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-14);
+  background: var(--color-surface-night);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-13-5);
+  box-shadow: var(--shadow-night);
+
+  strong {
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+.text {
+  flex: 1;
+  min-width: 200px;
+}
+
+.link,
+.link:hover {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-inverse);
+  text-decoration: underline;
+}

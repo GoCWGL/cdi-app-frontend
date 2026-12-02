@@ -1,0 +1,60 @@
+.card {
+  flex: 1 1 300px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+}
+
+.header {
+  align-items: center;
+  margin-bottom: var(--space-2);
+}
+
+.progress {
+  font-size: var(--font-size-12);
+  color: var(--color-text-subtle);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2-5) var(--space-2);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.75);
+  }
+}
+
+.checkbox {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.title {
+  font-size: var(--font-size-13-5);
+  font-weight: var(--font-weight-medium);
+}
+
+.titleDone {
+  color: var(--color-text-subtle);
+  text-decoration: line-through;
+}
+
+.due {
+  font-size: var(--font-size-12);
+  color: var(--color-text-subtle);
+}

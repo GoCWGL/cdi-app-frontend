@@ -1,0 +1,65 @@
+@use "sass:map";
+@use "tokens" as t;
+
+// Max-width media query: @include respond-to(sm) { ... } targets <= 760px.
+@mixin respond-to($bp) {
+  @media (max-width: map.get(t.$breakpoints, $bp)) {
+    @content;
+  }
+}
+
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}
+
+@mixin focus-ring {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+// Frosted glass surface used by cards, toolbars and panels.
+@mixin glass($radius: var(--radius-xl)) {
+  background: var(--color-glass);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid var(--color-glass-border);
+  box-shadow: var(--shadow-glass);
+  border-radius: $radius;
+}
+
+// Resets a <button> so it can be styled from scratch.
+@mixin button-reset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+// Brand tint: mixes the primary color with white (or another color).
+@function tint($percent, $with: white) {
+  @return color-mix(in srgb, var(--color-primary) $percent, $with);
+}
+
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin eyebrow {
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+@mixin display-font {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}

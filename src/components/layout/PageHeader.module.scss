@@ -1,0 +1,45 @@
+@use "abstracts" as *;
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+}
+
+.eyebrow {
+  font-size: var(--font-size-13);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-subtle);
+}
+
+.title {
+  @include display-font;
+  font-weight: var(--font-weight-semibold);
+}
+
+.md {
+  font-size: var(--font-size-30);
+}
+
+.lg {
+  font-size: var(--font-size-32);
+}
+
+.description {
+  font-size: var(--font-size-14);
+  color: var(--color-text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2-5);
+}

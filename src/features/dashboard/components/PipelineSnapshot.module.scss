@@ -1,0 +1,50 @@
+.card {
+  flex: 1 1 340px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4-5);
+}
+
+.stages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+}
+
+.row,
+.footer {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--font-size-13);
+}
+
+.name {
+  font-weight: var(--font-weight-medium);
+}
+
+.count {
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-subtle);
+}
+
+.value {
+  font-weight: var(--font-weight-semibold);
+}
+
+.footer {
+  padding-top: var(--space-3-5);
+  border-top: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+.footerLabel {
+  color: var(--color-text-muted);
+}

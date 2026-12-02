@@ -1,0 +1,67 @@
+@use "abstracts" as *;
+
+@keyframes shimmer {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.shell {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--color-background);
+  background-image: radial-gradient(900px 520px at 0% 0%, #{tint(16%, transparent)}, transparent 70%);
+}
+
+.side {
+  width: var(--layout-portal-nav);
+  border-right: 1px solid var(--color-glass-border);
+  background: var(--color-glass-faint);
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-8);
+}
+
+.bar,
+.block {
+  display: block;
+  border-radius: var(--radius-md);
+  background: var(--color-glass);
+  animation: shimmer 0.9s ease-in-out infinite alternate;
+}
+
+.bar {
+  width: 220px;
+  height: 20px;
+}
+
+.wide {
+  width: 420px;
+  max-width: 100%;
+}
+
+.block {
+  height: 280px;
+  border-radius: var(--radius-xl);
+}
+
+@include respond-to(sm) {
+  .side {
+    display: none;
+  }
+}
+
+@include reduced-motion {
+  .bar,
+  .block {
+    animation: none;
+  }
+}

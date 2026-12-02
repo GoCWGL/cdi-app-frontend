@@ -1,0 +1,81 @@
+@use "abstracts" as *;
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5-5) var(--space-6);
+}
+
+.pinned {
+  border: 1.5px solid #{tint(45%)};
+}
+
+.unread {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.meta,
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2-5);
+}
+
+.footer {
+  gap: var(--space-3);
+  padding-top: var(--space-1);
+}
+
+.pin {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+}
+
+.date {
+  font-size: var(--font-size-12-5);
+  color: var(--color-text-subtle);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.new {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-semibold);
+  color: var(--tone-info-fg);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--font-size-19);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.01em;
+}
+
+.body {
+  font-size: var(--font-size-14);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.from {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-12-5);
+  color: var(--color-text-muted);
+}
+
+.footerButton {
+  height: var(--control-sm-plus);
+}

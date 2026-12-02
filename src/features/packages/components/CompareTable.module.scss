@@ -1,0 +1,52 @@
+@use "abstracts" as *;
+
+.card {
+  padding: var(--space-2);
+  border-radius: var(--radius-2xl);
+}
+
+.table table {
+  font-size: var(--font-size-14);
+
+  th,
+  td {
+    padding: 13px var(--space-4-5);
+  }
+
+  th {
+    padding-block: var(--space-4);
+    font-size: var(--font-size-13);
+  }
+}
+
+.table table th.plan {
+  width: 26%;
+  font-size: var(--font-size-15);
+  color: var(--color-text);
+}
+
+.table table th.premium {
+  color: var(--color-primary);
+}
+
+.capability {
+  font-weight: var(--font-weight-medium);
+}
+
+.plain {
+  font-weight: var(--font-weight-medium);
+}
+
+.muted {
+  color: var(--color-text-subtle);
+}
+
+.highlight {
+  display: inline-block;
+  padding: 3px var(--space-2-5);
+  border-radius: var(--radius-full);
+  background: tint(10%);
+  font-size: var(--font-size-13);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+}

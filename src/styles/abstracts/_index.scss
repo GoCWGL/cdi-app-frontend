@@ -1,0 +1,5 @@
+// Abstracts: tokens, functions and mixins. Emits no CSS, so any CSS Module
+// can `@use "abstracts" as *;` freely.
+@forward "tokens";
+@forward "functions";
+@forward "mixins";

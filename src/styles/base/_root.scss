@@ -1,0 +1,48 @@
+@use "sass:map";
+@use "../abstracts" as *;
+
+// Exposes every token as a CSS custom property, e.g. --color-primary,
+// --space-4, --spacing-md, --font-size-14, --radius-md, --shadow-glass.
+:root {
+  @each $name, $value in $colors {
+    --color-#{$name}: #{$value};
+  }
+  @each $name, $tone in $tones {
+    --tone-#{$name}-bg: #{map.get($tone, bg)};
+    --tone-#{$name}-fg: #{map.get($tone, fg)};
+    --tone-#{$name}-solid: #{map.get($tone, solid)};
+  }
+  @each $name, $value in $space {
+    --space-#{$name}: #{$value};
+  }
+  @each $name, $value in $spacing {
+    --spacing-#{$name}: #{$value};
+  }
+  @each $name, $value in $font-sizes {
+    --font-size-#{$name}: #{$value};
+  }
+  @each $name, $value in $font-weights {
+    --font-weight-#{$name}: #{$value};
+  }
+  @each $name, $value in $radii {
+    --radius-#{$name}: #{$value};
+  }
+  @each $name, $value in $controls {
+    --control-#{$name}: #{$value};
+  }
+  @each $name, $value in $shadows {
+    --shadow-#{$name}: #{$value};
+  }
+  @each $name, $value in $easings {
+    --ease-#{$name}: #{$value};
+  }
+  @each $name, $value in $layout {
+    --layout-#{$name}: #{$value};
+  }
+
+  // Fonts come from next/font (see app/layout.tsx).
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-sans);
+
+  --shadow-primary: 0 6px 16px color-mix(in srgb, var(--color-primary) 30%, transparent);
+}

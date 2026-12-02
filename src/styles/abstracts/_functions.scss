@@ -1,0 +1,6 @@
+@use "sass:math";
+
+// rem(16px) => 1rem
+@function rem($px, $base: 16px) {
+  @return math.div($px, $base) * 1rem;
+}

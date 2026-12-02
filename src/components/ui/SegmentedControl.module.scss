@@ -1,0 +1,52 @@
+@use "abstracts" as *;
+
+.group {
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+}
+
+.glass {
+  @include glass(var(--radius-md));
+}
+
+.muted {
+  background: var(--color-track);
+}
+
+.segment {
+  @include button-reset;
+  padding: 0 var(--space-3-5);
+  border-radius: var(--radius-9);
+  font-size: var(--font-size-13);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+  transition:
+    background 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.sm {
+  height: var(--control-xs);
+  font-size: var(--font-size-12-5);
+}
+
+.md {
+  height: var(--control-sm);
+}
+
+.lg {
+  height: var(--control-sm-plus);
+}
+
+.fill {
+  flex: 1;
+}
+
+.on {
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: var(--shadow-segment);
+}

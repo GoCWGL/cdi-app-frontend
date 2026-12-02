@@ -1,0 +1,170 @@
+@use "abstracts" as *;
+
+.months {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: var(--space-3-5);
+}
+
+.month {
+  @include button-reset;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-4-5);
+  border: 1.5px solid var(--color-glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: var(--shadow-glass);
+  text-align: left;
+}
+
+.monthOn,
+.monthOn:hover {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 9%, rgba(255, 255, 255, 0.85));
+  box-shadow: 0 10px 30px #{tint(18%, transparent)};
+}
+
+.monthLabel {
+  font-size: var(--font-size-12-5);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+}
+
+.monthTotal {
+  font-family: var(--font-display);
+  font-size: var(--font-size-26);
+  font-weight: var(--font-weight-semibold);
+}
+
+.monthSub {
+  font-size: var(--font-size-12);
+  color: var(--color-text-subtle);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.searchField {
+  flex: 1 1 240px;
+  max-width: 340px;
+}
+
+.selectField {
+  flex: 0 1 170px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.count {
+  padding-bottom: var(--space-3);
+  font-size: var(--font-size-13);
+  color: var(--color-text-muted);
+}
+
+.row:hover {
+  background: rgba(255, 255, 255, 0.75);
+}
+
+tr.detailRow,
+tr.detailRow:hover {
+  border-top: 0;
+  background: transparent;
+}
+
+.detailRow td {
+  padding-top: 0;
+  padding-bottom: var(--space-3-5);
+}
+
+.office {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  font-weight: var(--font-weight-medium);
+}
+
+.nowrap {
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+}
+
+.nowrapMuted {
+  white-space: nowrap;
+  color: var(--color-text-muted);
+}
+
+.person {
+  @include button-reset;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  text-align: left;
+}
+
+.personName {
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.plainLink {
+  color: var(--color-text-secondary);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.notesCell {
+  max-width: 220px;
+  color: var(--color-text-muted);
+}
+
+.notes {
+  @include truncate;
+  display: block;
+}
+
+.detail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-14);
+  background: var(--color-glass-strong);
+}
+
+.detailText {
+  flex: 1 1 360px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+}
+
+.eyebrow {
+  @include eyebrow;
+}
+
+.detailNotes {
+  font-size: var(--font-size-14);
+  line-height: 1.55;
+}
+
+.detailActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}

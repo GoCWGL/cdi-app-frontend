@@ -1,0 +1,132 @@
+@use "abstracts" as *;
+
+.panel {
+  flex: 1 1 300px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4-5);
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3-5);
+}
+
+.identityText {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: var(--font-size-20);
+  font-weight: var(--font-weight-semibold);
+}
+
+.role {
+  font-size: var(--font-size-13);
+  color: var(--color-text-muted);
+}
+
+.lifecycle {
+  align-self: flex-start;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.action {
+  @include button-reset;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2-5) var(--space-1);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: var(--radius-md);
+  background: var(--color-glass-soft);
+  font-size: var(--font-size-11-5);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.95);
+  }
+}
+
+.actionIcon {
+  color: var(--color-primary);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3-5) var(--space-3);
+  margin: 0;
+  font-size: var(--font-size-13);
+}
+
+.field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.fieldLabel {
+  font-size: var(--font-size-12);
+  color: var(--color-text-subtle);
+}
+
+.fieldValue {
+  @include truncate;
+  margin: 0;
+  font-weight: var(--font-weight-medium);
+}
+
+.related {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.relatedItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2-5);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.relatedText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.relatedTitle {
+  font-size: var(--font-size-13);
+  font-weight: var(--font-weight-semibold);
+}
+
+.relatedSub {
+  font-size: var(--font-size-12);
+  color: var(--color-text-subtle);
+}
+
+.relatedRight {
+  font-size: var(--font-size-12-5);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+}

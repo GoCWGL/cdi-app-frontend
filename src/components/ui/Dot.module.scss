@@ -1,0 +1,20 @@
+.dot {
+  flex: none;
+  display: inline-block;
+  border-radius: var(--radius-full);
+  background: var(--tone-solid);
+}
+
+.sm {
+  width: 8px;
+  height: 8px;
+}
+
+.md {
+  width: 10px;
+  height: 10px;
+}
+
+.halo {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--tone-solid) 15%, transparent);
+}

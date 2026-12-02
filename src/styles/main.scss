@@ -1,0 +1,18 @@
+// Global stylesheet, imported once in app/layout.tsx (7-1 order).
+// Component styles live in CSS Modules next to each component — never here.
+
+// 1. Base
+@use "base/root";
+@use "base/reset";
+@use "base/typography";
+@use "base/animations";
+
+// 2. Layouts
+@use "layouts/containers";
+
+// 3. Global-only component overrides (third-party widgets) — none yet.
+
+// 4. Utilities (last, so they win)
+@use "utilities/helpers";
+@use "utilities/tones";
+@use "utilities/motion";

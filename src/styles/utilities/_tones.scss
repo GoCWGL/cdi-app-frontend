@@ -1,0 +1,17 @@
+@use "../abstracts" as *;
+
+// `.tone-<name>` sets --tone-bg / --tone-fg / --tone-solid so any component
+// can color itself from a semantic tone without hard-coding values.
+@each $name, $tone in $tones {
+  .tone-#{$name} {
+    --tone-bg: var(--tone-#{$name}-bg);
+    --tone-fg: var(--tone-#{$name}-fg);
+    --tone-solid: var(--tone-#{$name}-solid);
+  }
+}
+
+.tone-primary {
+  --tone-bg: #{tint(12%)};
+  --tone-fg: var(--color-primary);
+  --tone-solid: var(--color-primary);
+}

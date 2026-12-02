@@ -1,0 +1,26 @@
+@use "abstracts" as *;
+
+.card {
+  @include glass;
+  min-width: 0;
+}
+
+.pad-none {
+  padding: 0;
+}
+
+.pad-xs {
+  padding: var(--space-1-5);
+}
+
+.pad-sm {
+  padding: var(--space-4-5);
+}
+
+.pad-md {
+  padding: var(--space-5-5);
+}
+
+.pad-lg {
+  padding: var(--space-6-5);
+}
