@@ -79,6 +79,7 @@ export const sidebarGroups: SidebarGroup[] = [
       { section: "Outreach", label: "Automations", icon: "zap", href: routes.admin.automations },
       { section: "Website & forms", label: "Pages & Website", icon: "globe", href: routes.admin.website },
       { section: "Website & forms", label: "Forms", icon: "clipboard", href: routes.admin.forms },
+      { section: "Organization", label: "Tags", icon: "tag", href: routes.admin.tags },
     ],
   },
   {

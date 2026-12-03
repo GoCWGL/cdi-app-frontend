@@ -40,6 +40,7 @@ export const routes = {
     tasks: "/admin/tasks",
     calendar: "/admin/calendar",
     forms: "/admin/forms",
+    tags: "/admin/tags",
     website: "/admin/website",
     documents: "/admin/documents",
     emailCampaigns: "/admin/email-campaigns",

@@ -1,4 +1,4 @@
-import type { CalendarData, DocumentsData, FormsData, TasksData, WebsiteData } from "../types";
+import type { CalendarData, DocumentsData, FormsData, TasksData, WebsiteData, CrmTag } from "../types";
 
 // Sample data that matches the dashboard. Remove once the API is wired up.
 
@@ -136,3 +136,16 @@ export const mockDocuments: DocumentsData = {
     { name: "Event booth agreement", uses: 7 },
   ],
 };
+
+/** Tag catalog. Contact counts are filled in from Contacts. */
+export const mockTagCatalog: Omit<CrmTag, "contacts" | "sample">[] = [
+  { id: "tag-leadership", name: "Leadership", description: "Executives in leadership coaching", tone: "indigo", createdBy: "Alex Rivera", updated: "Nov 18" },
+  { id: "tag-accelerator", name: "Accelerator", description: "Enrolled in the growth accelerator", tone: "primary", createdBy: "Jamie Lee", updated: "Nov 12" },
+  { id: "tag-mastermind", name: "Mastermind", description: "Members of the monthly mastermind group", tone: "violet", createdBy: "Jamie Lee", updated: "Oct 29" },
+  { id: "tag-retainer", name: "Retainer", description: "On a monthly retainer or pitched one", tone: "teal", createdBy: "Alex Rivera", updated: "Oct 21" },
+  { id: "tag-team-coaching", name: "Team coaching", description: "Interested in coaching for a whole team", tone: "sky", createdBy: "Taylor Morgan", updated: "Oct 14" },
+  { id: "tag-strategy", name: "Strategy", description: "Strategy sessions and planning days", tone: "amber", createdBy: "Jamie Lee", updated: "Sep 30" },
+  { id: "tag-webinar", name: "Webinar", description: "Signed up through a webinar", tone: "info", createdBy: "Automation", updated: "Dec 2" },
+  { id: "tag-course", name: "Course", description: "Bought a self-paced course", tone: "green", createdBy: "Automation", updated: "Nov 30" },
+  { id: "tag-vip", name: "VIP", description: "Priority contacts for personal follow-up", tone: "pink", createdBy: "Alex Rivera", updated: "Aug 4" },
+];

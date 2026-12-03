@@ -107,3 +107,19 @@ export type CrmDocument = {
 };
 
 export type DocumentsData = { kpis: KpiItem[]; documents: CrmDocument[]; templates: { name: string; uses: number }[] };
+
+/** A label for grouping contacts (and later deals and clients). */
+export type CrmTag = {
+  id: string;
+  name: string;
+  description: string;
+  tone: Tone;
+  /** Contacts carrying the tag, counted from Contacts. */
+  contacts: number;
+  /** A few of those contacts, for the "Used by" column. */
+  sample: string[];
+  createdBy: string;
+  updated: string;
+};
+
+export type TagsData = { tags: CrmTag[] };
