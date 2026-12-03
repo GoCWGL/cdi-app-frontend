@@ -12,6 +12,10 @@ import { avatarTone } from "@/components/ui/tone";
 import { Table } from "@/components/ui/Table";
 import { UnderlineTabs } from "@/components/ui/UnderlineTabs";
 import { cx } from "@/utils/cx";
+import { Modal } from "@/components/ui/Modal";
+import { routes } from "@/config/routes";
+import { ClientFormModal } from "@/features/clients/components/ClientFormModal";
+import type { ClientInput, ClientResult } from "@/features/clients/types";
 import { lifecycleTone, scoreColor } from "../lifecycle-tone";
 import type { Contact, ContactView } from "../types";
 import { ContactProfile } from "./ContactProfile";
@@ -23,23 +27,29 @@ type ContactsWorkspaceProps = {
   views: ContactView[];
   contacts: Contact[];
   total: string;
+  /** Package choices for the convert-to-client form. */
+  plans: { value: string; label: string }[];
+  onAddClient: (input: ClientInput) => Promise<ClientResult>;
 };
 
-/** Saved-view tabs, contacts table with selection, and the profile panel. */
-export function ContactsWorkspace({ views, contacts, total }: ContactsWorkspaceProps) {
+/** Saved-view tabs, contacts table with selection, and a profile popup opened from a contact's name. */
+export function ContactsWorkspace({ views, contacts: loaded, total, plans, onAddClient }: ContactsWorkspaceProps) {
   const [viewId, setViewId] = useState<ContactView["id"]>("all");
-  const [selectedId, setSelectedId] = useState(contacts[0]?.id);
+  const [openId, setOpenId] = useState<string>();
   const [checked, setChecked] = useState<Record<string, boolean>>({});
+  const [converting, setConverting] = useState(false);
+  // Contacts converted this visit, by contact id → new client id.
+  // TODO(api): the contacts API should set the lifecycle once conversion is server-side.
+  const [converted, setConverted] = useState<Record<string, string>>({});
+
+  const contacts = loaded.map((c) => (converted[c.id] ? { ...c, lifecycle: "Client" as const } : c));
 
   const view = views.find((v) => v.id === viewId) ?? views[0];
   const rows = contacts
     .map((contact, index) => ({ contact, tone: avatarTone(index) }))
     .filter(({ contact }) => !view.lifecycle || contact.lifecycle === view.lifecycle);
-  const selectedIndex = Math.max(
-    contacts.findIndex((c) => c.id === selectedId),
-    0,
-  );
-  const selected = contacts[selectedIndex];
+  const openIndex = contacts.findIndex((c) => c.id === openId);
+  const open = openIndex >= 0 ? contacts[openIndex] : undefined;
   const selectedCount = Object.values(checked).filter(Boolean).length;
 
   return (
@@ -87,7 +97,7 @@ export function ContactsWorkspace({ views, contacts, total }: ContactsWorkspaceP
               {rows.map(({ contact, tone }, i) => (
                 <tr
                   key={contact.id}
-                  className={cx(styles.row, contact.id === selected?.id && styles.rowSelected, "u-rise")}
+                  className={cx(styles.row, contact.id === openId && styles.rowSelected, "u-rise")}
                   style={{ animationDelay: `${300 + i * 60}ms` }}
                 >
                   <td>
@@ -100,7 +110,12 @@ export function ContactsWorkspace({ views, contacts, total }: ContactsWorkspaceP
                     />
                   </td>
                   <td>
-                    <button type="button" onClick={() => setSelectedId(contact.id)} className={styles.person}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenId(contact.id)}
+                      aria-haspopup="dialog"
+                      className={styles.person}
+                    >
                       <Avatar name={contact.name} tone={tone} size="md" />
                       <span className={styles.personText}>
                         <span className={styles.personName}>{contact.name}</span>
@@ -138,8 +153,64 @@ export function ContactsWorkspace({ views, contacts, total }: ContactsWorkspaceP
           </div>
         </Card>
 
-        {selected && <ContactProfile key={selected.id} contact={selected} avatarTone={avatarTone(selectedIndex)} />}
       </div>
+
+      <Modal
+        open={!!open}
+        onClose={() => setOpenId(undefined)}
+        title={open?.name ?? ""}
+        description={open ? `${open.role} · ${open.company}` : undefined}
+        icon={open && <Avatar name={open.name} tone={avatarTone(openIndex)} size="lg" />}
+        footer={
+          open && (
+            <div className={styles.profileFooter}>
+              {converted[open.id] ? (
+                <>
+                  <span className={styles.convertedNote}>Converted to a client.</span>
+                  <Button variant="primary" icon="arrowRight" href={routes.admin.clientProfile(converted[open.id]).overview}>
+                    View client profile
+                  </Button>
+                </>
+              ) : open.lifecycle === "Client" ? (
+                <span className={styles.convertedNote}>This contact is already a client.</span>
+              ) : (
+                <>
+                  <span className={styles.convertedNote}>Signed up? Create their client account and portal.</span>
+                  <Button variant="primary" icon="briefcase" onClick={() => setConverting(true)}>
+                    Convert to client
+                  </Button>
+                </>
+              )}
+            </div>
+          )
+        }
+      >
+        {open && <ContactProfile key={open.id} contact={open} />}
+      </Modal>
+
+      {open && (
+        <ClientFormModal
+          key={open.id}
+          open={converting}
+          onClose={() => setConverting(false)}
+          plans={plans}
+          onSubmit={onAddClient}
+          convert={{
+            contactName: open.name,
+            prefill: {
+              businessName: open.company === "—" ? "" : open.company,
+              displayName: "",
+              contactName: open.name,
+              contactRole: open.role,
+              contactEmail: open.email,
+            },
+            onConverted: ({ clientId }) => {
+              setConverted((prev) => ({ ...prev, [open.id]: clientId }));
+              setConverting(false);
+            },
+          }}
+        />
+      )}
     </>
   );
 }

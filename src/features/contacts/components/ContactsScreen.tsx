@@ -1,11 +1,14 @@
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
+import { addClient } from "@/features/clients/actions/clients";
+import { planOptions } from "@/features/clients/lib/plan-options";
+import { getPackages } from "@/features/finance/api/get-finance";
 import { getContacts } from "../api/get-contacts";
 import { ContactsWorkspace } from "./ContactsWorkspace";
 
 /** Contacts list page. Server Component; the table and profile are interactive. */
 export async function ContactsScreen() {
-  const data = await getContacts();
+  const [data, packages] = await Promise.all([getContacts(), getPackages()]);
   return (
     <>
       <PageHeader
@@ -22,7 +25,13 @@ export async function ContactsScreen() {
           </>
         }
       />
-      <ContactsWorkspace views={data.views} contacts={data.contacts} total={data.total} />
+      <ContactsWorkspace
+        views={data.views}
+        contacts={data.contacts}
+        total={data.total}
+        plans={planOptions(packages)}
+        onAddClient={addClient}
+      />
     </>
   );
 }

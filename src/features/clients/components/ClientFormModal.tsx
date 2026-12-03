@@ -21,6 +21,12 @@ type ClientFormModalProps = {
   /** The client being edited; omit to add a new one. */
   client?: ClientAccount;
   onSubmit: (input: ClientInput) => Promise<ClientResult>;
+  /** Turn an existing contact into a client: pre-fills the form and reports the new client. */
+  convert?: {
+    contactName: string;
+    prefill: Partial<ClientInput>;
+    onConverted: (result: { clientId: string; businessName: string }) => void;
+  };
 };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -30,7 +36,12 @@ const statusHints: Record<(typeof clientStatuses)[number], string> = {
   Active: "Campaigns are live and leads are coming in.",
 };
 
-const toInput = (c: ClientAccount | undefined, defaultPlan = ""): ClientInput => ({
+const toInput = (c: ClientAccount | undefined, defaultPlan = "", prefill?: Partial<ClientInput>): ClientInput => ({
+  ...emptyInput(c, defaultPlan),
+  ...prefill,
+});
+
+const emptyInput = (c: ClientAccount | undefined, defaultPlan: string): ClientInput => ({
   businessName: c?.businessName ?? "",
   displayName: c?.displayName ?? "",
   contactName: c?.primaryContact.name ?? "",
@@ -46,17 +57,17 @@ const toInput = (c: ClientAccount | undefined, defaultPlan = ""): ClientInput =>
  * Popup to add or edit a client. Its sections follow the Clients table's
  * columns: Client, Primary contact, Plan & contract, Status.
  */
-export function ClientFormModal({ open, onClose, plans, client, onSubmit }: ClientFormModalProps) {
+export function ClientFormModal({ open, onClose, plans, client, onSubmit, convert }: ClientFormModalProps) {
   const id = useId();
   const editing = Boolean(client);
-  const [form, setForm] = useState(() => toInput(client, plans[0]?.value));
+  const [form, setForm] = useState(() => toInput(client, plans[0]?.value, convert?.prefill));
   const [error, setError] = useState<string | null>(null);
   const [added, setAdded] = useState<{ clientId: string; businessName: string } | null>(null);
   const [pending, startTransition] = useTransition();
   const [months] = useState(() => startMonthOptions());
 
   const close = () => {
-    setForm(toInput(client, plans[0]?.value));
+    setForm(toInput(client, plans[0]?.value, convert?.prefill));
     setError(null);
     setAdded(null);
     onClose();
@@ -87,6 +98,10 @@ export function ClientFormModal({ open, onClose, plans, client, onSubmit }: Clie
       const res = await onSubmit(form);
       if (!res.ok) return setError(res.error);
       if (editing) return onClose();
+      if (convert) {
+        setError(null);
+        return convert.onConverted({ clientId: res.clientId, businessName: res.businessName });
+      }
       setAdded({ clientId: res.clientId, businessName: res.businessName });
       setForm((prev) => toInput(undefined, prev.planId));
       document.getElementById(`${id}-business`)?.focus();
@@ -101,13 +116,15 @@ export function ClientFormModal({ open, onClose, plans, client, onSubmit }: Clie
       open={open}
       onClose={close}
       size="lg"
-      title={editing ? `Edit ${client?.businessName}` : "Add a new client"}
+      title={editing ? `Edit ${client?.businessName}` : convert ? `Convert ${convert.contactName} to a client` : "Add a new client"}
       description={
         editing
           ? "Changes show on the Clients page, Client Progress and the client’s portal. The portal address stays the same."
-          : "Create the client’s business profile and portal. You can add their leads from Client Progress once it’s set up."
+          : convert
+            ? "We’ve filled in what we know from their contact record. Choose a package and contract to create their business profile and portal."
+            : "Create the client’s business profile and portal. You can add their leads from Client Progress once it’s set up."
       }
-      icon={<IconTile icon={editing ? "edit" : "building"} tone="primary" size="lg" variant="solid" />}
+      icon={<IconTile icon={editing ? "edit" : convert ? "briefcase" : "building"} tone="primary" size="lg" variant="solid" />}
       footer={
         <FormFooter
           note={<><span className={styles.req}>*</span> Required</>}
@@ -135,7 +152,7 @@ export function ClientFormModal({ open, onClose, plans, client, onSubmit }: Clie
             {added ? "Done" : "Cancel"}
           </Button>
           <Button type="submit" form={formId} variant="primary" icon={editing ? "check" : "plus"} disabled={pending}>
-            {pending ? (editing ? "Saving…" : "Adding…") : editing ? "Save changes" : "Add client"}
+            {pending ? (editing ? "Saving…" : convert ? "Converting…" : "Adding…") : editing ? "Save changes" : convert ? "Convert to client" : "Add client"}
           </Button>
         </FormFooter>
       }

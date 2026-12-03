@@ -2,12 +2,9 @@
 
 import { useState } from "react";
 import type { IconName } from "@/assets/icons/paths";
-import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
-import { Card } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import type { Tone } from "@/components/ui/tone";
 import { lifecycleTone } from "../lifecycle-tone";
 import type { Contact } from "../types";
 import styles from "./ContactProfile.module.scss";
@@ -28,9 +25,8 @@ const actions: { label: string; icon: IconName }[] = [
   { label: "Task", icon: "checkSquare" },
 ];
 
-type ContactProfileProps = { contact: Contact; avatarTone: Tone };
-
-export function ContactProfile({ contact, avatarTone }: ContactProfileProps) {
+/** Body of the contact popup: quick actions, then overview fields or related records. */
+export function ContactProfile({ contact }: { contact: Contact }) {
   const [section, setSection] = useState<Section>("overview");
 
   const fields = [
@@ -45,18 +41,10 @@ export function ContactProfile({ contact, avatarTone }: ContactProfileProps) {
   ];
 
   return (
-    <Card as="aside" aria-label="Contact profile" className={`${styles.panel} u-slide u-delay-4`}>
-      <div className={styles.identity}>
-        <Avatar name={contact.name} tone={avatarTone} size="xl" />
-        <div className={styles.identityText}>
-          <h2 className={styles.name}>{contact.name}</h2>
-          <span className={styles.role}>
-            {contact.role} · {contact.company}
-          </span>
-          <Badge tone={lifecycleTone[contact.lifecycle]} className={styles.lifecycle}>
-            {contact.lifecycle}
-          </Badge>
-        </div>
+    <div className={styles.profile}>
+      <div className={styles.badges}>
+        <Badge tone={lifecycleTone[contact.lifecycle]}>{contact.lifecycle}</Badge>
+        <Badge variant="tag">{contact.tag}</Badge>
       </div>
 
       <div className={styles.actions}>
@@ -92,6 +80,6 @@ export function ContactProfile({ contact, avatarTone }: ContactProfileProps) {
           ))}
         </ul>
       )}
-    </Card>
+    </div>
   );
 }

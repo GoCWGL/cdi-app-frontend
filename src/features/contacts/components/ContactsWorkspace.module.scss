@@ -40,13 +40,7 @@
 
 .layout {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--space-4);
-}
-
-.tableCard {
-  flex: 999 1 560px;
+  flex-direction: column;
 }
 
 .checkCol {
@@ -71,6 +65,7 @@
 
 .person {
   @include button-reset;
+  border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   gap: var(--space-2-5);
@@ -84,6 +79,16 @@
 
 .personName {
   font-weight: var(--font-weight-semibold);
+  text-underline-offset: 3px;
+
+  .person:hover & {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+}
+
+.person:focus-visible {
+  @include focus-ring;
 }
 
 .subtle {
@@ -130,4 +135,17 @@
 .pages {
   display: flex;
   gap: var(--space-1-5);
+}
+
+.profileFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.convertedNote {
+  font-size: var(--font-size-13);
+  color: var(--color-text-muted);
 }
