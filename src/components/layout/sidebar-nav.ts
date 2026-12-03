@@ -20,6 +20,8 @@ export type SidebarGroup = {
   icon: IconName;
   description: string;
   premium?: boolean;
+  /** Heading on the main rail; groups of a category stay together. */
+  category?: string;
   items: SidebarItem[];
 };
 
@@ -28,6 +30,7 @@ export const sidebarGroups: SidebarGroup[] = [
   {
     id: "overview",
     short: "Dashboard",
+    category: "Overview",
     label: "Dashboard",
     icon: "dashboard",
     description: "Your business at a glance",
@@ -38,6 +41,7 @@ export const sidebarGroups: SidebarGroup[] = [
   {
     id: "contacts",
     short: "Contacts",
+    category: "People",
     label: "Contacts",
     icon: "users",
     description: "People and relationships",
@@ -46,6 +50,7 @@ export const sidebarGroups: SidebarGroup[] = [
   {
     id: "clients",
     short: "Clients",
+    category: "People",
     label: "Clients",
     icon: "briefcase",
     description: "Everything after the sale",
@@ -57,6 +62,7 @@ export const sidebarGroups: SidebarGroup[] = [
   {
     id: "ops",
     short: "Operations",
+    category: "Business",
     label: "Operations",
     icon: "checkSquare",
     description: "Planning, outreach and your website",
@@ -72,6 +78,7 @@ export const sidebarGroups: SidebarGroup[] = [
   {
     id: "marketing",
     short: "Marketing",
+    category: "Business",
     label: "Marketing",
     icon: "megaphone",
     description: "Documents and brand assets",
@@ -83,6 +90,7 @@ export const sidebarGroups: SidebarGroup[] = [
   {
     id: "finance",
     short: "Finance",
+    category: "Business",
     label: "Finance",
     icon: "receipt",
     description: "Get paid and track revenue",

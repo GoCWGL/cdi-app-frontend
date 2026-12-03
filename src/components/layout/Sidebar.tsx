@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Fragment, useState, type CSSProperties, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { Fragment, useState, type ReactNode } from "react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Icon } from "@/components/ui/Icon";
@@ -28,98 +28,133 @@ export type SidebarProps = {
  */
 export function Sidebar({ plan, workspace, user, accountAction }: SidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const isGrowth = plan !== "Premium";
 
   const allGroups = [...sidebarGroups, accountGroup];
-  const homeGroupId =
-    allGroups.find((group) => group.items.some((item) => item.href === pathname))?.id ?? sidebarGroups[0].id;
+  const homeGroupId = allGroups.find((group) => group.items.some((item) => item.href === pathname))?.id ?? sidebarGroups[0].id;
 
   const [pickedGroupId, setPickedGroupId] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState(false);
 
   const selectedId = pickedGroupId ?? homeGroupId;
   const selected = allGroups.find((group) => group.id === selectedId) ?? sidebarGroups[0];
-  /** -1 when the account panel is open: no rail button is highlighted. */
-  const selectedIndex = sidebarGroups.indexOf(selected);
   const accountOn = selected === accountGroup;
 
   const pickGroup = (id: string) => {
     const isSelected = id === selectedId;
     setPickedGroupId(id);
     setCollapsed(isSelected && !collapsed);
+
+    // Opening a main-menu group also opens its first page, unless a page of that group is already showing.
+    const group = sidebarGroups.find((g) => g.id === id);
+    if (!group || isSelected || group.items.some((item) => item.href === pathname)) return;
+    const first = group.items.find((item) => item.href && !(item.premium && isGrowth));
+    if (first?.href) router.push(first.href);
   };
+
+  /** A group with a single page (Dashboard, Contacts) links straight to it and has no menu panel. */
+  const directHref = (group: (typeof allGroups)[number]) => (group.items.length === 1 ? group.items[0].href : undefined);
+  const hasPanel = !directHref(selected);
+  const panelHidden = collapsed || !hasPanel;
 
   const toggleLabel = collapsed ? "Show menu panel" : "Hide menu panel";
 
   return (
     <div className={styles.root}>
       <nav aria-label="Modules" className={styles.rail}>
-        <button
-          type="button"
-          className={styles.workspace}
-          aria-label={`Switch workspace: ${workspace.name}`}
-          title={workspace.name}
-        >
-          <Image src={cdiFavicon} alt="" width={28} height={28} priority className={styles.workspaceMark} />
+        <button type="button" className={styles.workspace} aria-label={`Switch workspace: ${workspace.name}`} title={workspace.name}>
+          <span className={styles.workspaceLogo}>
+            <Image src={cdiFavicon} alt="" width={22} height={22} priority className={styles.workspaceMark} />
+          </span>
+          <span className={styles.workspaceText}>
+            <span className={styles.workspaceName}>{workspace.name}</span>
+            <span className={styles.workspacePlan}>{plan} plan</span>
+          </span>
+          <Icon name="chevronDown" size={16} strokeWidth={2} className={styles.workspaceCaret} />
         </button>
-        <span aria-hidden="true" className={styles.separator} />
 
-        <div className={styles.railScroll} style={{ "--sb-index": Math.max(selectedIndex, 0) } as CSSProperties}>
-          {selectedIndex >= 0 && (
-            <>
-              <span aria-hidden="true" className={styles.indicator} />
-              <span aria-hidden="true" className={styles.indicatorBar} />
-            </>
-          )}
-          {sidebarGroups.map((group) => {
+        <div className={styles.railScroll}>
+          {sidebarGroups.map((group, i) => {
             const on = group.id === selectedId;
-            return (
-              <button
-                key={group.id}
-                type="button"
-                onClick={() => pickGroup(group.id)}
-                aria-label={group.label}
-                aria-pressed={on}
-                title={group.label}
-                className={cx(styles.railButton, on && styles.railButtonOn)}
-              >
-                <Icon name={group.icon} />
-                <span aria-hidden="true" className={styles.railLabel}>
-                  {group.short}
-                </span>
+            const href = directHref(group);
+            const inner = (
+              <>
+                <Icon name={group.icon} size={19} />
+                <span className={styles.railLabel}>{group.short}</span>
                 {group.premium && isGrowth && <span aria-hidden="true" className={styles.premiumDot} />}
-              </button>
+              </>
+            );
+            const startsCategory = group.category && group.category !== sidebarGroups[i - 1]?.category;
+            const heading = startsCategory && (
+              <span className={cx(styles.railHeading, i === 0 && styles.railHeadingFirst)}>{group.category}</span>
+            );
+            if (href) {
+              return (
+                <Fragment key={group.id}>
+                  {heading}
+                  <Link
+                    href={href}
+                    onClick={() => setPickedGroupId(null)}
+                    aria-current={href === pathname ? "page" : undefined}
+                    title={group.label}
+                    className={cx(styles.railButton, on && styles.railButtonOn)}
+                  >
+                    {inner}
+                  </Link>
+                </Fragment>
+              );
+            }
+            return (
+              <Fragment key={group.id}>
+                {heading}
+                <button
+                  type="button"
+                  onClick={() => pickGroup(group.id)}
+                  aria-label={group.label}
+                  aria-pressed={on}
+                  title={group.label}
+                  className={cx(styles.railButton, on && styles.railButtonOn)}
+                >
+                  {inner}
+                </button>
+              </Fragment>
             );
           })}
         </div>
 
-        <button
-          type="button"
-          className={styles.toggle}
-          onClick={() => setCollapsed(!collapsed)}
-          aria-label={toggleLabel}
-          aria-expanded={!collapsed}
-          aria-controls="sidebar-panel"
-          title={toggleLabel}
-        >
-          <PanelToggleIcon collapsed={collapsed} />
-        </button>
-        <a href="mailto:support@championdentists.com" aria-label="Help & Support" title="Help & Support" className={styles.railIcon}>
-          <Icon name="help" />
-        </a>
-        <button
-          type="button"
-          onClick={() => pickGroup(accountGroup.id)}
-          aria-label={`Account: ${user.name}`}
-          aria-pressed={accountOn}
-          title={`${user.name} · ${user.role}`}
-          className={cx(styles.account, accountOn && styles.accountOn)}
-        >
-          <Avatar name={user.name} initials={user.initials} tone="indigo" size="lg" online />
-        </button>
+        <div className={styles.railFooter}>
+          {hasPanel && (
+            <button
+              type="button"
+              className={styles.footerLink}
+              onClick={() => setCollapsed(!collapsed)}
+              aria-expanded={!collapsed}
+              aria-controls="sidebar-panel"
+            >
+              <PanelToggleIcon collapsed={collapsed} />
+              <span>{toggleLabel}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => pickGroup(accountGroup.id)}
+            aria-label={`Account: ${user.name}`}
+            aria-pressed={accountOn}
+            title={`${user.name} · ${user.role}`}
+            className={cx(styles.account, accountOn && styles.accountOn)}
+          >
+            <Avatar name={user.name} initials={user.initials} tone="indigo" size="md" online />
+            <span className={styles.accountText}>
+              <span className={styles.accountName}>{user.name}</span>
+              <span className={styles.accountRole}>{user.role}</span>
+            </span>
+            <Icon name="chevronRight" size={16} strokeWidth={2} className={styles.accountCaret} />
+          </button>
+        </div>
       </nav>
 
-      <nav id="sidebar-panel" aria-label={`${selected.label} menu`} className={cx(styles.panel, collapsed && styles.collapsed)}>
+      <nav id="sidebar-panel" aria-label={`${selected.label} menu`} className={cx(styles.panel, panelHidden && styles.collapsed)}>
         <div className={styles.panelInner}>
           <div key={selected.id} className={styles.group}>
             <div className={styles.head}>
@@ -131,7 +166,13 @@ export function Sidebar({ plan, workspace, user, accountAction }: SidebarProps) 
                   </Badge>
                 )}
                 <span className={styles.spacer} />
-                <button type="button" className={styles.hide} onClick={() => setCollapsed(true)} aria-label="Hide menu panel" title="Hide menu panel">
+                <button
+                  type="button"
+                  className={styles.hide}
+                  onClick={() => setCollapsed(true)}
+                  aria-label="Hide menu panel"
+                  title="Hide menu panel"
+                >
                   <Icon name="chevronsLeft" size={16} strokeWidth={2} />
                 </button>
               </div>
@@ -178,7 +219,6 @@ export function Sidebar({ plan, workspace, user, accountAction }: SidebarProps) 
 
             {accountOn && accountAction && <div className={styles.accountAction}>{accountAction}</div>}
           </div>
-
         </div>
       </nav>
     </div>
