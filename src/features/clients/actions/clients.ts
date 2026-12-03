@@ -1,14 +1,12 @@
 "use server";
 
-import { revalidatePath, updateTag } from "next/cache";
-import { routes } from "@/config/routes";
 import { getPackages } from "@/features/finance/api/get-finance";
 import { requireSession } from "@/lib/auth/session";
 import { findStoredClient, insertClient, listStoredClients, replaceClient } from "../api/clients-store";
-import { CLIENTS_TAG } from "../api/get-clients";
 import type { StoredClient } from "../api/mock-data";
 import { contractLengths, isMonthKey } from "../lib/contract";
 import { clientStatuses, type ClientInput, type ClientResult } from "../types";
+import { refreshClients } from "./refresh";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SUPPORT_EMAIL = "support@championdentists.com";
@@ -82,17 +80,6 @@ async function parse(input: ClientInput, current?: StoredClient): Promise<{ ok: 
   };
 }
 
-function refresh() {
-  updateTag(CLIENTS_TAG);
-  revalidatePath(routes.admin.clients);
-  revalidatePath(routes.admin.clientProgress);
-  // Package practice counts.
-  revalidatePath(routes.admin.products);
-  // Names and contacts shown in the portals.
-  revalidatePath("/admin", "layout");
-  revalidatePath("/client", "layout");
-}
-
 /** Admin-only: creates a client account and its portal. */
 export async function addClient(input: ClientInput): Promise<ClientResult> {
   await requireSession("admin");
@@ -105,7 +92,7 @@ export async function addClient(input: ClientInput): Promise<ClientResult> {
   for (let n = 2; taken.has(id); n++) id = `${base}-${n}`;
 
   insertClient({ id, ...res.fields, leadsThisMonth: 0, supportEmail: SUPPORT_EMAIL });
-  refresh();
+  refreshClients();
   return { ok: true, clientId: id, businessName: res.fields.businessName };
 }
 
@@ -119,6 +106,6 @@ export async function updateClient(id: string, input: ClientInput): Promise<Clie
   if (!res.ok) return res;
 
   replaceClient({ ...current, ...res.fields });
-  refresh();
+  refreshClients(current.id);
   return { ok: true, clientId: current.id, businessName: res.fields.businessName };
 }

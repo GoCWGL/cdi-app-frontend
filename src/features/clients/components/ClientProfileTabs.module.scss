@@ -1,0 +1,76 @@
+@use "abstracts" as *;
+
+// Sticky pill tab bar: stays in reach while scrolling a long portal page.
+.list {
+  @include glass(var(--radius-14));
+  position: sticky;
+  top: var(--space-3);
+  z-index: 5;
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.tab {
+  display: inline-flex;
+  flex: 1 0 auto;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-2);
+  height: 38px;
+  padding: 0 var(--space-3-5);
+  border-radius: var(--radius-10);
+  font-size: var(--font-size-13-5);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  svg {
+    color: var(--color-text-subtle);
+    transition: color 0.2s ease;
+  }
+
+  &:hover {
+    background: var(--color-hover);
+    color: var(--color-text);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.on,
+.on:hover {
+  background: var(--color-surface);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.06),
+    0 4px 12px rgba(15, 23, 42, 0.06);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+
+  svg {
+    color: var(--color-primary);
+  }
+}
+
+// The portal pages follow the overview; a hairline separates them.
+.divider {
+  flex-shrink: 0;
+  align-self: center;
+  width: 1px;
+  height: 20px;
+  margin: 0 var(--space-1);
+  background: var(--color-border-strong);
+}

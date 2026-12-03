@@ -19,7 +19,7 @@ export function ClientsHeader({ plans, onAdd }: ClientsHeaderProps) {
       <PageHeader
         breadcrumb={["Clients", "Client portals"]}
         title="Clients"
-        description="Every client business and their portal. Open a portal to see it exactly as the client does."
+        description="Every client business. Open one to see their full profile and everything their portal shows."
         actions={
           <Button variant="primary" icon="userPlus" raised onClick={() => setOpen(true)}>
             Add Client

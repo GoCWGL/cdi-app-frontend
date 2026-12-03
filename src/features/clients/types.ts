@@ -28,6 +28,11 @@ export type ClientAccount = {
     email: string;
   };
   supportEmail: string;
+  /**
+   * The primary contact's portal sign-in. Null until an admin emails them a
+   * login; sentAt is null for logins that were set up another way.
+   */
+  portalLogin: { email: string; sentAt: string | null } | null;
 };
 
 /** What the admin enters to create or edit a client. */
@@ -46,3 +51,5 @@ export type ClientInput = {
 };
 
 export type ClientResult = { ok: true; clientId: string; businessName: string } | { ok: false; error: string };
+
+export type PortalLoginResult = { ok: true; email: string; sentAt: string } | { ok: false; error: string };

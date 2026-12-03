@@ -3,6 +3,7 @@
 }
 
 .client {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -14,7 +15,25 @@
   gap: var(--space-0-5);
 }
 
-.name,
+.nameLink {
+  font-weight: var(--font-weight-semibold);
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  // The whole cell opens the profile.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+}
+
 .strong {
   font-weight: var(--font-weight-semibold);
 }
@@ -30,5 +49,6 @@
 
 .actions {
   display: inline-flex;
+  align-items: flex-start;
   gap: var(--space-2);
 }

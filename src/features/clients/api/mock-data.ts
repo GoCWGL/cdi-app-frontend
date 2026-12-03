@@ -3,8 +3,12 @@ import type { ClientAccount } from "../types";
 /**
  * Stored shape: the plan name is looked up from the package at read time, and
  * leadsThisMonth is a sample starting count that added leads are counted on top of.
+ * The portal login comes from the auth users at read time.
  */
-export type StoredClient = Omit<ClientAccount, "plan">;
+export type StoredClient = Omit<ClientAccount, "plan" | "portalLogin"> & {
+  /** When an admin last emailed the portal login (ISO). */
+  loginSentAt?: string;
+};
 
 // Sample client accounts. IDs match the temporary users in lib/auth/mock-users.ts.
 // planId is the Finance package (p1 Community Growth, p2 Community Growth Plus),

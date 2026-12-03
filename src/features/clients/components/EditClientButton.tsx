@@ -9,14 +9,15 @@ type EditClientButtonProps = {
   client: ClientAccount;
   plans: { value: string; label: string }[];
   onUpdate: (id: string, input: ClientInput) => Promise<ClientResult>;
+  size?: "sm" | "md";
 };
 
 /** Row action that opens the client popup filled in with this client's details. */
-export function EditClientButton({ client, plans, onUpdate }: EditClientButtonProps) {
+export function EditClientButton({ client, plans, onUpdate, size = "sm" }: EditClientButtonProps) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button size="sm" icon="edit" onClick={() => setOpen(true)} aria-label={`Edit ${client.businessName}`}>
+      <Button size={size} icon="edit" onClick={() => setOpen(true)} aria-label={`Edit ${client.businessName}`}>
         Edit
       </Button>
       {/* Keyed on the client so the form reloads its values after a save. */}

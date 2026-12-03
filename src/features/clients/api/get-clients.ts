@@ -2,6 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { getProducts } from "@/features/finance/api/get-finance";
 import { getImportedLeads } from "@/features/leads/api/imported-leads";
 import { monthBucket } from "@/features/leads/lib/lead-month";
+import { findClientLoginEmail } from "@/lib/auth/mock-users";
 import { today } from "@/lib/time/today";
 import type { ClientAccount } from "../types";
 import { listStoredClients } from "./clients-store";
@@ -25,15 +26,21 @@ export async function getClients(): Promise<ClientAccount[]> {
   const { products } = await getProducts();
   const names = new Map(products.map((p) => [p.id, p.name]));
   const thisMonth = monthBucket(await today());
-  return listStoredClients().map((c) => ({
+  return listStoredClients().map(({ loginSentAt, ...c }) => ({
     ...c,
     plan: names.get(c.planId) ?? "No package",
     // Clients added before contracts existed have none.
     contract: c.contract ?? null,
     leadsThisMonth: c.leadsThisMonth + getImportedLeads(c.id).filter((lead) => lead.month === thisMonth).length,
+    portalLogin: portalLoginOf(c.id, loginSentAt),
   }));
 }
 
 export async function getClientAccount(clientId: string): Promise<ClientAccount | null> {
   return (await getClients()).find((client) => client.id === clientId) ?? null;
+}
+
+function portalLoginOf(clientId: string, sentAt: string | undefined): ClientAccount["portalLogin"] {
+  const email = findClientLoginEmail(clientId);
+  return email ? { email, sentAt: sentAt ?? null } : null;
 }

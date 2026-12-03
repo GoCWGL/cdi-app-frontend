@@ -43,10 +43,48 @@ const users: MockUser[] = [
   },
 ];
 
+// Portal logins an admin created with "Send portal login" (kept across dev
+// reloads, lost on restart). TODO(auth): the CRM Server creates these instead.
+const globalStore = globalThis as typeof globalThis & { __portalLogins?: MockUser[] };
+const addedUsers: MockUser[] = (globalStore.__portalLogins ??= []);
+
+const allUsers = () => [...users, ...addedUsers];
+
 export function findUserByCredentials(email: string, password: string): Omit<MockUser, "password"> | null {
-  const user = users.find((u) => u.email.toLowerCase() === email.trim().toLowerCase());
+  const user = allUsers().find((u) => u.email.toLowerCase() === email.trim().toLowerCase());
   if (!user || user.password !== password) return null;
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { password: _omit, ...safe } = user;
   return safe;
+}
+
+/** The portal sign-in email for a client account, or null when it has no login yet. */
+export function findClientLoginEmail(clientId: string): string | null {
+  return allUsers().find((u) => u.role === "client" && u.clientId === clientId)?.email ?? null;
+}
+
+/** False when the email already signs in to a different account. */
+export function isLoginEmailFree(clientId: string, email: string): boolean {
+  const owner = allUsers().find((u) => u.email.toLowerCase() === email.trim().toLowerCase());
+  return !owner || owner.clientId === clientId;
+}
+
+/**
+ * Creates the client's portal login, or resets its password when it already
+ * has one, so a resent email always carries a password that works.
+ * Returns false when the email already belongs to someone else.
+ */
+export function upsertClientLogin(login: { clientId: string; email: string; name: string; password: string }): boolean {
+  const email = login.email.trim().toLowerCase();
+  if (!isLoginEmailFree(login.clientId, email)) return false;
+
+  const existing = allUsers().find((u) => u.role === "client" && u.clientId === login.clientId);
+  if (existing) {
+    existing.email = email;
+    existing.password = login.password;
+    existing.name = login.name;
+    return true;
+  }
+  addedUsers.push({ id: `u-client-${login.clientId}`, email, password: login.password, name: login.name, role: "client", clientId: login.clientId });
+  return true;
 }

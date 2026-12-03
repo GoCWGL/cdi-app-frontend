@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -11,6 +12,7 @@ import {
 } from "@/features/finance/api/get-finance";
 import { today } from "@/lib/time/today";
 import { formatCurrency } from "@/utils/format/currency";
+import { planOptions } from "../lib/plan-options";
 import { addClient, updateClient } from "../actions/clients";
 import { getClients } from "../api/get-clients";
 import { contractStatus } from "../lib/contract";
@@ -19,7 +21,10 @@ import { EditClientButton } from "./EditClientButton";
 import type { ClientAccount } from "../types";
 import styles from "./ClientsScreen.module.scss";
 
-/** Admin list of client accounts, each with a link to view their portal. */
+/**
+ * Admin list of client accounts. A client's name opens their full profile,
+ * where the admin views their portal and emails their portal login.
+ */
 export async function ClientsScreen() {
   const [clients, packages, paid, now] = await Promise.all([
     getClients(),
@@ -27,10 +32,7 @@ export async function ClientsScreen() {
     getPaidByClient(),
     today(),
   ]);
-  const plans = packages.map((p) => ({
-    value: p.id,
-    label: `${p.name} · ${formatCurrency(p.price)} ${p.billing}`,
-  }));
+  const plans = planOptions(packages);
   return (
     <>
       <ClientsHeader plans={plans} onAdd={addClient} />
@@ -62,7 +64,9 @@ export async function ClientsScreen() {
                       size="lg"
                     />
                     <span className={styles.stack}>
-                      <span className={styles.name}>{client.businessName}</span>
+                      <Link href={routes.admin.clientProfile(client.id).overview} className={styles.nameLink}>
+                        {client.businessName}
+                      </Link>
                       <span className={styles.sub}>{client.displayName}</span>
                     </span>
                   </span>
@@ -112,12 +116,8 @@ export async function ClientsScreen() {
                       plans={plans}
                       onUpdate={updateClient}
                     />
-                    <Button
-                      href={routes.admin.clientPortal(client.id).dashboard}
-                      size="sm"
-                      icon="eye"
-                    >
-                      View portal
+                    <Button href={routes.admin.clientProfile(client.id).overview} size="sm" icon="arrowRight" aria-label={`View ${client.businessName} profile`}>
+                      View profile
                     </Button>
                   </span>
                 </td>

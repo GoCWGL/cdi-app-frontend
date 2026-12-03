@@ -119,12 +119,12 @@ export function ClientFormModal({ open, onClose, plans, client, onSubmit }: Clie
                     tone: "success",
                     content: (
                       <>
-                        <strong>{added.businessName}</strong> was added to your client list.
+                        <strong>{added.businessName}</strong> was added. Open their profile to email them a portal login.
                       </>
                     ),
                     action: (
-                      <Button size="sm" icon="eye" href={routes.admin.clientPortal(added.clientId).dashboard}>
-                        View portal
+                      <Button size="sm" icon="arrowRight" href={routes.admin.clientProfile(added.clientId).overview}>
+                        View profile
                       </Button>
                     ),
                   }

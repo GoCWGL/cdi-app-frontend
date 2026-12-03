@@ -15,6 +15,15 @@ export function portalRoutes(base: string) {
 
 export type PortalRoutes = ReturnType<typeof portalRoutes>;
 
+/**
+ * An admin's full profile of one client: an overview, then every page of the
+ * client's portal as tabs. `dashboard` is the portal home the client sees.
+ */
+export function clientProfileRoutes(clientId: string) {
+  const base = `/admin/clients/${encodeURIComponent(clientId)}`;
+  return { ...portalRoutes(base), overview: base, dashboard: `${base}/dashboard` } as const;
+}
+
 export const routes = {
   home: "/",
   login: "/login",
@@ -43,6 +52,8 @@ export const routes = {
     roles: "/admin/roles",
     integrations: "/admin/integrations",
     settings: "/admin/settings",
+    /** An admin's full profile of a client, with every portal page as a tab. */
+    clientProfile: clientProfileRoutes,
     /** An admin viewing a client's portal exactly as the client sees it. */
     clientPortal: (clientId: string) => portalRoutes(`/admin/clients/${encodeURIComponent(clientId)}/portal`),
   },

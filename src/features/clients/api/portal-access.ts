@@ -32,3 +32,12 @@ export async function getAdminPortalAccess(clientId: string): Promise<PortalAcce
     isAdminView: true,
   };
 }
+
+/**
+ * An admin's full profile of a client at /admin/clients/:id. Portal pages
+ * render as tabs there, so their links stay inside the profile.
+ */
+export async function getClientProfileAccess(clientId: string): Promise<PortalAccess> {
+  const access = await getAdminPortalAccess(clientId);
+  return { ...access, scope: { ...access.scope, basePath: routes.admin.clientProfile(access.account.id).overview } };
+}
