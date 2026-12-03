@@ -32,7 +32,12 @@ export function Sidebar({ plan, workspace, user, accountAction }: SidebarProps) 
   const isGrowth = plan !== "Premium";
 
   const allGroups = [...sidebarGroups, accountGroup];
-  const homeGroupId = allGroups.find((group) => group.items.some((item) => item.href === pathname))?.id ?? sidebarGroups[0].id;
+  // A page's group, also for pages below one of its links (a client's profile under Clients).
+  const ownsPath = (href?: string) => !!href && (href === pathname || (href !== "/admin" && pathname.startsWith(`${href}/`)));
+  const homeGroupId =
+    allGroups.find((group) => group.items.some((item) => item.href === pathname))?.id ??
+    allGroups.find((group) => group.items.some((item) => ownsPath(item.href)))?.id ??
+    sidebarGroups[0].id;
 
   const [pickedGroupId, setPickedGroupId] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState(false);

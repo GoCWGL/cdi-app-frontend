@@ -4,12 +4,14 @@ import { useState } from "react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { CardHeader } from "@/components/ui/CardHeader";
+import Link from "next/link";
+import { Icon } from "@/components/ui/Icon";
+import { Panel } from "@/components/ui/Panel";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Table } from "@/components/ui/Table";
-import { avatarTone, type Tone } from "@/components/ui/tone";
+import { avatarTone, toneClass, type Tone } from "@/components/ui/tone";
 import { routes } from "@/config/routes";
+import { cx } from "@/utils/cx";
 import type { LeadImportResult, LeadImportRow } from "@/features/leads/types";
 import type { ClientProgressRow, ProgressHealth } from "../types";
 import { AddLeadPanel } from "./AddLeadPanel";
@@ -17,6 +19,7 @@ import { LeadImportPanel, type ClientOption } from "./LeadImportPanel";
 import styles from "./ProgressWorkspace.module.scss";
 
 const healthTone: Record<ProgressHealth, Tone> = { "On track": "success", "Needs attention": "warning", "At risk": "danger" };
+const healthOrder: ProgressHealth[] = ["On track", "Needs attention", "At risk"];
 
 type ProgressWorkspaceProps = {
   rows: ClientProgressRow[];
@@ -33,36 +36,59 @@ export function ProgressWorkspace({ rows, clients, initialImport, onImport }: Pr
   const [open, setOpen] = useState<OpenPanel>(initialImport === null ? null : { kind: "import", clientId: initialImport });
   const close = () => setOpen(null);
 
+  const totalLeads = rows.reduce((sum, r) => sum + r.leads, 0);
+  const totalGoal = rows.reduce((sum, r) => sum + r.leadGoal, 0);
+  const totalConverted = rows.reduce((sum, r) => sum + r.converted, 0);
+
   return (
     <>
       {/* Add leads is a popup over the page; the import stays an inline panel. */}
       {open?.kind === "add" && (
         <AddLeadPanel key={`add-${open.clientId}`} clients={clients} initialClientId={open.clientId} onAdd={onImport} onClose={close} />
       )}
-      {open?.kind === "import" ? (
+      {open?.kind === "import" && (
         <LeadImportPanel key={`import-${open.clientId}`} clients={clients} initialClientId={open.clientId} onImport={onImport} onClose={close} />
-      ) : (
-        <Card padding="sm" className={`${styles.importCta} u-rise u-delay-2`}>
-          <span className={styles.importText}>
-            <span className={styles.importTitle}>Hand off new leads</span>
-            <span className={styles.importSub}>Add leads one by one, or import a list from an event or referral partner. They appear on the client’s portal Leads page right away.</span>
-          </span>
-          <span className={styles.importButtons}>
-            <Button icon="upload" onClick={() => setOpen({ kind: "import", clientId: "" })}>
+      )}
+
+      <Panel
+        title="Practices"
+        subtitle="This month’s outreach and lead results. New leads appear on the client’s portal Leads page right away."
+        delay={3}
+        flush
+        aside={
+          <span className={styles.headActions}>
+            <Button size="sm" icon="upload" onClick={() => setOpen({ kind: "import", clientId: "" })}>
               Import leads
             </Button>
-            <Button variant="primary" icon="userPlus" raised onClick={() => setOpen({ kind: "add", clientId: "" })}>
+            <Button size="sm" variant="primary" icon="userPlus" onClick={() => setOpen({ kind: "add", clientId: "" })}>
               Add leads
             </Button>
           </span>
-        </Card>
-      )}
-
-      <Card padding="xs" className="u-rise u-delay-3">
-        <div className={styles.tableHead}>
-          <CardHeader title="Practices" subtitle="This month’s outreach and lead results" />
-        </div>
-        <Table minWidth={900}>
+        }
+        footer={
+          <>
+            <span className={styles.health}>
+              {healthOrder.map((h) => (
+                <span key={h} className={cx(styles.healthItem, toneClass(healthTone[h]))}>
+                  <span aria-hidden="true" className={styles.healthDot} />
+                  {h}
+                  <strong>{rows.filter((r) => r.health === h).length}</strong>
+                </span>
+              ))}
+            </span>
+            <span className={styles.totals}>
+              <span>
+                Leads <strong>{totalLeads}</strong>
+                {totalGoal > 0 && ` / ${totalGoal}`}
+              </span>
+              <span>
+                Converted <strong>{totalConverted}</strong>
+              </span>
+            </span>
+          </>
+        }
+      >
+        <Table minWidth={900} className={styles.table}>
           <thead>
             <tr>
               <th>Practice</th>
@@ -134,22 +160,22 @@ export function ProgressWorkspace({ rows, clients, initialImport, onImport }: Pr
                     </Badge>
                   </td>
                   <td className={styles.actions}>
-                    <Button size="sm" icon="userPlus" onClick={() => setOpen({ kind: "add", clientId: c.clientId })} aria-label={`Add a lead for ${c.practice}`}>
-                      Add
-                    </Button>
-                    <Button size="sm" icon="upload" onClick={() => setOpen({ kind: "import", clientId: c.clientId })} aria-label={`Import leads for ${c.practice}`}>
-                      Import
-                    </Button>
-                    <Button size="sm" icon="eye" href={routes.admin.clientPortal(c.clientId).leads} aria-label={`View ${c.practice} portal leads`}>
-                      Portal
-                    </Button>
+                    <button type="button" className={styles.iconAction} onClick={() => setOpen({ kind: "add", clientId: c.clientId })} aria-label={`Add a lead for ${c.practice}`} title="Add a lead">
+                      <Icon name="userPlus" size={15} strokeWidth={2} />
+                    </button>
+                    <button type="button" className={styles.iconAction} onClick={() => setOpen({ kind: "import", clientId: c.clientId })} aria-label={`Import leads for ${c.practice}`} title="Import leads">
+                      <Icon name="upload" size={15} strokeWidth={2} />
+                    </button>
+                    <Link href={routes.admin.clientPortal(c.clientId).leads} className={styles.iconAction} aria-label={`View ${c.practice} portal leads`} title="View portal leads">
+                      <Icon name="eye" size={15} strokeWidth={2} />
+                    </Link>
                   </td>
                 </tr>
               );
             })}
           </tbody>
         </Table>
-      </Card>
+      </Panel>
     </>
   );
 }

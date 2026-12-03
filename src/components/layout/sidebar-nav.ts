@@ -54,10 +54,16 @@ export const sidebarGroups: SidebarGroup[] = [
     label: "Clients",
     icon: "briefcase",
     description: "Everything after the sale",
-    items: [
-      { label: "Clients", icon: "briefcase", href: routes.admin.clients },
-      { label: "Client Progress", icon: "trendUp", href: routes.admin.clientProgress },
-    ],
+    items: [{ label: "Clients", icon: "briefcase", href: routes.admin.clients }],
+  },
+  {
+    id: "client-progress",
+    short: "Client Progress",
+    category: "Business",
+    label: "Client Progress",
+    icon: "trendUp",
+    description: "Leads and results for each client",
+    items: [{ label: "Client Progress", icon: "trendUp", href: routes.admin.clientProgress }],
   },
   {
     id: "ops",

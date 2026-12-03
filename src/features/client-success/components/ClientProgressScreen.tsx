@@ -1,5 +1,5 @@
 import { PageHeader } from "@/components/layout/PageHeader";
-import { KpiGrid } from "@/components/ui/KpiGrid";
+import { KpiStrip } from "@/components/ui/KpiStrip";
 import { getClients } from "@/features/clients";
 import { importLeads } from "@/features/leads";
 import { getClientProgress } from "../api/get-client-success";
@@ -19,13 +19,13 @@ export async function ClientProgressScreen({ importFor }: ClientProgressScreenPr
   return (
     <>
       <PageHeader
-        breadcrumb={["Clients", "Client Progress"]}
+        breadcrumb={["Business", "Client Progress"]}
         title="Client Progress"
         eyebrow={data.monthLabel}
         description="Community events, referral partners, marketing assets and the leads they produce for each practice."
       />
 
-      <KpiGrid items={data.kpis} />
+      <KpiStrip items={data.kpis} />
 
       <ProgressWorkspace rows={data.clients} clients={clientOptions} initialImport={initialImport} onImport={importLeads} />
     </>
