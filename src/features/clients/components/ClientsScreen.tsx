@@ -9,6 +9,7 @@ import {
   getPackages,
   getPaidByClient,
 } from "@/features/finance/api/get-finance";
+import { today } from "@/lib/time/today";
 import { formatCurrency } from "@/utils/format/currency";
 import { addClient, updateClient } from "../actions/clients";
 import { getClients } from "../api/get-clients";
@@ -20,10 +21,11 @@ import styles from "./ClientsScreen.module.scss";
 
 /** Admin list of client accounts, each with a link to view their portal. */
 export async function ClientsScreen() {
-  const [clients, packages, paid] = await Promise.all([
+  const [clients, packages, paid, now] = await Promise.all([
     getClients(),
     getPackages(),
     getPaidByClient(),
+    today(),
   ]);
   const plans = packages.map((p) => ({
     value: p.id,
@@ -94,7 +96,7 @@ export async function ClientsScreen() {
                   </span>
                 </td>
                 <td>
-                  <ContractCell contract={client.contract} />
+                  <ContractCell contract={client.contract} now={now} />
                 </td>
                 <td>
                   <Badge
@@ -129,8 +131,8 @@ export async function ClientsScreen() {
 }
 
 /** Months left on the contract, with its length and dates underneath. */
-function ContractCell({ contract }: { contract: ClientAccount["contract"] }) {
-  const status = contract && contractStatus(contract);
+function ContractCell({ contract, now }: { contract: ClientAccount["contract"]; now: Date }) {
+  const status = contract && contractStatus(contract, now);
   if (!status) return <span className={styles.sub}>No contract</span>;
   const headline = status.notStarted
     ? `Starts ${status.startLabel}`

@@ -1,10 +1,11 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { routes } from "@/config/routes";
 import { getPackages } from "@/features/finance/api/get-finance";
 import { requireSession } from "@/lib/auth/session";
 import { findStoredClient, insertClient, listStoredClients, replaceClient } from "../api/clients-store";
+import { CLIENTS_TAG } from "../api/get-clients";
 import type { StoredClient } from "../api/mock-data";
 import { contractLengths, isMonthKey } from "../lib/contract";
 import { clientStatuses, type ClientInput, type ClientResult } from "../types";
@@ -82,6 +83,7 @@ async function parse(input: ClientInput, current?: StoredClient): Promise<{ ok: 
 }
 
 function refresh() {
+  updateTag(CLIENTS_TAG);
   revalidatePath(routes.admin.clients);
   revalidatePath(routes.admin.clientProgress);
   // Package practice counts.

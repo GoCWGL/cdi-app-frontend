@@ -1,14 +1,24 @@
+import { cacheLife } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { cache } from "react";
 import { routes } from "@/config/routes";
 import { homeFor, SESSION_COOKIE, verifySession, type Role, type Session } from "./session-token";
 
-/** The signed-in user for this request, or null. Server Components / route handlers only. */
-export const getSession = cache(async (): Promise<Session | null> => {
+/**
+ * The signed-in user for this request, or null. Server Components / route handlers only.
+ *
+ * "use cache: private" keeps the result per user, in the browser only (never in
+ * a server cache), so the session-dependent nav can render as part of the
+ * route's prefetched shell and page-to-page navigation stays instant. Five
+ * minutes is the shortest lifetime that still lands in that shell; server
+ * actions call requireSession again, and proxy.ts checks every request.
+ */
+export async function getSession(): Promise<Session | null> {
+  "use cache: private";
+  cacheLife({ stale: 300 });
   const store = await cookies();
   return verifySession(store.get(SESSION_COOKIE)?.value);
-});
+}
 
 /**
  * Requires a signed-in user with `role`. Not signed in → /login.

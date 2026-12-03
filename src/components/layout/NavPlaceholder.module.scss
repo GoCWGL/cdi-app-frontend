@@ -1,0 +1,24 @@
+@use "abstracts" as *;
+
+.nav {
+  height: 100vh;
+  border-right: 1px solid var(--color-glass-border);
+  background: var(--color-glass-faint);
+}
+
+.admin {
+  width: calc(var(--layout-sidebar-rail) + var(--layout-sidebar-panel));
+}
+
+.portal {
+  width: var(--layout-portal-nav);
+}
+
+@include respond-to(sm) {
+  .nav {
+    width: 100%;
+    height: 64px;
+    border-right: 0;
+    border-bottom: 1px solid var(--color-glass-border);
+  }
+}

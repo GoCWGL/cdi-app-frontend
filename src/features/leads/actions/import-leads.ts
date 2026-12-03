@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { CLIENTS_TAG } from "@/features/clients/api/get-clients";
 import { routes } from "@/config/routes";
 import { getClientAccount } from "@/features/clients/api/get-clients";
 import { requireSession } from "@/lib/auth/session";
@@ -67,6 +68,7 @@ export async function importLeads(clientId: string, rows: LeadImportRow[]): Prom
   if (leads.length === 0) return { ok: false, error: "No valid rows: every lead needs a name, emails must be valid, and months must read like “Nov 2026”." };
 
   addImportedLeads(account.id, leads);
+  updateTag(CLIENTS_TAG);
   revalidatePath("/admin/clients/[clientId]/portal", "layout");
   revalidatePath("/client", "layout");
   // This month's lead counts on Clients and Client Progress include these.

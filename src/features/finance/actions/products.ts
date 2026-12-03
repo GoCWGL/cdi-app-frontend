@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { CLIENTS_TAG } from "@/features/clients/api/get-clients";
 import type { IconName } from "@/assets/icons/paths";
 import type { Tone } from "@/components/ui/tone";
 import { routes } from "@/config/routes";
@@ -74,6 +75,8 @@ async function clientsOn(productId: string) {
 const practices = (n: number) => `${n} client${n === 1 ? " is" : "s are"}`;
 
 function refresh() {
+  // Plan names on client records come from packages.
+  updateTag(CLIENTS_TAG);
   revalidatePath(routes.admin.products);
   // Active outreach packages are the plans offered on the Clients page.
   revalidatePath(routes.admin.clients);

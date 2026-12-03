@@ -2,6 +2,7 @@ import { getClients } from "@/features/clients/api/get-clients";
 import { getContacts } from "@/features/contacts/api/get-contacts";
 import { getInvoices, getPaidByClient, getPayments } from "@/features/finance/api/get-finance";
 import { getPipeline } from "@/features/pipeline/api/get-pipeline";
+import { today } from "@/lib/time/today";
 import { formatCurrency } from "@/utils/format/currency";
 import type { DashboardData, Kpi } from "../types";
 import { mockDashboard } from "./mock-data";
@@ -22,7 +23,7 @@ export async function getDashboard(): Promise<DashboardData> {
     getContacts(),
     getPipeline(),
   ]);
-  const now = new Date();
+  const now = await today();
 
   // Clients page
   const active = clients.filter((c) => c.status === "Active").length;

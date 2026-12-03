@@ -64,7 +64,6 @@ export const sidebarGroups: SidebarGroup[] = [
       { section: "Planning", label: "Tasks", icon: "checkSquare", href: routes.admin.tasks, badge: "5" },
       { section: "Planning", label: "Calendar", icon: "calendar", href: routes.admin.calendar },
       { section: "Outreach", label: "Email Campaigns", icon: "mail", href: routes.admin.emailCampaigns },
-      { section: "Outreach", label: "SMS & Communications", icon: "message", href: routes.admin.messages },
       { section: "Outreach", label: "Automations", icon: "zap", href: routes.admin.automations },
       { section: "Website & forms", label: "Pages & Website", icon: "globe", href: routes.admin.website },
       { section: "Website & forms", label: "Forms", icon: "clipboard", href: routes.admin.forms },

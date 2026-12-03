@@ -1,5 +1,6 @@
 import { getClients } from "@/features/clients/api/get-clients";
 import { ALL_CLIENTS } from "@/features/operations/types";
+import { today } from "@/lib/time/today";
 import type { ClientProgressData, ClientProgressRow, MediaAsset, MediaLibraryData, OnboardingData, OutreachStats } from "../types";
 import { mockMediaLibrary, mockOnboarding, mockOutreach, mockProgressKpis } from "./mock-data";
 
@@ -44,7 +45,7 @@ export async function getClientProgress(): Promise<ClientProgressData> {
 
   const totalLeads = rows.reduce((sum, row) => sum + row.leads, 0);
   const kpis = mockProgressKpis.map((kpi) => (kpi.label === "Leads generated" ? { ...kpi, value: String(totalLeads) } : kpi));
-  const monthLabel = new Date().toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+  const monthLabel = (await today()).toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 
   return { monthLabel, kpis, clients: rows };
 }
