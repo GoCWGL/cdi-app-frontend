@@ -66,7 +66,8 @@ $value-space: 42px;
   width: 100%;
   height: calc((100% - var(--reserve)) * var(--bar-ratio));
   border-radius: var(--radius-sm) var(--radius-sm) 4px 4px;
-  background: tint(30%);
+  // Callers can recolour the plain bars by setting --bar-fill on a wrapper.
+  background: var(--bar-fill, #{tint(30%)});
   transform-origin: bottom;
   animation: grow 0.9s var(--ease-out) both;
   transition: filter 0.2s ease;

@@ -1,14 +1,9 @@
-.card {
-  flex: 1 1 340px;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4-5);
-}
-
 .stages {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3-5);
+  justify-content: space-between;
+  flex: 1;
+  gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -17,34 +12,40 @@
 .stage {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1-5);
+  gap: var(--space-2);
 }
 
-.row,
-.footer {
+.row {
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  gap: var(--space-2);
   font-size: var(--font-size-13);
 }
 
 .name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
 }
 
 .count {
-  font-weight: var(--font-weight-regular);
-  color: var(--color-text-subtle);
-}
-
-.value {
+  min-width: 20px;
+  padding: 0 var(--space-1-5);
+  border-radius: var(--radius-full);
+  background: var(--color-hover);
+  font-size: var(--font-size-11);
   font-weight: var(--font-weight-semibold);
-}
-
-.footer {
-  padding-top: var(--space-3-5);
-  border-top: 1px solid rgba(15, 23, 42, 0.07);
-}
-
-.footerLabel {
+  line-height: 18px;
+  text-align: center;
   color: var(--color-text-muted);
+}
+
+.value,
+.conversion {
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
 }

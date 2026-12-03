@@ -1,13 +1,11 @@
-import { Card } from "@/components/ui/Card";
-import { CardHeader } from "@/components/ui/CardHeader";
 import { Timeline } from "@/components/ui/Timeline";
 import type { ActivityEvent } from "../types";
+import { Panel } from "@/components/ui/Panel";
 import styles from "./ActivityFeed.module.scss";
 
 export function ActivityFeed({ events }: { events: ActivityEvent[] }) {
   return (
-    <Card lift className={`${styles.card} u-rise u-delay-4`}>
-      <CardHeader title="Recent activity" className={styles.header} />
+    <Panel title="Recent activity" subtitle="Across your workspace" delay={4}>
       <Timeline
         emphasis
         items={events.map((event) => ({
@@ -21,6 +19,6 @@ export function ActivityFeed({ events }: { events: ActivityEvent[] }) {
           ),
         }))}
       />
-    </Card>
+    </Panel>
   );
 }

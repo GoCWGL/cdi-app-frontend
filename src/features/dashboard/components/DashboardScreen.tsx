@@ -24,11 +24,11 @@ export async function DashboardScreen() {
         workspaceName={workspace.name}
         kpis={data.kpis}
       />
-      <section className={styles.row}>
+      <section className={styles.primary}>
         <RevenueChart points={data.revenue} summary={data.revenueSummary} />
         <PipelineSnapshot pipeline={data.pipeline} />
       </section>
-      <section className={styles.row}>
+      <section className={styles.secondary}>
         <UpcomingSessions sessions={data.sessions} />
         <TaskList tasks={data.tasks} />
         <ActivityFeed events={data.activity} />

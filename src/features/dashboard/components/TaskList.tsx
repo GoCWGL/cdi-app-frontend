@@ -2,11 +2,10 @@
 
 import { useState } from "react";
 import { Badge } from "@/components/ui/Badge";
-import { Card } from "@/components/ui/Card";
-import { CardHeader } from "@/components/ui/CardHeader";
 import type { Tone } from "@/components/ui/tone";
 import { cx } from "@/utils/cx";
 import type { DashboardTask, TaskPriority } from "../types";
+import { Panel } from "@/components/ui/Panel";
 import styles from "./TaskList.module.scss";
 
 const priorityTone: Record<TaskPriority, Tone> = { High: "danger", Medium: "warning", Low: "neutral" };
@@ -19,12 +18,17 @@ export function TaskList({ tasks }: { tasks: DashboardTask[] }) {
   const doneCount = Object.values(done).filter(Boolean).length;
 
   return (
-    <Card lift className={`${styles.card} u-rise u-delay-4`}>
-      <CardHeader
-        title="Pending tasks"
-        className={styles.header}
-        aside={<span className={styles.progress}>{`${doneCount} of ${tasks.length} done`}</span>}
-      />
+    <Panel
+      title="Pending tasks"
+      subtitle={`${doneCount} of ${tasks.length} done`}
+      aside={
+        <span className={styles.meter} aria-hidden="true">
+          <span className={styles.meterFill} style={{ width: `${(doneCount / Math.max(tasks.length, 1)) * 100}%` }} />
+        </span>
+      }
+      flush
+      delay={4}
+    >
       {tasks.map((task) => (
         <label key={task.id} className={styles.row}>
           <input
@@ -42,6 +46,6 @@ export function TaskList({ tasks }: { tasks: DashboardTask[] }) {
           </Badge>
         </label>
       ))}
-    </Card>
+    </Panel>
   );
 }

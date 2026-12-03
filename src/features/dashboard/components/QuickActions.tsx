@@ -1,18 +1,22 @@
-import { Card } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
 import type { QuickAction } from "../types";
+import { Panel } from "@/components/ui/Panel";
 import styles from "./QuickActions.module.scss";
 
 export function QuickActions({ actions }: { actions: QuickAction[] }) {
   return (
-    <Card as="section" padding="none" className={`${styles.bar} u-rise u-delay-5`}>
-      <h2 className={styles.title}>Quick actions</h2>
-      {actions.map((action) => (
-        <button key={action.label} type="button" className={`${styles.action} u-press`}>
-          <Icon name={action.icon} size={16} strokeWidth={2} className={styles.icon} />
-          {action.label}
-        </button>
-      ))}
-    </Card>
+    <Panel title="Quick actions" subtitle="Shortcuts to everyday tasks" delay={5}>
+      <div className={styles.grid}>
+        {actions.map((action) => (
+          <button key={action.label} type="button" className={`${styles.action} u-press`}>
+            <span aria-hidden="true" className={styles.icon}>
+              <Icon name={action.icon} size={16} strokeWidth={2} />
+            </span>
+            <span className={styles.label}>{action.label}</span>
+            <Icon name="chevronRight" size={14} strokeWidth={2} className={styles.chevron} />
+          </button>
+        ))}
+      </div>
+    </Panel>
   );
 }

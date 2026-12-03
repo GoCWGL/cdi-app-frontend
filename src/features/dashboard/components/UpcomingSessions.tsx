@@ -1,17 +1,21 @@
 import { Badge } from "@/components/ui/Badge";
-import { Card } from "@/components/ui/Card";
-import { CardHeader } from "@/components/ui/CardHeader";
 import type { Tone } from "@/components/ui/tone";
 import type { SessionType, UpcomingSession } from "../types";
+import { Panel } from "@/components/ui/Panel";
 import styles from "./UpcomingSessions.module.scss";
 
 const typeTone: Record<SessionType, Tone> = { Video: "info", Call: "violet", "In person": "success" };
 
 export function UpcomingSessions({ sessions }: { sessions: UpcomingSession[] }) {
   return (
-    <Card lift className={`${styles.card} u-rise u-delay-4`}>
-      {/* TODO(routes): point at the calendar once that module exists. */}
-      <CardHeader title="Upcoming sessions" className={styles.header} aside={<span className={styles.soon}>Calendar →</span>} />
+    <Panel
+      title="Upcoming sessions"
+      subtitle={`${sessions.length} scheduled`}
+      // TODO(routes): point at the calendar once that module exists.
+      aside={<span className={styles.soon}>Calendar →</span>}
+      flush
+      delay={4}
+    >
       <ul className={styles.list}>
         {sessions.map((session) => (
           <li key={session.id} className={styles.row}>
@@ -29,6 +33,6 @@ export function UpcomingSessions({ sessions }: { sessions: UpcomingSession[] }) 
           </li>
         ))}
       </ul>
-    </Card>
+    </Panel>
   );
 }

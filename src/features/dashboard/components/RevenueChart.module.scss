@@ -1,27 +1,40 @@
 @use "abstracts" as *;
 
-.card {
-  flex: 2 1 520px;
+.summary {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-}
-
-.total {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: var(--space-0-5);
+  align-items: baseline;
+  gap: var(--space-2-5);
+  margin-bottom: var(--space-5);
 }
 
 .amount {
-  font-family: var(--font-display);
-  font-size: var(--font-size-24);
+  @include display-font;
+  font-size: var(--font-size-28);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.up,
+.down {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-12);
   font-weight: var(--font-weight-semibold);
 }
 
-.change {
-  font-size: var(--font-size-12);
-  font-weight: var(--font-weight-semibold);
+.up {
+  background: var(--tone-success-bg);
   color: var(--tone-success-fg);
+}
+
+.down {
+  background: var(--tone-danger-bg);
+  color: var(--tone-danger-fg);
+}
+
+.chart {
+  // Past months in a quiet slate; the current month keeps the brand colour.
+  --bar-fill: #{tint(14%, #e2e8f0)};
+  margin-top: auto;
 }

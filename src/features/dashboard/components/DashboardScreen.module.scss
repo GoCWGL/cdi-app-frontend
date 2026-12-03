@@ -1,5 +1,33 @@
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
+@use "abstracts" as *;
+
+.primary,
+.secondary {
+  display: grid;
+  gap: var(--space-5);
+  align-items: stretch;
+}
+
+.primary {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.secondary {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@include respond-to(lg) {
+  .secondary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    > :last-child {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+@include respond-to(md) {
+  .primary,
+  .secondary {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
