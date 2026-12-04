@@ -34,6 +34,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const statusHints: Record<(typeof clientStatuses)[number], string> = {
   Onboarding: "Portal and campaigns are being set up.",
   Active: "Campaigns are live and leads are coming in.",
+  Inactive: "Paused or ended; campaigns are not running.",
 };
 
 const toInput = (c: ClientAccount | undefined, defaultPlan = "", prefill?: Partial<ClientInput>): ClientInput => ({
@@ -181,7 +182,7 @@ export function ClientFormModal({ open, onClose, plans, client, onSubmit, conver
           )}
         </FormSection>
 
-        <FormSection icon="checkCircle" title="Status" description="Where the client is in getting set up.">
+        <FormSection icon="checkCircle" title="Status" description="Where the client is in getting set up, or whether they are inactive.">
           <FormSection.Wide>
             <fieldset className={styles.statuses}>
               <legend className="sr-only">Status</legend>

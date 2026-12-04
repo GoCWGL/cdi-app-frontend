@@ -45,7 +45,6 @@ async function ClientProfileHeader({ params }: { params: Promise<{ clientId: str
     0,
   );
   const { term } = summary;
-  const active = account.status === "Active";
 
   return (
     <div className={styles.header}>
@@ -72,7 +71,7 @@ async function ClientProfileHeader({ params }: { params: Promise<{ clientId: str
               <h1 id="client-name" className={styles.title}>
                 {account.businessName}
               </h1>
-              <span className={cx(styles.status, active ? styles.statusActive : styles.statusOnboarding)}>
+              <span className={cx(styles.status, styles[`status${account.status}`])}>
                 <span className={styles.statusDot} aria-hidden="true" />
                 {account.status}
               </span>

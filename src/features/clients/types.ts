@@ -1,6 +1,6 @@
 // TODO(api): replace with Zod schemas once the CRM Server's client endpoints exist.
 
-export const clientStatuses = ["Onboarding", "Active"] as const;
+export const clientStatuses = ["Onboarding", "Active", "Inactive"] as const;
 export type ClientStatus = (typeof clientStatuses)[number];
 
 /** A Champion Dentists & Doctors client business and the person who uses its portal. */

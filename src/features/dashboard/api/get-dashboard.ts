@@ -27,7 +27,8 @@ export async function getDashboard(): Promise<DashboardData> {
 
   // Clients page
   const active = clients.filter((c) => c.status === "Active").length;
-  const onboarding = clients.length - active;
+  const onboarding = clients.filter((c) => c.status === "Onboarding").length;
+  const inactive = clients.filter((c) => c.status === "Inactive").length;
   const paying = clients.filter((c) => (paidByClient.get(c.id)?.paid ?? 0) > 0).length;
 
   // Clients page and Client Progress share each client's lead total (all months).
@@ -47,7 +48,7 @@ export async function getDashboard(): Promise<DashboardData> {
   const contactLeads = contacts.views.find((v) => v.lifecycle === "Lead")?.count ?? "0";
 
   const kpis: Kpi[] = [
-    { label: "Active clients", value: String(active), delta: `of ${clients.length}`, sub: `${onboarding} onboarding`, icon: "briefcase", tone: "success" },
+    { label: "Active clients", value: String(active), delta: `of ${clients.length}`, sub: inactive ? `${onboarding} onboarding · ${inactive} inactive` : `${onboarding} onboarding`, icon: "briefcase", tone: "success" },
     { label: "Paying clients", value: String(paying), delta: `of ${clients.length}`, sub: "with a successful payment", icon: "checkCircle", tone: "teal" },
     {
       label: "Total leads",

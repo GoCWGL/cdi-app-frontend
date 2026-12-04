@@ -151,6 +151,11 @@
   color: var(--tone-warning-fg);
 }
 
+.statusInactive {
+  background: var(--tone-neutral-bg);
+  color: var(--tone-neutral-fg);
+}
+
 .noLogin {
   display: inline-flex;
   align-items: center;

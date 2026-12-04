@@ -3,7 +3,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { avatarTone } from "@/components/ui/tone";
+import { avatarTone, type Tone } from "@/components/ui/tone";
 import { Table } from "@/components/ui/Table";
 import { routes } from "@/config/routes";
 import {
@@ -18,13 +18,15 @@ import { getClients } from "../api/get-clients";
 import { contractStatus } from "../lib/contract";
 import { ClientsHeader } from "./ClientsHeader";
 import { EditClientButton } from "./EditClientButton";
-import type { ClientAccount } from "../types";
+import type { ClientAccount, ClientStatus } from "../types";
 import styles from "./ClientsScreen.module.scss";
 
 /**
  * Admin list of client accounts. A client's name opens their full profile,
  * where the admin views their portal and emails their portal login.
  */
+const statusTone: Record<ClientStatus, Tone> = { Onboarding: "warning", Active: "success", Inactive: "neutral" };
+
 export async function ClientsScreen() {
   const [clients, packages, paid, now] = await Promise.all([
     getClients(),
@@ -104,7 +106,7 @@ export async function ClientsScreen() {
                 </td>
                 <td>
                   <Badge
-                    tone={client.status === "Active" ? "success" : "warning"}
+                    tone={statusTone[client.status]}
                   >
                     {client.status}
                   </Badge>
