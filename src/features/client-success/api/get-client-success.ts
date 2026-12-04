@@ -2,7 +2,8 @@ import { getClients } from "@/features/clients/api/get-clients";
 import { ALL_CLIENTS } from "@/features/operations/types";
 import { today } from "@/lib/time/today";
 import type { ClientProgressData, ClientProgressRow, MediaAsset, MediaLibraryData, OnboardingData, OutreachStats } from "../types";
-import { mockMediaLibrary, mockOnboarding, mockOutreach, mockProgressKpis } from "./mock-data";
+import { getSetHealth } from "./health-store";
+import { mockMediaLibrary, mockOnboarding, mockOutreach } from "./mock-data";
 
 // TODO(api): replace with apiRequest calls via lib/api ("/onboarding", "/client-progress", "/media").
 
@@ -10,7 +11,7 @@ export async function getOnboarding(): Promise<OnboardingData> {
   return mockOnboarding;
 }
 
-/** A client added in the app has no outreach yet; its goal is set later. */
+/** A client added in the app has no outreach yet; its goal and health are set later. */
 const noOutreach: OutreachStats = {
   specialty: "New client",
   owner: "Unassigned",
@@ -26,8 +27,8 @@ const noOutreach: OutreachStats = {
 };
 
 /**
- * One row per client on the Clients page, in the same order, with the same
- * name and the same "leads this month" (which includes leads added here).
+ * One row per client on the Clients page, in the same order and with the same
+ * name. Lead counts come from the client's leads, so they match their Leads page.
  */
 export async function getClientProgress(): Promise<ClientProgressData> {
   const clients = await getClients();
@@ -38,16 +39,25 @@ export async function getClientProgress(): Promise<ClientProgressData> {
       specialty: client.status === "Onboarding" ? `${outreach.specialty} · onboarding` : outreach.specialty,
       clientId: client.id,
       practice: client.businessName,
-      leads: client.leadsThisMonth,
-      converted: Math.min(outreach.converted, client.leadsThisMonth),
+      contactName: client.primaryContact.name,
+      contactRole: client.primaryContact.role,
+      // Set by an admin on the client's profile; until then, the sample value.
+      health: getSetHealth(client.id) ?? outreach.health,
+      // Same as "All time" on the client's Leads page.
+      leads: client.totalLeads,
+      converted: Math.min(outreach.converted, client.totalLeads),
     };
   });
 
-  const totalLeads = rows.reduce((sum, row) => sum + row.leads, 0);
-  const kpis = mockProgressKpis.map((kpi) => (kpi.label === "Leads generated" ? { ...kpi, value: String(totalLeads) } : kpi));
   const monthLabel = (await today()).toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 
-  return { monthLabel, kpis, clients: rows };
+  return { monthLabel, clients: rows };
+}
+
+/** One client's row on Client Progress, so their full profile shows the same numbers. */
+export async function getClientProgressRow(clientId: string): Promise<ClientProgressRow | undefined> {
+  const { clients } = await getClientProgress();
+  return clients.find((row) => row.clientId === clientId);
 }
 
 /** Every media file, with client names from the client list and folder counts from the files. */

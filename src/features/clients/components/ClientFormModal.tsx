@@ -62,14 +62,15 @@ export function ClientFormModal({ open, onClose, plans, client, onSubmit, conver
   const editing = Boolean(client);
   const [form, setForm] = useState(() => toInput(client, plans[0]?.value, convert?.prefill));
   const [error, setError] = useState<string | null>(null);
-  const [added, setAdded] = useState<{ clientId: string; businessName: string } | null>(null);
+  /** The client just added: shown in the success popup after the form closes. */
+  const [added, setAdded] = useState<Added | null>(null);
   const [pending, startTransition] = useTransition();
   const [months] = useState(() => startMonthOptions());
 
+  // Also runs when the form closes itself after adding, so it leaves the success popup alone.
   const close = () => {
     setForm(toInput(client, plans[0]?.value, convert?.prefill));
     setError(null);
-    setAdded(null);
     onClose();
   };
 
@@ -102,9 +103,16 @@ export function ClientFormModal({ open, onClose, plans, client, onSubmit, conver
         setError(null);
         return convert.onConverted({ clientId: res.clientId, businessName: res.businessName });
       }
-      setAdded({ clientId: res.clientId, businessName: res.businessName });
-      setForm((prev) => toInput(undefined, prev.planId));
-      document.getElementById(`${id}-business`)?.focus();
+      // Close the form, then confirm with the success popup.
+      setAdded({
+        clientId: res.clientId,
+        businessName: res.businessName,
+        contactName: form.contactName.trim(),
+        contactEmail: form.contactEmail.trim(),
+        plan: plans.find((p) => p.value === form.planId)?.label ?? "",
+        status: form.status,
+      });
+      close();
     });
   };
 
@@ -112,6 +120,7 @@ export function ClientFormModal({ open, onClose, plans, client, onSubmit, conver
   const formId = `${id}-form`;
 
   return (
+    <>
     <Modal
       open={open}
       onClose={close}
@@ -128,28 +137,10 @@ export function ClientFormModal({ open, onClose, plans, client, onSubmit, conver
       footer={
         <FormFooter
           note={<><span className={styles.req}>*</span> Required</>}
-          status={
-            error
-              ? { tone: "error", content: error }
-              : added
-                ? {
-                    tone: "success",
-                    content: (
-                      <>
-                        <strong>{added.businessName}</strong> was added. Open their profile to email them a portal login.
-                      </>
-                    ),
-                    action: (
-                      <Button size="sm" icon="arrowRight" href={routes.admin.clientProfile(added.clientId).overview}>
-                        View profile
-                      </Button>
-                    ),
-                  }
-                : null
-          }
+          status={error ? { tone: "error", content: error } : null}
         >
           <Button type="button" onClick={close}>
-            {added ? "Done" : "Cancel"}
+            Cancel
           </Button>
           <Button type="submit" form={formId} variant="primary" icon={editing ? "check" : "plus"} disabled={pending}>
             {pending ? (editing ? "Saving…" : convert ? "Converting…" : "Adding…") : editing ? "Save changes" : convert ? "Convert to client" : "Add client"}
@@ -208,5 +199,63 @@ export function ClientFormModal({ open, onClose, plans, client, onSubmit, conver
         </FormSection>
       </form>
     </Modal>
+
+    <Modal
+      open={added !== null}
+      onClose={() => setAdded(null)}
+      title="Client added"
+      description={added ? `${added.businessName} is set up with a business profile and portal.` : undefined}
+      icon={<IconTile icon="checkCircle" tone="success" size="lg" variant="solid" />}
+      footer={
+        <span className={styles.successActions}>
+          <Button type="button" onClick={() => setAdded(null)}>
+            Done
+          </Button>
+          {added && (
+            <Button variant="primary" icon="arrowRight" href={routes.admin.clientProfile(added.clientId).overview}>
+              View profile
+            </Button>
+          )}
+        </span>
+      }
+    >
+      {added && (
+        <div className={styles.success}>
+          <dl className={styles.successList}>
+            <div>
+              <dt>Primary contact</dt>
+              <dd>
+                {added.contactName}
+                <span>{added.contactEmail}</span>
+              </dd>
+            </div>
+            <div>
+              <dt>Package</dt>
+              <dd>{added.plan || "—"}</dd>
+            </div>
+            <div>
+              <dt>Status</dt>
+              <dd>{added.status}</dd>
+            </div>
+          </dl>
+          <p className={styles.successNext}>
+            <Icon name="mail" size={15} strokeWidth={2} />
+            <span>
+              Next, open their profile to email {added.contactName.split(" ")[0] || "them"} a portal login.
+            </span>
+          </p>
+        </div>
+      )}
+    </Modal>
+    </>
   );
 }
+
+type Added = {
+  clientId: string;
+  businessName: string;
+  contactName: string;
+  contactEmail: string;
+  plan: string;
+  status: string;
+};

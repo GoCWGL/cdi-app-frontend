@@ -1,6 +1,7 @@
-import type { LeadMonth, LeadsData } from "../types";
+// Server-only: reads the in-memory lead store.
+import type { Lead, LeadMonth, LeadsData } from "../types";
 import { getImportedLeads } from "./imported-leads";
-import { mockLeads } from "./mock-data";
+import { leadFilters, sampleLeadCounts, sampleLeads } from "./mock-data";
 
 const monthLabel = (bucket: string) => {
   const [mon, year] = bucket.split(" ");
@@ -8,27 +9,35 @@ const monthLabel = (bucket: string) => {
   return `${full} ${year}`;
 };
 
-// TODO(api): replace with apiRequest<LeadsData>("/portal/leads", { query }) via lib/api.
-// Until then every client shares the sample leads, plus any leads an admin imported for them.
+const monthTime = (bucket: string) => new Date(`1 ${bucket}`).getTime();
+
+// TODO(api): replace with apiRequest<Lead[]>("/clients/{id}/leads") via lib/api.
+/**
+ * Every lead of one client, newest added first: the ones an admin added or
+ * imported, then the client's sample leads. The single source for every lead
+ * count shown anywhere (Client Progress, Clients, the profile and the portal).
+ */
+export function getClientLeads(clientId: string): Lead[] {
+  const sample = sampleLeads.slice(0, sampleLeadCounts[clientId] ?? 0).map((lead) => ({ ...lead, id: `${clientId}-${lead.id}` }));
+  return [...getImportedLeads(clientId), ...sample];
+}
+
+/** A client's lead total, all months combined: "All time" on their Leads page. */
+export function countClientLeads(clientId: string): number {
+  return getClientLeads(clientId).length;
+}
+
+/** The client's Leads page: their leads, with month totals counted from those leads. */
 export async function getLeads(clientId: string): Promise<LeadsData> {
-  const imported = getImportedLeads(clientId);
-  if (imported.length === 0) return mockLeads;
+  const leads = getClientLeads(clientId);
 
-  const months: LeadMonth[] = mockLeads.months.map((m) => ({ ...m }));
-  for (const lead of imported) {
-    const all = months.find((m) => m.id === "All");
-    if (all) all.total += 1;
-    let bucket = months.find((m) => m.id === lead.month);
-    if (!bucket) {
-      bucket = { id: lead.month, label: monthLabel(lead.month), total: 0 };
-      months.push(bucket);
-    }
-    bucket.total += 1;
-  }
+  const counts = new Map<string, number>();
+  for (const lead of leads) counts.set(lead.month, (counts.get(lead.month) ?? 0) + 1);
+  // "All" first, then newest month first: the page opens on the latest month.
+  const months: LeadMonth[] = [
+    { id: "All", label: "All time", total: leads.length },
+    ...[...counts.entries()].sort(([a], [b]) => monthTime(b) - monthTime(a)).map(([id, total]) => ({ id, label: monthLabel(id), total })),
+  ];
 
-  // "All" first, then newest month first: the portal opens on the first month tile.
-  const time = (m: LeadMonth) => (m.id === "All" ? Infinity : new Date(`1 ${m.id}`).getTime());
-  months.sort((a, b) => time(b) - time(a));
-
-  return { ...mockLeads, months, leads: [...imported, ...mockLeads.leads] };
+  return { ...leadFilters, months, leads };
 }

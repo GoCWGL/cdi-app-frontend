@@ -1,0 +1,59 @@
+.anchor {
+  display: inline-flex;
+}
+
+.bubble {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: #0f172a;
+  box-shadow:
+    0 8px 20px rgb(15 23 42 / 18%),
+    0 2px 6px rgb(15 23 42 / 12%);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-medium, 500);
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  color: #fff;
+  white-space: nowrap;
+  pointer-events: none;
+  // Hidden until measured and placed, so it never flashes at the corner.
+  visibility: hidden;
+
+  // Arrow pointing up at the anchor.
+  &::before {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: var(--arrow-x, 50%);
+    margin-left: -5px;
+    border: 5px solid transparent;
+    border-bottom-color: #0f172a;
+  }
+
+  &[data-ready] {
+    visibility: visible;
+    animation: tooltip-in 140ms ease-out 80ms both;
+  }
+}
+
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble[data-ready] {
+    animation: none;
+  }
+}

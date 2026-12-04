@@ -1,14 +1,17 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
+import { IconTile } from "@/components/ui/IconTile";
+import { Modal } from "@/components/ui/Modal";
 import { Panel } from "@/components/ui/Panel";
-import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Table } from "@/components/ui/Table";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { avatarTone, toneClass, type Tone } from "@/components/ui/tone";
 import { routes } from "@/config/routes";
 import { cx } from "@/utils/cx";
@@ -35,10 +38,15 @@ type OpenPanel = { kind: "add" | "import"; clientId: string } | null;
 export function ProgressWorkspace({ rows, clients, initialImport, onImport }: ProgressWorkspaceProps) {
   const [open, setOpen] = useState<OpenPanel>(initialImport === null ? null : { kind: "import", clientId: initialImport });
   const close = () => setOpen(null);
+  const router = useRouter();
+  const [profileFor, setProfileFor] = useState<ClientProgressRow | null>(null);
+  const openProfile = () => {
+    if (!profileFor) return;
+    router.push(routes.admin.clientProfile(profileFor.clientId).overview);
+    setProfileFor(null);
+  };
 
   const totalLeads = rows.reduce((sum, r) => sum + r.leads, 0);
-  const totalGoal = rows.reduce((sum, r) => sum + r.leadGoal, 0);
-  const totalConverted = rows.reduce((sum, r) => sum + r.converted, 0);
 
   return (
     <>
@@ -50,9 +58,40 @@ export function ProgressWorkspace({ rows, clients, initialImport, onImport }: Pr
         <LeadImportPanel key={`import-${open.clientId}`} clients={clients} initialClientId={open.clientId} onImport={onImport} onClose={close} />
       )}
 
+      <Modal
+        open={profileFor !== null}
+        onClose={() => setProfileFor(null)}
+        title={profileFor ? `Open ${profileFor.practice}’s profile?` : ""}
+        description="You’ll leave Client Progress and go to their full client profile, with billing, contract, contact details and their portal pages."
+        icon={<IconTile icon="building" tone="primary" size="lg" variant="solid" />}
+        footer={
+          <span className={styles.modalActions}>
+            <Button type="button" onClick={() => setProfileFor(null)}>
+              Stay here
+            </Button>
+            <Button type="button" variant="primary" icon="arrowRight" onClick={openProfile}>
+              Open profile
+            </Button>
+          </span>
+        }
+      >
+        {profileFor && (
+          <div className={styles.modalClient}>
+            <Avatar name={profileFor.practice} size="md" />
+            <span className={styles.stack}>
+              <span className={styles.strong}>{profileFor.practice}</span>
+              <span className={styles.sub}>
+                {profileFor.contactName}
+                {profileFor.contactRole && `, ${profileFor.contactRole}`}
+              </span>
+            </span>
+          </div>
+        )}
+      </Modal>
+
       <Panel
         title="Practices"
-        subtitle="This month’s outreach and lead results. New leads appear on the client’s portal Leads page right away."
+        subtitle="Outreach and total leads for each practice. New leads appear on the client’s portal Leads page right away."
         delay={3}
         flush
         aside={
@@ -78,11 +117,7 @@ export function ProgressWorkspace({ rows, clients, initialImport, onImport }: Pr
             </span>
             <span className={styles.totals}>
               <span>
-                Leads <strong>{totalLeads}</strong>
-                {totalGoal > 0 && ` / ${totalGoal}`}
-              </span>
-              <span>
-                Converted <strong>{totalConverted}</strong>
+                Total leads <strong>{totalLeads}</strong>
               </span>
             </span>
           </>
@@ -92,11 +127,10 @@ export function ProgressWorkspace({ rows, clients, initialImport, onImport }: Pr
           <thead>
             <tr>
               <th>Practice</th>
-              <th>Events</th>
+              <th>Client</th>
               <th>Relationships</th>
               <th>Assets</th>
-              <th>Leads vs goal</th>
-              <th>Converted</th>
+              <th>Leads</th>
               <th>Health</th>
               <th>
                 <span className="sr-only">Actions</span>
@@ -104,75 +138,62 @@ export function ProgressWorkspace({ rows, clients, initialImport, onImport }: Pr
             </tr>
           </thead>
           <tbody>
-            {rows.map((c, i) => {
-              const leadPct = c.leadGoal ? Math.round((c.leads / c.leadGoal) * 100) : 0;
-              const conversion = c.leads ? Math.round((c.converted / c.leads) * 100) : 0;
-              return (
-                <tr key={c.clientId} className={styles.row}>
-                  <td>
-                    <span className={styles.person}>
-                      <Avatar name={c.practice} tone={avatarTone(i)} size="md" />
-                      <span className={styles.stack}>
-                        <span className={styles.strong}>{c.practice}</span>
-                        <span className={styles.sub}>
-                          {c.specialty} · {c.owner}
-                        </span>
-                      </span>
-                    </span>
-                  </td>
-                  <td>
-                    <span className={styles.dots} aria-label={`${c.eventsDone} of ${c.eventsTarget} events attended`}>
-                      {Array.from({ length: c.eventsTarget }, (_, g) => (
-                        <span key={g} aria-hidden="true" className={g < c.eventsDone ? styles.dotOn : styles.dot} />
-                      ))}
-                      <span className={styles.dotsLabel} aria-hidden="true">
-                        {c.eventsTarget ? `${c.eventsDone}/${c.eventsTarget}` : "—"}
-                      </span>
-                    </span>
-                  </td>
-                  <td>
+            {rows.map((c, i) => (
+              <tr key={c.clientId} className={styles.row}>
+                <td>
+                  <span className={styles.person}>
+                    <Avatar name={c.practice} tone={avatarTone(i)} size="md" />
                     <span className={styles.stack}>
-                      <span className={styles.strong}>
-                        {c.referralPartners} partners
-                        {c.newPartners > 0 && <span className={styles.new}> +{c.newPartners}</span>}
-                      </span>
-                      <span className={styles.sub}>{c.providerRelationships} local providers</span>
-                    </span>
-                  </td>
-                  <td className={styles.num}>{c.assetsDelivered}</td>
-                  <td>
-                    <span className={styles.meter}>
-                      <ProgressBar value={leadPct} size="sm" delayMs={300 + i * 60} className={styles.bar} color={leadPct >= 100 ? "var(--tone-success-solid)" : undefined} />
-                      <span className={styles.meterValue}>
-                        {c.leadGoal ? `${c.leads}/${c.leadGoal}` : `${c.leads} · no goal`}
+                      <button type="button" className={styles.practiceLink} onClick={() => setProfileFor(c)}>
+                        {c.practice}
+                      </button>
+                      <span className={styles.sub}>
+                        {c.specialty} · {c.owner}
                       </span>
                     </span>
-                  </td>
-                  <td>
-                    <span className={styles.stack}>
-                      <span className={styles.strong}>{c.converted}</span>
-                      <span className={styles.sub}>{c.leads ? `${conversion}%` : "—"}</span>
+                  </span>
+                </td>
+                <td>
+                  <span className={styles.stack}>
+                    <span className={styles.strong}>{c.contactName || "—"}</span>
+                    {c.contactRole && <span className={styles.sub}>{c.contactRole}</span>}
+                  </span>
+                </td>
+                <td>
+                  <span className={styles.stack}>
+                    <span className={styles.strong}>
+                      {c.referralPartners} partners
+                      {c.newPartners > 0 && <span className={styles.new}> +{c.newPartners}</span>}
                     </span>
-                  </td>
-                  <td>
-                    <Badge tone={healthTone[c.health]} size="sm">
-                      {c.health}
-                    </Badge>
-                  </td>
-                  <td className={styles.actions}>
-                    <button type="button" className={styles.iconAction} onClick={() => setOpen({ kind: "add", clientId: c.clientId })} aria-label={`Add a lead for ${c.practice}`} title="Add a lead">
+                    <span className={styles.sub}>{c.providerRelationships} local providers</span>
+                  </span>
+                </td>
+                <td className={styles.num}>{c.assetsDelivered}</td>
+                <td className={styles.num}>{c.leads}</td>
+                <td>
+                  <Badge tone={healthTone[c.health]} size="sm">
+                    {c.health}
+                  </Badge>
+                </td>
+                <td className={styles.actions}>
+                  <Tooltip label="Add a lead">
+                    <button type="button" className={styles.iconAction} onClick={() => setOpen({ kind: "add", clientId: c.clientId })} aria-label={`Add a lead for ${c.practice}`}>
                       <Icon name="userPlus" size={15} strokeWidth={2} />
                     </button>
-                    <button type="button" className={styles.iconAction} onClick={() => setOpen({ kind: "import", clientId: c.clientId })} aria-label={`Import leads for ${c.practice}`} title="Import leads">
+                  </Tooltip>
+                  <Tooltip label="Import leads">
+                    <button type="button" className={styles.iconAction} onClick={() => setOpen({ kind: "import", clientId: c.clientId })} aria-label={`Import leads for ${c.practice}`}>
                       <Icon name="upload" size={15} strokeWidth={2} />
                     </button>
-                    <Link href={routes.admin.clientPortal(c.clientId).leads} className={styles.iconAction} aria-label={`View ${c.practice} portal leads`} title="View portal leads">
+                  </Tooltip>
+                  <Tooltip label="View portal leads">
+                    <Link href={routes.admin.clientPortal(c.clientId).leads} className={styles.iconAction} aria-label={`View ${c.practice} portal leads`}>
                       <Icon name="eye" size={15} strokeWidth={2} />
                     </Link>
-                  </td>
-                </tr>
-              );
-            })}
+                  </Tooltip>
+                </td>
+              </tr>
+            ))}
           </tbody>
         </Table>
       </Panel>

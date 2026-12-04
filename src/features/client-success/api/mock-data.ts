@@ -1,4 +1,4 @@
-import type { ClientProgressData, MediaLibraryData, OnboardingData, OutreachStats } from "../types";
+import type { MediaLibraryData, OnboardingData, OutreachStats } from "../types";
 
 // Sample data that matches the dashboard's clients. Remove once the API is wired up.
 
@@ -76,13 +76,6 @@ export const mockOutreach: Record<string, OutreachStats> = {
   "riverside-chiro": { specialty: "Chiropractic", owner: "Alex Morgan", eventsDone: 0, eventsTarget: 2, providerRelationships: 3, referralPartners: 1, newPartners: 1, assetsDelivered: 2, leadGoal: 10, converted: 0, health: "On track" },
 };
 
-/** Month-level tiles; "Leads generated" is replaced with the live total. */
-export const mockProgressKpis: ClientProgressData["kpis"] = [
-  { label: "Leads generated", value: "0", delta: "this month", sub: "across all practices", icon: "userPlus", tone: "primary" },
-  { label: "Lead conversion", value: "27%", delta: "+3 pts", sub: "leads → booked patients", icon: "trendUp", tone: "success" },
-  { label: "Community events", value: "9", delta: "of 10", sub: "planned this month", icon: "calendar", tone: "info" },
-  { label: "Referral partners", value: "46", delta: "+7", sub: "new this month", icon: "link", tone: "violet" },
-];
 
 export const mockMediaLibrary: MediaLibraryData = {
   storage: {

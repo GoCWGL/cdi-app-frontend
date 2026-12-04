@@ -2,10 +2,10 @@ import type { ClientAccount } from "../types";
 
 /**
  * Stored shape: the plan name is looked up from the package at read time, and
- * leadsThisMonth is a sample starting count that added leads are counted on top of.
+ * totalLeads is counted from the client's leads.
  * The portal login comes from the auth users at read time.
  */
-export type StoredClient = Omit<ClientAccount, "plan" | "portalLogin"> & {
+export type StoredClient = Omit<ClientAccount, "plan" | "portalLogin" | "totalLeads"> & {
   /** When an admin last emailed the portal login (ISO). */
   loginSentAt?: string;
 };
@@ -23,7 +23,6 @@ export const mockClients: StoredClient[] = [
     planId: "p2",
     status: "Active",
     contract: { startMonth: "2026-03", months: 12 },
-    leadsThisMonth: 42,
     primaryContact: { name: "Dr. Dana Reyes", firstName: "Dana", initials: "DR", role: "Owner", email: "dana@lakeviewdental.co" },
     supportEmail: "support@championdentists.com",
   },
@@ -35,7 +34,6 @@ export const mockClients: StoredClient[] = [
     planId: "p1",
     status: "Active",
     contract: { startMonth: "2026-06", months: 12 },
-    leadsThisMonth: 27,
     primaryContact: { name: "Sam Patel", firstName: "Sam", initials: "SP", role: "Clinic director", email: "sam@northpeakphysio.co" },
     supportEmail: "support@championdentists.com",
   },
@@ -47,7 +45,6 @@ export const mockClients: StoredClient[] = [
     planId: "p1",
     status: "Onboarding",
     contract: { startMonth: "2026-11", months: 6 },
-    leadsThisMonth: 9,
     primaryContact: { name: "Jordan Hale", firstName: "Jordan", initials: "JH", role: "Managing partner", email: "jordan@harborfamilylaw.co" },
     supportEmail: "support@championdentists.com",
   },
@@ -59,7 +56,6 @@ export const mockClients: StoredClient[] = [
     planId: "p2",
     status: "Active",
     contract: { startMonth: "2026-01", months: 12 },
-    leadsThisMonth: 31,
     primaryContact: { name: "Dr. Elena Ruiz", firstName: "Elena", initials: "ER", role: "Medical director", email: "elena@brightwaterpeds.co" },
     supportEmail: "support@championdentists.com",
   },
@@ -71,7 +67,6 @@ export const mockClients: StoredClient[] = [
     planId: "p1",
     status: "Active",
     contract: { startMonth: "2025-09", months: 18 },
-    leadsThisMonth: 18,
     primaryContact: { name: "Dr. Kevin Osei", firstName: "Kevin", initials: "KO", role: "Owner", email: "kevin@summitsmiles.co" },
     supportEmail: "support@championdentists.com",
   },
@@ -83,7 +78,6 @@ export const mockClients: StoredClient[] = [
     planId: "p1",
     status: "Onboarding",
     contract: { startMonth: "2026-12", months: 12 },
-    leadsThisMonth: 0,
     primaryContact: { name: "Dr. Mara Lind", firstName: "Mara", initials: "ML", role: "Owner", email: "mara@riversidechiro.co" },
     supportEmail: "support@championdentists.com",
   },

@@ -91,7 +91,7 @@ export async function addClient(input: ClientInput): Promise<ClientResult> {
   let id = base;
   for (let n = 2; taken.has(id); n++) id = `${base}-${n}`;
 
-  insertClient({ id, ...res.fields, leadsThisMonth: 0, supportEmail: SUPPORT_EMAIL });
+  insertClient({ id, ...res.fields, supportEmail: SUPPORT_EMAIL });
   refreshClients();
   return { ok: true, clientId: id, businessName: res.fields.businessName };
 }

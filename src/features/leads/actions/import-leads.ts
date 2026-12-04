@@ -69,9 +69,10 @@ export async function importLeads(clientId: string, rows: LeadImportRow[]): Prom
 
   addImportedLeads(account.id, leads);
   updateTag(CLIENTS_TAG);
-  revalidatePath("/admin/clients/[clientId]/portal", "layout");
+  // An admin's full profile of the client and their view of the client's portal.
+  revalidatePath("/admin/clients/[clientId]", "layout");
   revalidatePath("/client", "layout");
-  // This month's lead counts on Clients and Client Progress include these.
+  // Lead totals on Clients, Client Progress and the dashboard include these.
   revalidatePath(routes.admin.clients);
   revalidatePath(routes.admin.clientProgress);
 

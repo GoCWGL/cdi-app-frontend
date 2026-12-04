@@ -1,9 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { getProducts } from "@/features/finance/api/get-finance";
-import { getImportedLeads } from "@/features/leads/api/imported-leads";
-import { monthBucket } from "@/features/leads/lib/lead-month";
+import { countClientLeads } from "@/features/leads/api/get-leads";
 import { findClientLoginEmail } from "@/lib/auth/mock-users";
-import { today } from "@/lib/time/today";
 import type { ClientAccount } from "../types";
 import { listStoredClients } from "./clients-store";
 
@@ -14,24 +12,23 @@ export const CLIENTS_TAG = "clients";
 
 /**
  * Clients with their plan name from Finance → Products & Packages, and this
- * month's lead count including leads added on Client Progress.
+ * lead total (all months), counted from the client's leads (the same ones their Leads page lists).
  */
 export async function getClients(): Promise<ClientAccount[]> {
   // Cached so pages that list clients can be prerendered and prefetched, which
   // keeps menu switches instant. The actions that change clients, packages or
-  // imported leads update CLIENTS_TAG; "this month" refreshes hourly.
+  // imported leads update CLIENTS_TAG.
   "use cache";
   cacheLife("hours");
   cacheTag(CLIENTS_TAG);
   const { products } = await getProducts();
   const names = new Map(products.map((p) => [p.id, p.name]));
-  const thisMonth = monthBucket(await today());
   return listStoredClients().map(({ loginSentAt, ...c }) => ({
     ...c,
     plan: names.get(c.planId) ?? "No package",
     // Clients added before contracts existed have none.
     contract: c.contract ?? null,
-    leadsThisMonth: c.leadsThisMonth + getImportedLeads(c.id).filter((lead) => lead.month === thisMonth).length,
+    totalLeads: countClientLeads(c.id),
     portalLogin: portalLoginOf(c.id, loginSentAt),
   }));
 }

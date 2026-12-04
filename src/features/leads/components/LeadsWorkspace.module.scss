@@ -1,65 +1,51 @@
 @use "abstracts" as *;
 
-.months {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  gap: var(--space-3-5);
-}
-
-.month {
-  @include button-reset;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-1);
-  padding: var(--space-4) var(--space-4-5);
-  border: 1.5px solid var(--color-glass-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-glass);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  box-shadow: var(--shadow-glass);
-  text-align: left;
-}
-
-.monthOn,
-.monthOn:hover {
-  border-color: var(--color-primary);
-  background: color-mix(in srgb, var(--color-primary) 9%, rgba(255, 255, 255, 0.85));
-  box-shadow: 0 10px 30px #{tint(18%, transparent)};
-}
-
-.monthLabel {
-  font-size: var(--font-size-12-5);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-muted);
-}
-
-.monthTotal {
-  font-family: var(--font-display);
-  font-size: var(--font-size-26);
-  font-weight: var(--font-weight-semibold);
-}
-
-.monthSub {
-  font-size: var(--font-size-12);
-  color: var(--color-text-subtle);
-}
-
 .filters {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-3);
+  align-items: center;
+  gap: var(--space-2);
 }
 
-.searchField {
+.search {
+  display: flex;
   flex: 1 1 240px;
+  align-items: center;
+  gap: var(--space-2);
   max-width: 340px;
+  height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:focus-within {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px #{tint(16%, transparent)};
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font-size: var(--font-size-13-5);
+    color: var(--color-text);
+
+    &::placeholder {
+      color: var(--color-text-subtle);
+    }
+  }
 }
 
-.selectField {
-  flex: 0 1 170px;
+.searchIcon {
+  flex-shrink: 0;
+  color: var(--color-text-subtle);
 }
 
 .spacer {
@@ -67,7 +53,6 @@
 }
 
 .count {
-  padding-bottom: var(--space-3);
   font-size: var(--font-size-13);
   color: var(--color-text-muted);
 }

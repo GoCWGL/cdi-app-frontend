@@ -1,0 +1,333 @@
+@use "abstracts" as *;
+
+.headActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+// ---- Toolbar: month switcher and filters ----------------------------------
+
+.toolbar {
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+%control {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover {
+    border-color: #{tint(35%)};
+  }
+
+  &:focus-within {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px #{tint(14%, transparent)};
+  }
+}
+
+.search {
+  @extend %control;
+  flex: 1 1 260px;
+  max-width: 360px;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+
+  input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font-size: var(--font-size-13-5);
+    color: var(--color-text);
+
+    &::placeholder {
+      color: var(--color-text-subtle);
+    }
+  }
+}
+
+.searchIcon {
+  flex-shrink: 0;
+  color: var(--color-text-subtle);
+}
+
+.clear {
+  @include button-reset;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 36px;
+  padding: 0 var(--space-2-5);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-13);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-track);
+    color: var(--color-text);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+// ---- Table -----------------------------------------------------------------
+
+.table {
+  th,
+  td {
+    padding-inline: var(--space-3);
+  }
+
+  thead th {
+    padding-top: var(--space-2-5);
+    padding-bottom: var(--space-2-5);
+    background: #f8fafc;
+    border-bottom: 1px solid var(--color-border);
+    font-size: var(--font-size-11-5);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  th:first-child,
+  td:first-child {
+    padding-left: var(--space-5);
+  }
+
+  th:last-child,
+  td:last-child {
+    padding-right: var(--space-5);
+  }
+
+  tbody tr:first-child {
+    border-top: 0;
+  }
+}
+
+.row {
+  transition: background 0.15s ease;
+
+  &:hover {
+    background: #fafbfc;
+  }
+}
+
+.rowOpen,
+.rowOpen:hover {
+  background: #{tint(3%)};
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.strong {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+}
+
+.sub {
+  font-size: var(--font-size-12);
+  color: var(--color-text-subtle);
+}
+
+.subLink {
+  font-size: var(--font-size-12);
+  color: var(--color-text-subtle);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+}
+
+.cellText {
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.muted {
+  font-size: var(--font-size-13);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.mono {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.office {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+.actions {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.iconAction {
+  @include button-reset;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-left: var(--space-1);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    background 0.15s ease;
+
+  &:hover {
+    border-color: #{tint(40%)};
+    background: #{tint(4%)};
+    color: var(--color-primary);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.chevron {
+  transition: transform 0.2s ease;
+}
+
+.iconActionOn {
+  border-color: #{tint(40%)};
+  background: #{tint(6%)};
+  color: var(--color-primary);
+
+  .chevron {
+    transform: rotate(180deg);
+  }
+}
+
+tr.notesRow,
+tr.notesRow:hover {
+  border-top: 0;
+  background: #{tint(3%)};
+}
+
+.notesRow td {
+  padding-top: 0;
+  padding-bottom: var(--space-3-5);
+}
+
+.notes {
+  display: flex;
+  gap: var(--space-3);
+  margin-left: 44px;
+  padding: var(--space-3) var(--space-3-5);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.notesIcon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--color-text-subtle);
+}
+
+.notesText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+
+  p {
+    margin: 0;
+    font-size: var(--font-size-13-5);
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+  }
+}
+
+.notesLabel {
+  font-size: var(--font-size-11-5);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+// ---- Footer ----------------------------------------------------------------
+
+.statusSummary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.statusItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  color: var(--color-text-muted);
+
+  strong {
+    font-weight: var(--font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text);
+  }
+}
+
+.statusDot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--tone-solid);
+}
+
+.showing {
+  color: var(--color-text-muted);
+
+  strong {
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text);
+  }
+}

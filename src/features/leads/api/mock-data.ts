@@ -31,14 +31,25 @@ const leads: Lead[] = rows.map(([office, month, name, channel, phone, email, sta
   notes,
 }));
 
-export const mockLeads: LeadsData = {
-  months: [
-    { id: "All", label: "All time", total: 182 },
-    { id: "Nov 2026", label: "November 2026", total: 42 },
-    { id: "Oct 2026", label: "October 2026", total: 36 },
-    { id: "Sep 2026", label: "September 2026", total: 35 },
-  ],
-  leads,
+/** Sample lead rows; each client gets the first few (see sampleLeadCounts). */
+export const sampleLeads: Lead[] = leads;
+
+/**
+ * How many sample leads each sample client has. Clients added in the app start
+ * with none. Every lead count in the app is worked out from these rows plus the
+ * leads an admin adds, so Client Progress, the Clients list and the client's
+ * Leads page always agree.
+ */
+export const sampleLeadCounts: Record<string, number> = {
+  "lakeview-dental": 10,
+  "northpeak-physio": 8,
+  "brightwater-pediatrics": 7,
+  "summit-smiles": 5,
+  "harbor-family-law": 3,
+  "riverside-chiro": 0,
+};
+
+export const leadFilters: Pick<LeadsData, "offices" | "statuses" | "sources"> = {
   offices: [...offices],
   statuses: [...leadStatuses],
   sources: [...leadSources],

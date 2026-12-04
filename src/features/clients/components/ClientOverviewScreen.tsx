@@ -8,7 +8,12 @@ import { IconTile } from "@/components/ui/IconTile";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import type { Tone } from "@/components/ui/tone";
 import { routes } from "@/config/routes";
+import { getClientProgressRow } from "@/features/client-success/api/get-client-success";
+import { setClientHealth } from "@/features/client-success/actions/set-health";
+import { HealthPicker } from "@/features/client-success/components/HealthPicker";
+import type { ClientProgressRow } from "@/features/client-success/types";
 import type { InvoiceStatus, PaymentStatus } from "@/features/finance/types";
+import { getProfile } from "@/features/profile";
 import { formatCurrency } from "@/utils/format/currency";
 import { cx } from "@/utils/cx";
 import { getClientSummary } from "../api/client-summary";
@@ -23,24 +28,24 @@ const paymentTone: Record<PaymentStatus, Tone> = { Succeeded: "success", Pending
 const invoiceTone: Record<InvoiceStatus, Tone> = { Draft: "neutral", Sent: "info", Overdue: "danger", Paid: "success" };
 
 const tabHints: Record<string, string> = {
-  dashboard: "Lead totals, sources and recent leads",
   leads: "Every lead captured and followed up",
-  announcements: "News and updates posted to them",
   marketing: "Campaigns and marketing assets",
-  memberships: "Plan, usage and billing history",
-  settings: "Business details and notifications",
-  profile: "Contact details and sign-in",
 };
 
-/** Overview tab of a client's full profile: billing and portal pages, with access, contract and contact on the side. */
+/**
+ * Overview tab of a client's full profile: outreach, billing and portal pages,
+ * with access, contract, contact (their portal Profile details) and sign-ins on the side.
+ */
 export async function ClientOverviewScreen({ access }: { access: PortalAccess }) {
   const { account } = access;
-  const summary = await getClientSummary(account);
+  const [summary, progress, profile] = await Promise.all([getClientSummary(account), getClientProgressRow(account.id), getProfile(account.id)]);
   const paths = routes.admin.clientProfile(account.id);
 
   return (
     <div className={styles.layout}>
       <div className={styles.main}>
+        {progress && <OutreachPanel progress={progress} />}
+
         <Panel
           icon="card"
           title="Payments"
@@ -151,6 +156,38 @@ export async function ClientOverviewScreen({ access }: { access: PortalAccess })
             <Icon name="mail" size={15} strokeWidth={2} />
             <span>{account.primaryContact.email}</span>
           </a>
+          <dl className={styles.list}>
+            <Row label="Mobile">{profile.phone ? <a href={`tel:${profile.phone}`}>{profile.phone}</a> : "—"}</Row>
+            <Row label="Job title">{profile.jobTitle || "—"}</Row>
+            <Row label="Time zone">{profile.timeZone}</Row>
+            <Row label="Member since">{profile.memberSince}</Row>
+            <Row label="Two-step verification">
+              <Badge tone={profile.twoFactorEnabled ? "success" : "neutral"} size="sm">
+                {profile.twoFactorEnabled ? "On" : "Off"}
+              </Badge>
+            </Row>
+          </dl>
+        </Panel>
+
+        <Panel icon="laptop" title="Signed in on" subtitle="Devices on their portal account" delay={5}>
+          {profile.sessions.length === 0 ? (
+            <p className={styles.muted}>Not signed in anywhere.</p>
+          ) : (
+            <ul className={styles.devices}>
+              {profile.sessions.map((s) => (
+                <li key={s.id} className={styles.device}>
+                  <span className={styles.deviceIcon} aria-hidden="true">
+                    <Icon name={s.kind === "phone" ? "smartphone" : "laptop"} size={16} strokeWidth={2} />
+                  </span>
+                  <span className={styles.deviceText}>
+                    <span className={styles.deviceName}>{s.device}</span>
+                    <span className={styles.muted}>{s.location}</span>
+                  </span>
+                  <span className={styles.deviceWhen}>{s.lastActive}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </Panel>
 
         <Panel icon="building" title="Business" delay={5}>
@@ -164,6 +201,54 @@ export async function ClientOverviewScreen({ access }: { access: PortalAccess })
           </dl>
         </Panel>
       </aside>
+    </div>
+  );
+}
+
+/** This month's outreach, the same row the client has on Client Progress. */
+function OutreachPanel({ progress }: { progress: ClientProgressRow }) {
+  return (
+    <Panel
+      icon="trendUp"
+      title="Community outreach"
+      subtitle="As shown on Client Progress. Set the client’s health here."
+      action={<PanelLink href={routes.admin.clientProgress}>Client Progress</PanelLink>}
+      delay={3}
+    >
+      <div className={styles.outreachHead}>
+        <dl className={styles.outreachMeta}>
+          <div>
+            <dt>Specialty</dt>
+            <dd>{progress.specialty}</dd>
+          </div>
+          <div>
+            <dt>Outreach manager</dt>
+            <dd>{progress.owner}</dd>
+          </div>
+        </dl>
+        <HealthPicker clientId={progress.clientId} value={progress.health} onChange={setClientHealth} />
+      </div>
+      <dl className={styles.outreachStats}>
+        <OutreachStat icon="userPlus" label="Total leads" value={progress.leads} />
+        <OutreachStat icon="link" label="Referral partners" value={progress.referralPartners} note={progress.newPartners > 0 ? `+${progress.newPartners} new` : undefined} />
+        <OutreachStat icon="building" label="Local providers" value={progress.providerRelationships} />
+        <OutreachStat icon="image" label="Marketing assets" value={progress.assetsDelivered} />
+      </dl>
+    </Panel>
+  );
+}
+
+function OutreachStat({ icon, label, value, note }: { icon: IconName; label: string; value: number; note?: string }) {
+  return (
+    <div className={styles.outreachStat}>
+      <dt className={styles.outreachLabel}>
+        <Icon name={icon} size={14} strokeWidth={2} />
+        {label}
+      </dt>
+      <dd className={styles.outreachValue}>
+        {value}
+        {note && <span className={styles.outreachNote}>{note}</span>}
+      </dd>
     </div>
   );
 }

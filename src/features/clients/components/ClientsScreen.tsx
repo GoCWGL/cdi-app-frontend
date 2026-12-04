@@ -43,7 +43,7 @@ export async function ClientsScreen() {
               <th>Client</th>
               <th>Primary contact</th>
               <th>Plan</th>
-              <th>Leads this month</th>
+              <th>Total leads</th>
               <th>Total paid</th>
               <th>Contract</th>
               <th>Status</th>
@@ -86,7 +86,7 @@ export async function ClientsScreen() {
                   </span>
                 </td>
                 <td>{client.plan}</td>
-                <td className={styles.strong}>{client.leadsThisMonth}</td>
+                <td className={styles.strong}>{client.totalLeads}</td>
                 <td>
                   <span className={styles.stack}>
                     <span className={styles.strong}>

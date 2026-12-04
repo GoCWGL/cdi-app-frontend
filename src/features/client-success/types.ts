@@ -36,12 +36,17 @@ export type OnboardingData = {
   activity: ActivityEvent[];
 };
 
-export type ProgressHealth = "On track" | "Needs attention" | "At risk";
+/** How a client's outreach is going. Set by an admin on the client's profile. */
+export const progressHealths = ["On track", "Needs attention", "At risk"] as const;
+export type ProgressHealth = (typeof progressHealths)[number];
 
 /** One practice's outreach results for the current month. */
 export type ClientProgressRow = {
   clientId: string;
   practice: string;
+  /** The client's primary contact, the person who uses the portal. */
+  contactName: string;
+  contactRole: string;
   specialty: string;
   owner: string;
   eventsDone: number;
@@ -51,6 +56,7 @@ export type ClientProgressRow = {
   referralPartners: number;
   newPartners: number;
   assetsDelivered: number;
+  /** Every lead the client has, all months combined: the All time total on their Leads page. */
   leads: number;
   leadGoal: number;
   converted: number;
@@ -58,11 +64,10 @@ export type ClientProgressRow = {
 };
 
 /** The outreach part of a progress row, kept per client until the API exists. */
-export type OutreachStats = Omit<ClientProgressRow, "clientId" | "practice" | "leads">;
+export type OutreachStats = Omit<ClientProgressRow, "clientId" | "practice" | "contactName" | "contactRole" | "leads">;
 
 export type ClientProgressData = {
   monthLabel: string;
-  kpis: KpiItem[];
   clients: ClientProgressRow[];
 };
 

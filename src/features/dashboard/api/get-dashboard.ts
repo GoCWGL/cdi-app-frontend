@@ -30,8 +30,8 @@ export async function getDashboard(): Promise<DashboardData> {
   const onboarding = clients.length - active;
   const paying = clients.filter((c) => (paidByClient.get(c.id)?.paid ?? 0) > 0).length;
 
-  // Clients page and Client Progress share each client's "leads this month".
-  const leads = clients.reduce((sum, c) => sum + c.leadsThisMonth, 0);
+  // Clients page and Client Progress share each client's lead total (all months).
+  const leads = clients.reduce((sum, c) => sum + c.totalLeads, 0);
 
   // Payments page
   const succeeded = payments.payments.filter((p) => p.status === "Succeeded");
@@ -50,9 +50,9 @@ export async function getDashboard(): Promise<DashboardData> {
     { label: "Active clients", value: String(active), delta: `of ${clients.length}`, sub: `${onboarding} onboarding`, icon: "briefcase", tone: "success" },
     { label: "Paying clients", value: String(paying), delta: `of ${clients.length}`, sub: "with a successful payment", icon: "checkCircle", tone: "teal" },
     {
-      label: "Leads this month",
+      label: "Total leads",
       value: String(leads),
-      delta: now.toLocaleString("en-US", { month: "short", timeZone: "UTC" }),
+      delta: "all time",
       sub: "across all practices",
       icon: "target",
       tone: "info",

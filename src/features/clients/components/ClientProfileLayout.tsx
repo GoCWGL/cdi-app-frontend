@@ -102,7 +102,7 @@ async function ClientProfileHeader({ params }: { params: Promise<{ clientId: str
         </div>
 
         <dl className={styles.stats}>
-          <Stat label="Leads this month" value={String(account.leadsThisMonth)} note="incl. leads added by your team" />
+          <Stat label="Total leads" value={String(account.totalLeads)} note="All months combined" />
           <Stat label="Total paid" value={formatCurrency(summary.paid)} note={summary.pending ? `${formatCurrency(summary.pending)} pending` : `${summary.payments.length} payments`} />
           <Stat
             label="Outstanding"

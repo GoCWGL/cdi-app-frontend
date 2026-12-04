@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Dot } from "@/components/ui/Dot";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { SelectField, TextField } from "@/components/ui/Field";
+import { Dropdown } from "@/components/ui/Dropdown";
+import { Icon } from "@/components/ui/Icon";
 import { avatarTone } from "@/components/ui/tone";
 import { Table } from "@/components/ui/Table";
 import { cx } from "@/utils/cx";
@@ -19,10 +20,10 @@ const ALL_OFFICES = "All offices";
 const ALL_STATUSES = "All statuses";
 const ALL_SOURCES = "All sources";
 
-/** Month tiles, filters and the expandable leads table. Filtering is client-side for now. */
+/** Filters (month first) and the expandable leads table. Filtering is client-side for now. */
 export function LeadsWorkspace({ months, leads, offices, statuses, sources }: LeadsData) {
-  // Months arrive newest first after "All", so open on the latest month (where fresh imports land).
-  const [month, setMonth] = useState(() => months.find((m) => m.id !== "All")?.id ?? "All");
+  // Open on every lead, all months combined; the Month filter narrows it down.
+  const [month, setMonth] = useState("All");
   const [office, setOffice] = useState(ALL_OFFICES);
   const [status, setStatus] = useState(ALL_STATUSES);
   const [source, setSource] = useState(ALL_SOURCES);
@@ -41,37 +42,23 @@ export function LeadsWorkspace({ months, leads, offices, statuses, sources }: Le
 
   return (
     <>
-      <section aria-label="Monthly totals" className={styles.months}>
-        {months.map((m, i) => (
-          <button
-            key={m.id}
-            type="button"
-            aria-pressed={month === m.id}
-            onClick={() => setMonth(m.id)}
-            className={cx(styles.month, month === m.id && styles.monthOn, "u-lift u-rise")}
-            style={{ animationDelay: `${100 + i * 70}ms` }}
-          >
-            <span className={styles.monthLabel}>{m.label}</span>
-            <span className={styles.monthTotal}>{m.total}</span>
-            <span className={styles.monthSub}>total leads</span>
-          </button>
-        ))}
-      </section>
-
       <section className={`${styles.filters} u-rise u-delay-2`}>
-        <TextField
-          id="lead-q"
-          type="search"
-          label="Search"
-          labelStyle="compact"
-          placeholder="Name, email or phone"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className={styles.searchField}
+        <Dropdown
+          label="Month"
+          icon="calendar"
+          variant="primary"
+          value={month}
+          onChange={setMonth}
+          options={months.map((m) => ({ value: m.id, label: m.label, count: m.total }))}
         />
-        <SelectField id="f-office" label="Office" labelStyle="compact" options={[ALL_OFFICES, ...offices]} value={office} onChange={(e) => setOffice(e.target.value)} className={styles.selectField} />
-        <SelectField id="f-status" label="Status" labelStyle="compact" options={[ALL_STATUSES, ...statuses]} value={status} onChange={(e) => setStatus(e.target.value)} className={styles.selectField} />
-        <SelectField id="f-source" label="Source" labelStyle="compact" options={[ALL_SOURCES, ...sources]} value={source} onChange={(e) => setSource(e.target.value)} className={styles.selectField} />
+        <label className={styles.search}>
+          <Icon name="search" size={15} strokeWidth={2} className={styles.searchIcon} />
+          <span className="sr-only">Search leads</span>
+          <input type="search" placeholder="Search name, email or phone" value={query} onChange={(e) => setQuery(e.target.value)} />
+        </label>
+        <Dropdown label="Office" value={office} onChange={setOffice} active={office !== ALL_OFFICES} options={[ALL_OFFICES, ...offices].map((o) => ({ value: o, label: o }))} />
+        <Dropdown label="Status" value={status} onChange={setStatus} active={status !== ALL_STATUSES} options={[ALL_STATUSES, ...statuses].map((o) => ({ value: o, label: o }))} />
+        <Dropdown label="Source" value={source} onChange={setSource} active={source !== ALL_SOURCES} options={[ALL_SOURCES, ...sources].map((o) => ({ value: o, label: o }))} />
         <span className={styles.spacer} />
         <span className={styles.count} aria-live="polite">
           Showing {rows.length} leads

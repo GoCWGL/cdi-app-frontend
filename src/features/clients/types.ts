@@ -18,8 +18,8 @@ export type ClientAccount = {
   status: ClientStatus;
   /** Service contract: first month ("2026-03") and length. Null when none is set. */
   contract: { startMonth: string; months: number } | null;
-  /** Leads for the current month, including those an admin added or imported. */
-  leadsThisMonth: number;
+  /** Every lead the client has, all months combined, including those an admin added or imported. */
+  totalLeads: number;
   primaryContact: {
     name: string;
     firstName: string;
