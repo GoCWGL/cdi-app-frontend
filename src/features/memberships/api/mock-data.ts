@@ -5,15 +5,13 @@ import type { MembershipsData } from "../types";
 
 export const mockMemberships: MembershipsData = {
   billingEmail: "support@championdentists.com",
-  currentPlan: { name: "Growth CRM", summary: "Business Growth CRM · Member since March 2026" },
+  currentPlan: { id: "crm", name: "Growth CRM", summary: "Business Growth CRM · Member since March 2026" },
   facts: [
     { label: "CRM build", value: "Paid in full" },
     { label: "Care plan", value: "Free until Mar 2027" },
     { label: "New features", value: "$100 each after launch" },
   ],
   usage: [
-    { label: "Social posts", used: 9, allowance: 12, tone: "primary" },
-    { label: "Graphics", used: 5, allowance: 8, tone: "violet" },
     { label: "Revision requests", used: 3, allowance: 0, tone: "teal" },
   ],
   memberships: [
@@ -49,8 +47,6 @@ export const mockMemberships: MembershipsData = {
     },
   ],
   invoices: [
-    { number: "INV-2026-112", date: "Dec 1, 2026", description: "Social media & graphics · December", amount: "[Fee]", status: "Upcoming" },
-    { number: "INV-2026-098", date: "Nov 1, 2026", description: "Social media & graphics · November", amount: "[Fee]", status: "Paid" },
     { number: "INV-2026-058", date: "May 4, 2026", description: "Growth CRM build · final payment", amount: "$4,250", status: "Paid" },
     { number: "INV-2026-031", date: "Mar 2, 2026", description: "Growth CRM build · deposit", amount: "$4,250", status: "Paid" },
   ],

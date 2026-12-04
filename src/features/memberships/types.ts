@@ -31,7 +31,8 @@ export type Invoice = {
 };
 
 export type MembershipsData = {
-  currentPlan: { name: string; summary: string };
+  /** id matches the active entry in memberships. */
+  currentPlan: { id: string; name: string; summary: string };
   facts: { label: string; value: string }[];
   usage: UsageMeter[];
   memberships: Membership[];

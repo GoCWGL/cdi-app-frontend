@@ -35,8 +35,7 @@ export type PortalDashboardData = {
   membership: {
     plan: string;
     note: string;
-    usageLabel: string;
-    used: number;
-    allowance: number;
+    /** A monthly allowance to show, when the plan has one. */
+    usage?: { label: string; used: number; allowance: number };
   };
 };

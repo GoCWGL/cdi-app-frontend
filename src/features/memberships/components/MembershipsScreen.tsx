@@ -6,7 +6,6 @@ import { Icon } from "@/components/ui/Icon";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Table } from "@/components/ui/Table";
 import { toneClass } from "@/components/ui/tone";
-import { routes } from "@/config/routes";
 import { cx } from "@/utils/cx";
 import type { PortalScope } from "@/types/portal";
 import { getMemberships } from "../api/get-memberships";
@@ -15,6 +14,7 @@ import styles from "./MembershipsScreen.module.scss";
 /** Client portal memberships & billing. Static Server Component. */
 export async function MembershipsScreen({ scope }: { scope: PortalScope }) {
   const data = await getMemberships(scope.clientId);
+  const active = data.memberships.filter((m) => m.id === data.currentPlan.id);
 
   return (
     <>
@@ -45,9 +45,6 @@ export async function MembershipsScreen({ scope }: { scope: PortalScope }) {
               <h2 className={styles.planName}>{data.currentPlan.name}</h2>
               <span className={styles.muted}>{data.currentPlan.summary}</span>
             </div>
-            <Button href={routes.packages} variant="dark" className={styles.compare}>
-              Compare with Premium
-            </Button>
           </div>
           <div className={styles.facts}>
             {data.facts.map((fact) => (
@@ -81,9 +78,9 @@ export async function MembershipsScreen({ scope }: { scope: PortalScope }) {
       </section>
 
       <section className={styles.section}>
-        <h2 className={`${styles.sectionTitle} u-rise u-delay-3`}>Your memberships</h2>
+        <h2 className={`${styles.sectionTitle} u-rise u-delay-3`}>Your membership</h2>
         <div className={styles.memberships}>
-          {data.memberships.map((membership, i) => (
+          {active.map((membership, i) => (
             <Card key={membership.id} as="article" lift delayMs={300 + i * 90} className={styles.membership}>
               <div className={styles.membershipHead}>
                 <span className={cx(styles.membershipIcon, toneClass(membership.tone))}>
@@ -147,18 +144,6 @@ export async function MembershipsScreen({ scope }: { scope: PortalScope }) {
           </Table>
         </Card>
 
-        <Card padding="none" lift className={`${styles.upgrade} u-rise u-delay-5`}>
-          <Badge tone="violet" className={styles.upgradeBadge}>
-            Premium
-          </Badge>
-          <h2 className={styles.upgradeTitle}>Ready for more?</h2>
-          <span className={styles.muted}>
-            Premium adds advanced automations, custom modules, course and membership tools, and custom dashboards.
-          </span>
-          <Button href={routes.packages} variant="violet" className={styles.upgradeButton}>
-            Talk to us about upgrading
-          </Button>
-        </Card>
       </section>
     </>
   );

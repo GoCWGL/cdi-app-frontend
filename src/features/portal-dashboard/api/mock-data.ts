@@ -42,9 +42,6 @@ export const mockPortalDashboard: PortalDashboardData = {
   ],
   membership: {
     plan: "Growth CRM",
-    note: "Care plan included until Mar 2027 · Social media & graphics active",
-    usageLabel: "Social posts this month",
-    used: 9,
-    allowance: 12,
+    note: "Custom CRM build · owned outright since May 2026 · care plan included until Mar 2027",
   },
 };
