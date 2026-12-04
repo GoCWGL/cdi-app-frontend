@@ -6,5 +6,5 @@ export const metadata: Metadata = { title: "Client view · Announcements" };
 
 export default async function Page({ params }: PageProps<"/admin/clients/[clientId]/portal/announcements">) {
   const { scope } = await getAdminPortalAccess((await params).clientId);
-  return <AnnouncementsScreen scope={scope} />;
+  return <AnnouncementsScreen scope={scope} isAdminView />;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { markAnnouncementsRead } from "../actions/mark-read";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -10,24 +11,26 @@ import type { Announcement, AnnouncementCategory } from "../types";
 import { AnnouncementCard } from "./AnnouncementCard";
 import styles from "./AnnouncementsFeed.module.scss";
 
-type Filter = "All" | "Unread" | "Campaigns" | "Reports" | "Service updates";
+type Filter = "All" | "Unread" | "Leads" | "Social posts" | "Billing";
 
 const filterCategory: Partial<Record<Filter, AnnouncementCategory>> = {
-  Campaigns: "Campaign",
-  Reports: "Report",
-  "Service updates": "Service update",
+  Leads: "Leads",
+  "Social posts": "Social post",
+  Billing: "Billing",
 };
 
-const filters: Filter[] = ["All", "Unread", "Campaigns", "Reports", "Service updates"];
+const filters: Filter[] = ["All", "Unread", "Leads", "Social posts", "Billing"];
 
 type AnnouncementsFeedProps = {
   announcements: Announcement[];
   /** Server-rendered sidebar content. */
   aside: ReactNode;
+  /** True for the client themself: "Mark as read" is saved. An admin viewing the portal only hides it locally. */
+  canMarkRead: boolean;
 };
 
-/** Filterable announcement list with read/unread state (local until the API persists it). */
-export function AnnouncementsFeed({ announcements, aside }: AnnouncementsFeedProps) {
+/** Filterable announcement list; read state is saved for the client. */
+export function AnnouncementsFeed({ announcements, aside, canMarkRead }: AnnouncementsFeedProps) {
   const [filter, setFilter] = useState<Filter>("All");
   const [read, setRead] = useState<Record<string, boolean>>({});
 
@@ -39,13 +42,19 @@ export function AnnouncementsFeed({ announcements, aside }: AnnouncementsFeedPro
     return a.category === filterCategory[filter];
   });
 
-  const markAllRead = () => setRead(Object.fromEntries(announcements.map((a) => [a.id, true])));
+  // Hide the "New" state at once, then save it for the client.
+  const markRead = (ids: string[]) => {
+    if (ids.length === 0) return;
+    setRead((prev) => ({ ...prev, ...Object.fromEntries(ids.map((id) => [id, true])) }));
+    if (canMarkRead) void markAnnouncementsRead(ids);
+  };
+  const markAllRead = () => markRead(announcements.filter(isUnread).map((a) => a.id));
 
   return (
     <>
       <PageHeader
         title="Announcements"
-        description="Updates from your Champion Dentists & Doctors team: campaigns, reports and service news."
+        description="Updates from your Champion Dentists & Doctors team on your leads, social posts and billing."
         actions={
           <Button variant="glass" icon="checkDouble" onClick={markAllRead}>
             Mark all as read
@@ -72,7 +81,7 @@ export function AnnouncementsFeed({ announcements, aside }: AnnouncementsFeedPro
               key={announcement.id}
               announcement={announcement}
               unread={isUnread(announcement)}
-              onMarkRead={() => setRead((prev) => ({ ...prev, [announcement.id]: true }))}
+              onMarkRead={() => markRead([announcement.id])}
               delayMs={150 + i * 80}
             />
           ))}

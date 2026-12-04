@@ -10,10 +10,9 @@ import type { Announcement, AnnouncementCategory } from "../types";
 import styles from "./AnnouncementCard.module.scss";
 
 const categoryTone: Record<AnnouncementCategory, Tone> = {
-  Campaign: "orange",
-  Report: "info",
-  "Service update": "teal",
-  Reminder: "violet",
+  Leads: "info",
+  "Social post": "pink",
+  Billing: "green",
 };
 
 type AnnouncementCardProps = {
@@ -63,9 +62,15 @@ export function AnnouncementCard({ announcement, unread, onMarkRead, delayMs }: 
           </Button>
         )}
         {announcement.cta && (
-          <Button variant="primary" size="sm" className={styles.footerButton}>
-            {announcement.cta}
-          </Button>
+          announcement.ctaHref ? (
+            <Button variant="primary" size="sm" className={styles.footerButton} href={announcement.ctaHref}>
+              {announcement.cta}
+            </Button>
+          ) : (
+            <Button variant="primary" size="sm" className={styles.footerButton}>
+              {announcement.cta}
+            </Button>
+          )
         )}
       </div>
     </Card>

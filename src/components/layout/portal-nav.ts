@@ -25,6 +25,7 @@ export const portalNavGroups: PortalNavGroup[] = [
     items: [
       { label: "Leads", route: "leads", icon: "target", badge: "8" },
       { label: "Marketing", route: "marketing", icon: "image" },
+      { label: "Social Posts", route: "socialPosts", icon: "send" },
     ],
   },
   {

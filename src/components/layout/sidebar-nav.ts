@@ -83,6 +83,15 @@ export const sidebarGroups: SidebarGroup[] = [
     ],
   },
   {
+    id: "social-posts",
+    short: "Social Posts",
+    category: "Business",
+    label: "Social Posts",
+    icon: "send",
+    description: "Post cards for clients to approve",
+    items: [{ label: "Social Posts", icon: "send", href: routes.admin.socialPosts }],
+  },
+  {
     id: "marketing",
     short: "Marketing",
     category: "Business",
