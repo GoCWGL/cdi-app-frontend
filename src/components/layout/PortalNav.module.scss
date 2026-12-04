@@ -126,6 +126,30 @@ $item-step: 48px; // item 44px + 4px gap
   color: var(--color-text-subtle);
 }
 
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4-5);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+// Stands in for the group label when the menu is collapsed.
+.sectionRule {
+  display: block;
+  height: 1px;
+  margin: var(--space-1) var(--space-2);
+  background: var(--color-border-strong);
+
+  .groups > .group:first-child & {
+    display: none;
+  }
+}
+
 .list {
   position: relative;
   display: flex;

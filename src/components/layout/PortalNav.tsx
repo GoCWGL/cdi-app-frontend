@@ -8,7 +8,7 @@ import { Icon } from "@/components/ui/Icon";
 import { PanelToggleIcon } from "@/components/ui/PanelToggleIcon";
 import { portalRoutes } from "@/config/routes";
 import { cx } from "@/utils/cx";
-import { portalAccountItems, portalMainItems, type PortalNavItem } from "./portal-nav";
+import { portalAccountGroup, portalNavGroups, type PortalNavGroup } from "./portal-nav";
 import styles from "./PortalNav.module.scss";
 
 export type PortalNavProps = {
@@ -31,33 +31,46 @@ export function PortalNav({ basePath, client, user, accountAction }: PortalNavPr
   const expanded = !collapsed;
   const toggleLabel = collapsed ? "Expand menu" : "Collapse menu";
 
-  const renderList = (items: PortalNavItem[], offset: number) => {
+  const renderGroup = ({ label, items }: PortalNavGroup, offset: number) => {
     const activeIndex = items.findIndex((item) => paths[item.route] === pathname);
     return (
-      <div className={styles.list} style={{ "--pn-index": Math.max(activeIndex, 0) } as CSSProperties}>
-        <span aria-hidden="true" className={cx(styles.indicator, activeIndex < 0 && styles.indicatorHidden)} />
-        {items.map((item, i) => {
-          const on = i === activeIndex;
-          return (
-            <Link
-              key={item.route}
-              href={paths[item.route]}
-              aria-current={on ? "page" : undefined}
-              title={item.label}
-              className={cx(styles.item, on && styles.itemOn, !expanded && styles.itemCompact)}
-              style={{ animationDelay: `${80 + (offset + i) * 60}ms` }}
-            >
-              <Icon name={item.icon} />
-              {expanded && <span className={styles.itemLabel}>{item.label}</span>}
-              {item.badge && (
-                <span className={cx(expanded ? styles.badge : styles.badgeDot, on && styles.badgeOn)}>{item.badge}</span>
-              )}
-            </Link>
-          );
-        })}
+      <div key={label} role="group" aria-label={label} className={styles.group}>
+        {expanded ? (
+          <span className={cx(styles.section, styles.fade)}>{label}</span>
+        ) : (
+          <span aria-hidden="true" className={styles.sectionRule} />
+        )}
+        <div className={styles.list} style={{ "--pn-index": Math.max(activeIndex, 0) } as CSSProperties}>
+          <span aria-hidden="true" className={cx(styles.indicator, activeIndex < 0 && styles.indicatorHidden)} />
+          {items.map((item, i) => {
+            const on = i === activeIndex;
+            return (
+              <Link
+                key={item.route}
+                href={paths[item.route]}
+                aria-current={on ? "page" : undefined}
+                title={item.label}
+                className={cx(styles.item, on && styles.itemOn, !expanded && styles.itemCompact)}
+                style={{ animationDelay: `${80 + (offset + i) * 60}ms` }}
+              >
+                <Icon name={item.icon} />
+                {expanded && <span className={styles.itemLabel}>{item.label}</span>}
+                {item.badge && (
+                  <span className={cx(expanded ? styles.badge : styles.badgeDot, on && styles.badgeOn)}>{item.badge}</span>
+                )}
+              </Link>
+            );
+          })}
+        </div>
       </div>
     );
   };
+
+  // Running item counts keep the staggered entrance flowing down the whole menu.
+  const offsets = portalNavGroups.map((_, g) =>
+    portalNavGroups.slice(0, g).reduce((sum, group) => sum + group.items.length, 0),
+  );
+  const accountOffset = portalNavGroups.reduce((sum, group) => sum + group.items.length, 0);
 
   return (
     <nav aria-label="Client portal" className={cx(styles.root, collapsed && styles.rootCollapsed)}>
@@ -83,13 +96,11 @@ export function PortalNav({ basePath, client, user, accountAction }: PortalNavPr
         {expanded && <span className={styles.fade}>Collapse menu</span>}
       </button>
 
-      {expanded && <span className={cx(styles.section, styles.fade)}>Workspace</span>}
-      {renderList(portalMainItems, 0)}
+      <div className={styles.groups}>{portalNavGroups.map((group, g) => renderGroup(group, offsets[g]))}</div>
 
       <span className={styles.spacer} />
 
-      {expanded && <span className={cx(styles.section, styles.fade)}>Account</span>}
-      {renderList(portalAccountItems, portalMainItems.length)}
+      {renderGroup(portalAccountGroup, accountOffset)}
 
       <div className={styles.user}>
         <Avatar name={user.name} initials={user.initials} tone="sky" size="lg" online className={styles.userAvatar} />
