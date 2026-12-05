@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import { getClientAccount } from "@/features/clients/api/get-clients";
 import { toInvoice, type ApiInvoice } from "@/features/finance/api/get-finance";
-import type { Product } from "@/features/finance/types";
 import { serverGetIfAllowed } from "@/lib/api/server";
 import { formatCurrency } from "@/utils/format/currency";
 import type { MembershipsData } from "../types";
@@ -10,18 +9,18 @@ const monthLabel = (month: string) =>
   new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 
 /**
- * A client's plan and billing history from the CRM Server: their package from
- * Products & Packages, their contract, and their sent invoices (drafts stay hidden).
+ * A client's plan and billing history from the CRM Server: their package
+ * (carried on their own record, since the package catalog is admin-only),
+ * their contract, and their sent invoices (drafts stay hidden).
  */
 export async function getMemberships(clientId: string): Promise<MembershipsData> {
   const id = encodeURIComponent(clientId);
-  const [account, billing, plans] = await Promise.all([
+  const [account, billing] = await Promise.all([
     getClientAccount(clientId),
     serverGetIfAllowed<{ invoices: ApiInvoice[] }>(`/clients/${id}/billing`),
-    serverGetIfAllowed<Product[]>("/products/plans"),
   ]);
   if (!account) notFound();
-  const plan = plans?.find((p) => p.id === account.planId);
+  const plan = account.planDetails;
   const contract = account.contract;
 
   return {

@@ -7,7 +7,7 @@ import { authorizeAdmin, FORBIDDEN, isSafeId } from "@/lib/auth/session";
 import type { Product, ProductInput, ProductResult } from "../types";
 
 // The CRM Server validates every field and enforces the package rules (a
-// package clients are on stays an active Outreach package and can't be deleted).
+// product clients are on stays Active and can't be deleted).
 
 function body(input: ProductInput, featured = false) {
   return {

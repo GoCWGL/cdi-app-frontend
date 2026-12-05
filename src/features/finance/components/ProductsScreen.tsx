@@ -17,11 +17,11 @@ import styles from "./ProductsScreen.module.scss";
 /** The outreach packages, events and add-ons Champion sells to practices. */
 export async function ProductsScreen() {
   const [data, clients] = await Promise.all([getProducts(), getClients()]);
-  // A package's practice count is the clients on that plan, so adding a client updates it.
+  // A product's practice count is the clients on that plan, so adding a client updates it.
   const onPlan = (id: string) => clients.filter((c) => c.planId === id).length;
   // Built-in types plus any custom ones already used, for the New product popup.
   const kinds = [...new Set([...productKinds, ...data.products.map((p) => p.kind)])];
-  const products = data.products.map((p) => (p.kind === "Outreach package" ? { ...p, activeClients: onPlan(p.id) } : p));
+  const products = data.products.map((p) => ({ ...p, activeClients: onPlan(p.id) }));
   return (
     <>
       <PageHeader

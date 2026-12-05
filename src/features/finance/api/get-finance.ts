@@ -20,7 +20,8 @@ const monthKey = (iso: string) => iso.slice(0, 7);
 
 export async function getProducts(): Promise<ProductsData> {
   const products = await serverGet<Product[]>("/products");
-  const plans = products.filter((p) => p.kind === "Outreach package" && p.status === "Active");
+  // Any active product, whatever its type, is a plan a client can be on.
+  const plans = products.filter((p) => p.status === "Active");
   const monthly = products.filter((p) => p.billing === "per month").reduce((t, p) => t + p.price * p.activeClients, 0);
   const onPlans = plans.reduce((t, p) => t + p.activeClients, 0);
   const addOns = products.filter((p) => p.kind === "Add-on" && p.status === "Active");
@@ -35,7 +36,7 @@ export async function getProducts(): Promise<ProductsData> {
   };
 }
 
-/** Active outreach packages: the plans a client can be on. */
+/** Active products of any type: the plans a client can be on. */
 export async function getPackages(): Promise<Product[]> {
   return serverGet<Product[]>("/products/plans");
 }

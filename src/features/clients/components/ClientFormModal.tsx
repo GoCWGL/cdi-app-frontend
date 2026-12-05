@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useState, useTransition, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { FormFooter, FormSection } from "@/components/ui/FormSection";
@@ -16,7 +17,7 @@ import styles from "./ClientFormModal.module.scss";
 type ClientFormModalProps = {
   open: boolean;
   onClose: () => void;
-  /** Active outreach packages from Finance → Products & Packages. */
+  /** Active products of any type from Finance → Products & Packages. */
   plans: { value: string; label: string }[];
   /** The client being edited; omit to add a new one. */
   client?: ClientAccount;
@@ -80,7 +81,8 @@ export function ClientFormModal({ open, onClose, plans, client, onSubmit, conver
     ...(client && !plans.some((p) => p.value === client.planId) ? [{ value: client.planId, label: `${client.plan} (not active)` }] : []),
     ...plans,
   ];
-  if (planOptions.length === 0) planOptions.push({ value: "", label: "No active packages" });
+  const noPackages = planOptions.length === 0;
+  if (noPackages) planOptions.push({ value: "", label: "No active packages" });
   const startOptions = months.some((m) => m.value === form.contractStart) ? months : [...months, { value: form.contractStart, label: monthKeyLabel(form.contractStart) }];
   const lengthOptions = contractLengths.map((n) => ({ value: String(n), label: `${n} months` }));
 
@@ -94,7 +96,8 @@ export function ClientFormModal({ open, onClose, plans, client, onSubmit, conver
     if (!form.businessName.trim()) return setError("Enter the client’s business name.");
     if (!form.contactName.trim()) return setError("Enter the primary contact’s name.");
     if (!EMAIL.test(form.contactEmail.trim())) return setError("Enter a valid email for the primary contact.");
-    if (!form.planId) return setError("Choose a package. Add one in Finance → Products & Packages first.");
+    if (!form.planId)
+      return setError("Choose a package. Add one, or set one to Active, in Finance → Products & Packages.");
 
     startTransition(async () => {
       const res = await onSubmit(form);
@@ -163,10 +166,30 @@ export function ClientFormModal({ open, onClose, plans, client, onSubmit, conver
           </FormSection.Wide>
         </FormSection>
 
-        <FormSection icon="receipt" title="Plan & contract" description="The outreach package and how long they’ve signed up for.">
+        <FormSection icon="receipt" title="Plan & contract" description="The package and how long they’ve signed up for.">
           <FormSection.Wide>
-            <SelectField id={`${id}-plan`} label="Package" options={planOptions} value={form.planId} onChange={set("planId")} />
+            <SelectField
+              id={`${id}-plan`}
+              label="Package"
+              options={planOptions}
+              value={form.planId}
+              onChange={set("planId")}
+            />
           </FormSection.Wide>
+          {noPackages && (
+            <FormSection.Wide>
+              <p className={styles.noPackages} role="note">
+                <Icon name="alert" size={15} strokeWidth={2} />
+                <span>
+                  Only <strong>active</strong> products can be a client’s plan. Add one, or set an existing one to Active, in{" "}
+                  <Link href={routes.admin.products} onClick={close}>
+                    Products &amp; Packages
+                  </Link>
+                  .
+                </span>
+              </p>
+            </FormSection.Wide>
+          )}
           <SelectField id={`${id}-contract-start`} label="Contract starts" options={startOptions} value={form.contractStart} onChange={set("contractStart")} />
           <SelectField id={`${id}-contract-months`} label="Contract length" options={lengthOptions} value={form.contractMonths} onChange={set("contractMonths")} />
           {term && (

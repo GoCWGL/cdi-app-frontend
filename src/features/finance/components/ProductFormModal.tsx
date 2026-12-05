@@ -45,6 +45,8 @@ export function ProductFormModal({ open, onClose, kinds, product, onSubmit }: Pr
   };
 
   const isCustom = form.kind === CUSTOM_KIND;
+  // Mirrors the CRM Server's rule: any active product can be a client's plan.
+  const statusHint = form.status === "Active" ? "Offered as a plan when you add or edit a client." : "Not offered to clients until it’s Active.";
   const billingOptions = productBillings.includes(form.billing as (typeof productBillings)[number]) ? productBillings : [form.billing, ...productBillings];
   const kindOptions = [...kinds.map((k) => ({ value: k, label: k })), { value: CUSTOM_KIND, label: "Custom…" }];
 
@@ -78,8 +80,8 @@ export function ProductFormModal({ open, onClose, kinds, product, onSubmit }: Pr
       title={editing ? `Edit ${product?.name}` : "New product"}
       description={
         editing
-          ? "Changes show on this page and, for outreach packages, on the Clients page."
-          : "Add a package, event or add-on. Active outreach packages become plan options when you add a client."
+          ? "Changes show on this page and on the Clients page."
+          : "Add a package, event or add-on. Every active product becomes a plan option when you add a client."
       }
       icon={<IconTile icon={editing ? "edit" : "tag"} tone="primary" size="lg" variant="solid" />}
     >
@@ -99,7 +101,7 @@ export function ProductFormModal({ open, onClose, kinds, product, onSubmit }: Pr
           {isCustom && (
             <TextField id={`${id}-custom`} label="Custom type *" value={form.customKind} onChange={set("customKind")} placeholder="Workshop, Sponsorship…" autoComplete="off" />
           )}
-          <SelectField id={`${id}-status`} label="Status" options={productStatuses} value={form.status} onChange={set("status")} />
+          <SelectField id={`${id}-status`} label="Status" options={productStatuses} value={form.status} onChange={set("status")} hint={statusHint} />
           <TextField id={`${id}-price`} label="Price (USD) *" value={form.price} onChange={set("price")} placeholder="2800" autoComplete="off" />
           <SelectField id={`${id}-billing`} label="Billing" options={billingOptions} value={form.billing} onChange={set("billing")} />
         </div>

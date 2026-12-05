@@ -1,5 +1,20 @@
+import type { IconName } from "@/assets/icons/paths";
+import type { Tone } from "@/components/ui/tone";
+
 export const clientStatuses = ["Onboarding", "Active", "Inactive"] as const;
 export type ClientStatus = (typeof clientStatuses)[number];
+
+/** The package a client is on, from Finance → Products & Packages. */
+export type ClientPlan = {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  billing: string;
+  includes: string[];
+  icon: IconName;
+  tone: Tone;
+};
 
 /** A Champion Dentists & Doctors client business and the person who uses its portal. */
 export type ClientAccount = {
@@ -9,10 +24,16 @@ export type ClientAccount = {
   /** Full business name used in copy. */
   businessName: string;
   initials: string;
-  /** Product id of the client's outreach package in Finance → Products & Packages. */
+  /** Product id of the client's package in Finance → Products & Packages. */
   planId: string;
   /** That package's name, looked up from the product so a rename shows everywhere. */
   plan: string;
+  /**
+   * That package's details (price, what's included). Comes with the client's
+   * own record because the package catalog itself is admin-only. Null when the
+   * package no longer exists.
+   */
+  planDetails: ClientPlan | null;
   status: ClientStatus;
   /** Service contract: first month ("2026-03") and length. Null when none is set. */
   contract: { startMonth: string; months: number } | null;
