@@ -1,0 +1,110 @@
+@use "abstracts" as *;
+
+// Top progress bar: creeps toward 85% while the next page loads, then fills and fades.
+@keyframes creep {
+  from {
+    transform: scaleX(0);
+  }
+  10% {
+    transform: scaleX(0.35);
+  }
+  40% {
+    transform: scaleX(0.65);
+  }
+  to {
+    transform: scaleX(0.85);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1000;
+  height: 3px;
+  background: linear-gradient(90deg, var(--color-brand-flame-light), var(--color-brand-flame-dark), var(--color-primary));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--color-primary) 50%, transparent);
+  transform: scaleX(0);
+  transform-origin: left;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.barLoading {
+  opacity: 1;
+  animation: creep 12s var(--ease-out) forwards;
+}
+
+.barDone {
+  transform: scaleX(1);
+  opacity: 0;
+  transition:
+    transform 0.2s ease-out,
+    opacity 0.3s ease 0.15s;
+}
+
+// Full-screen loading screen while the page reloads.
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  background: color-mix(in srgb, var(--color-background) 88%, transparent);
+  backdrop-filter: blur(6px);
+  // A short delay so a fast reload doesn't flash the screen.
+  animation: fade-in 0.2s ease 0.15s both;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-primary);
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--color-track);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-medium);
+}
+
+@include reduced-motion {
+  .barLoading {
+    animation: none;
+    transform: scaleX(0.6);
+  }
+
+  .spinner {
+    animation-duration: 2.4s;
+  }
+}

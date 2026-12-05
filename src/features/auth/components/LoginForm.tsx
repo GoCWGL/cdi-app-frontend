@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { startNavigationProgress } from "@/components/layout/NavigationProgress";
 import { Icon } from "@/components/ui/Icon";
 import { signIn } from "@/lib/auth/auth-client";
 import { cx } from "@/utils/cx";
@@ -23,6 +24,7 @@ export function LoginForm() {
     setError(null);
     const result = await signIn(email, password, next);
     if (result.ok) {
+      startNavigationProgress();
       router.replace(result.redirectTo);
       router.refresh();
       return;

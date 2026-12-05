@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { startNavigationProgress } from "@/components/layout/NavigationProgress";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { routes } from "@/config/routes";
@@ -21,6 +22,7 @@ export function SignOutButton({ variant = "icon" }: SignOutButtonProps) {
   async function onClick() {
     setPending(true);
     await signOut();
+    startNavigationProgress();
     router.replace(routes.login);
     router.refresh();
   }

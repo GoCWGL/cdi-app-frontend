@@ -1,5 +1,6 @@
 "use client";
 
+import { startNavigationProgress } from "@/components/layout/NavigationProgress";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Avatar } from "@/components/ui/Avatar";
@@ -42,6 +43,7 @@ export function ProgressWorkspace({ rows, clients, initialImport, onImport }: Pr
   const [profileFor, setProfileFor] = useState<ClientProgressRow | null>(null);
   const openProfile = () => {
     if (!profileFor) return;
+    startNavigationProgress();
     router.push(routes.admin.clientProfile(profileFor.clientId).overview);
     setProfileFor(null);
   };

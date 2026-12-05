@@ -11,6 +11,7 @@ import { PanelToggleIcon } from "@/components/ui/PanelToggleIcon";
 import cdiFavicon from "@/assets/brand/cdi-favicon.png";
 import { cx } from "@/utils/cx";
 import { canOpen, type Access } from "@/lib/auth/access";
+import { startNavigationProgress } from "./NavigationProgress";
 import { accountGroup as fullAccountGroup, sidebarGroups as fullSidebarGroups, type SidebarGroup } from "./sidebar-nav";
 import styles from "./Sidebar.module.scss";
 
@@ -68,7 +69,10 @@ export function Sidebar({ plan, workspace, user, accountAction, access, badges =
     const group = sidebarGroups.find((g) => g.id === id);
     if (!group || isSelected || group.items.some((item) => item.href === pathname)) return;
     const first = group.items.find((item) => item.href && !(item.premium && isGrowth));
-    if (first?.href) router.push(first.href);
+    if (first?.href) {
+      startNavigationProgress();
+      router.push(first.href);
+    }
   };
 
   /** A group with a single page (Dashboard, Contacts) links straight to it and has no menu panel. */
