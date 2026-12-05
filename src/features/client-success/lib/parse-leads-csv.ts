@@ -18,6 +18,10 @@ const aliases: Record<keyof LeadImportRow, string[]> = {
   stage: ["stage", "leadstage"],
   source: ["source", "leadsource"],
   notes: ["notes", "note", "comments", "details"],
+  address: ["address", "businessaddress", "companyaddress", "streetaddress", "street", "address1", "addressline1"],
+  city: ["city", "town", "businesscity"],
+  state: ["state", "province", "stateprovince", "region", "businessstate"],
+  country: ["country", "businesscountry"],
 };
 
 /** Columns from the lead sheet that are worked out, not imported. */
@@ -85,6 +89,10 @@ export function parseLeadsCsv(text: string): ParsedLeads {
       stage: get("stage"),
       source: get("source"),
       notes: get("notes"),
+      address: get("address"),
+      city: get("city"),
+      state: get("state"),
+      country: get("country"),
     });
   }
   if (rows.length === 0 && examples > 0) {
@@ -107,6 +115,10 @@ export const leadsCsvColumns = [
   "Stage",
   "Source",
   "Notes",
+  "Business Address",
+  "City",
+  "State",
+  "Country",
 ] as const;
 
 
@@ -116,8 +128,8 @@ export const leadsCsvColumns = [
  */
 export function buildLeadsCsvTemplate(month = monthBucket()): string {
   const rows = [
-    [offices[0], month, "Example — Jane Doe", "In person", "(503) 555-0100", "jane.doe@example.com", "New", "Inquiry", "Community event", "Met at the health fair, wants a cleaning. Delete this row."],
-    [offices[1], month, "Example — John Roe", "Phone call", "(503) 555-0101", "john.roe@example.com", "Contacted", "Follow-up", "Referral partner", "Referred by a partner gym. Delete this row."],
+    [offices[0], month, "Example — Jane Doe", "In person", "(503) 555-0100", "jane.doe@example.com", "New", "Inquiry", "Community event", "Met at the health fair, wants a cleaning. Delete this row.", "123 Main St, Suite 4, 97201", "Portland", "Oregon", "United States"],
+    [offices[1], month, "Example — John Roe", "Phone call", "(503) 555-0101", "john.roe@example.com", "Contacted", "Follow-up", "Referral partner", "Referred by a partner gym. Delete this row.", "", "", "", ""],
   ];
   // Leading BOM so Excel opens it as UTF-8 (keeps the em dash and curly quotes intact).
   return "﻿" + [leadsCsvColumns, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";

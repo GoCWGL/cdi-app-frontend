@@ -1,6 +1,5 @@
 import type { IconName } from "@/assets/icons/paths";
 import type { Tone } from "@/components/ui/tone";
-import type { LeadStatus } from "@/features/leads";
 
 export type PortalKpi = {
   label: string;
@@ -17,7 +16,7 @@ export type RecentLead = {
   office: string;
   source: string;
   when: string;
-  status: LeadStatus;
+  status: string;
 };
 
 export type PortalNews = { id: string; title: string; meta: string; tone: Tone };

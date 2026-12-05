@@ -31,9 +31,10 @@ export const leadStages = ["Inquiry", "Follow-up", "Appointment set", "Patient",
 /** How the lead first connected with the business ("Business Connect" column). Free text is also accepted. */
 export const businessConnects = ["Phone call", "SMS", "Email", "Messenger", "In person", "Walk-in"] as const;
 
+/** Office, status and source may be one of the listed options or custom text typed in when the lead was added. */
 export type Lead = {
   id: string;
-  office: Office;
+  office: string;
   /** Month bucket, e.g. "Nov 2026". */
   month: string;
   name: string;
@@ -41,10 +42,15 @@ export type Lead = {
   channel: string;
   phone: string;
   email: string;
-  status: LeadStatus;
+  status: string;
   stage: string;
-  source: LeadSource;
+  source: string;
   notes: string;
+  /** Business address: street, then city, state or province, and country. Blank when not given. */
+  address: string;
+  city: string;
+  state: string;
+  country: string;
 };
 
 export type LeadMonth = {
@@ -57,9 +63,10 @@ export type LeadMonth = {
 export type LeadsData = {
   months: LeadMonth[];
   leads: Lead[];
-  offices: Office[];
-  statuses: LeadStatus[];
-  sources: LeadSource[];
+  /** The listed options, then any custom values this client's leads use. */
+  offices: string[];
+  statuses: string[];
+  sources: string[];
 };
 
 /**
@@ -80,6 +87,12 @@ export type LeadImportRow = {
   stage?: string;
   source?: string;
   notes?: string;
+  /** Business address: street and number, suite or unit. */
+  address?: string;
+  city?: string;
+  /** State or province. */
+  state?: string;
+  country?: string;
 };
 
 export type LeadImportResult = { ok: true; imported: number; skipped: number } | { ok: false; error: string };

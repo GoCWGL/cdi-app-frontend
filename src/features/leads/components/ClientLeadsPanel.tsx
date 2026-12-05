@@ -14,6 +14,7 @@ import { Tooltip } from "@/components/ui/Tooltip";
 import { avatarTone, toneClass } from "@/components/ui/tone";
 import { cx } from "@/utils/cx";
 import { leadStatusTone, officeTone } from "../lead-tones";
+import { formatLeadAddress } from "../lib/address";
 import type { LeadsData } from "../types";
 import styles from "./ClientLeadsPanel.module.scss";
 
@@ -45,7 +46,7 @@ export function ClientLeadsPanel({ months, leads, offices, statuses, sources, ac
       (office === ALL || lead.office === office) &&
       (status === ALL || lead.status === status) &&
       (source === ALL || lead.source === source) &&
-      (!q || `${lead.name} ${lead.phone} ${lead.email}`.toLowerCase().includes(q)),
+      (!q || `${lead.name} ${lead.phone} ${lead.email} ${formatLeadAddress(lead)}`.toLowerCase().includes(q)),
   );
   const filtered = office !== ALL || status !== ALL || source !== ALL || q !== "";
   const clearFilters = () => {
@@ -75,7 +76,7 @@ export function ClientLeadsPanel({ months, leads, offices, statuses, sources, ac
             {statuses.map((s) => {
               const count = rows.filter((r) => r.status === s).length;
               return (
-                <span key={s} className={cx(styles.statusItem, toneClass(leadStatusTone[s]))}>
+                <span key={s} className={cx(styles.statusItem, toneClass(leadStatusTone(s)))}>
                   <span aria-hidden="true" className={styles.statusDot} />
                   {s}
                   <strong>{count}</strong>
@@ -157,7 +158,7 @@ export function ClientLeadsPanel({ months, leads, offices, statuses, sources, ac
                   <td className={styles.mono}>{lead.phone || "—"}</td>
                   <td>
                     <span className={styles.office}>
-                      <Dot tone={officeTone[lead.office]} />
+                      <Dot tone={officeTone(lead.office)} />
                       {lead.office}
                     </span>
                   </td>
@@ -168,7 +169,7 @@ export function ClientLeadsPanel({ months, leads, offices, statuses, sources, ac
                     </span>
                   </td>
                   <td>
-                    <Badge tone={leadStatusTone[lead.status]} size="sm">
+                    <Badge tone={leadStatusTone(lead.status)} size="sm">
                       {lead.status}
                     </Badge>
                   </td>
@@ -189,13 +190,13 @@ export function ClientLeadsPanel({ months, leads, offices, statuses, sources, ac
                         </a>
                       </Tooltip>
                     )}
-                    <Tooltip label={open ? "Hide notes" : "Show notes"}>
+                    <Tooltip label={open ? "Hide details" : "Show details"}>
                       <button
                         type="button"
                         onClick={toggle}
                         aria-expanded={open}
                         aria-controls={`lead-${lead.id}-notes`}
-                        aria-label={`${open ? "Hide" : "Show"} notes for ${lead.name}`}
+                        aria-label={`${open ? "Hide" : "Show"} details for ${lead.name}`}
                         className={cx(styles.iconAction, open && styles.iconActionOn)}
                       >
                         <Icon name="chevronDown" size={15} strokeWidth={2.2} className={styles.chevron} />
@@ -209,6 +210,8 @@ export function ClientLeadsPanel({ months, leads, offices, statuses, sources, ac
                       <div className={styles.notes}>
                         <Icon name="message" size={16} strokeWidth={2} className={styles.notesIcon} />
                         <div className={styles.notesText}>
+                          <span className={styles.notesLabel}>Business address</span>
+                          <p>{formatLeadAddress(lead) || "No address given."}</p>
                           <span className={styles.notesLabel}>Notes</span>
                           <p>{lead.notes || "No notes yet."}</p>
                         </div>

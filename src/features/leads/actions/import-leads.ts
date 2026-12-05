@@ -7,7 +7,7 @@ import { authorizeAdmin, FORBIDDEN, isSafeId } from "@/lib/auth/session";
 import type { LeadImportResult, LeadImportRow } from "../types";
 
 const MAX_ROWS = 1000;
-const FIELDS = ["office", "month", "name", "channel", "phone", "email", "status", "stage", "source", "notes"] as const;
+const FIELDS = ["office", "month", "name", "channel", "phone", "email", "status", "stage", "source", "notes", "address", "city", "state", "country"] as const;
 
 /**
  * Admin-only: adds leads to one client's portal. The CRM Server re-validates

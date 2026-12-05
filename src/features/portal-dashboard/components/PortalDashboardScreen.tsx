@@ -238,7 +238,7 @@ export async function PortalDashboardScreen({ scope }: { scope: PortalScope }) {
                     <td className={cx(styles.muted, styles.hideSm)}>{lead.source}</td>
                     <td className={cx(styles.subtle, styles.hideSm)}>{lead.when}</td>
                     <td className={styles.right}>
-                      <Badge tone={leadStatusTone[lead.status]}>{lead.status}</Badge>
+                      <Badge tone={leadStatusTone(lead.status)}>{lead.status}</Badge>
                     </td>
                   </tr>
                 ))}

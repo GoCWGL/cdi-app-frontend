@@ -13,6 +13,7 @@ import { avatarTone } from "@/components/ui/tone";
 import { Table } from "@/components/ui/Table";
 import { cx } from "@/utils/cx";
 import { leadStatusTone, officeTone } from "../lead-tones";
+import { formatLeadAddress } from "../lib/address";
 import type { LeadsData } from "../types";
 import styles from "./LeadsWorkspace.module.scss";
 
@@ -37,7 +38,7 @@ export function LeadsWorkspace({ months, leads, offices, statuses, sources }: Le
       (office === ALL_OFFICES || lead.office === office) &&
       (status === ALL_STATUSES || lead.status === status) &&
       (source === ALL_SOURCES || lead.source === source) &&
-      (!q || `${lead.name} ${lead.phone} ${lead.email}`.toLowerCase().includes(q)),
+      (!q || `${lead.name} ${lead.phone} ${lead.email} ${formatLeadAddress(lead)}`.toLowerCase().includes(q)),
   );
 
   return (
@@ -90,7 +91,7 @@ export function LeadsWorkspace({ months, leads, offices, statuses, sources }: Le
                   <tr className={cx(styles.row, "u-rise")} style={{ animationDelay: `${200 + i * 50}ms` }}>
                     <td>
                       <span className={styles.office}>
-                        <Dot tone={officeTone[lead.office]} />
+                        <Dot tone={officeTone(lead.office)} />
                         {lead.office}
                       </span>
                     </td>
@@ -119,7 +120,7 @@ export function LeadsWorkspace({ months, leads, offices, statuses, sources }: Le
                       </a>
                     </td>
                     <td>
-                      <Badge tone={leadStatusTone[lead.status]}>{lead.status}</Badge>
+                      <Badge tone={leadStatusTone(lead.status)}>{lead.status}</Badge>
                     </td>
                     <td className={styles.nowrap}>{lead.stage}</td>
                     <td className={styles.nowrap}>{lead.source}</td>
@@ -134,6 +135,8 @@ export function LeadsWorkspace({ months, leads, offices, statuses, sources }: Le
                       <td colSpan={10}>
                         <div className={`${styles.detail} u-slide`}>
                           <div className={styles.detailText}>
+                            <span className={styles.eyebrow}>Business address</span>
+                            <span className={styles.detailNotes}>{formatLeadAddress(lead) || "No address given."}</span>
                             <span className={styles.eyebrow}>Notes from our team</span>
                             <span className={styles.detailNotes}>{lead.notes}</span>
                           </div>

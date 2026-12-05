@@ -1,7 +1,7 @@
 import type { Tone } from "@/components/ui/tone";
 import type { LeadStatus, Office } from "./types";
 
-export const leadStatusTone: Record<LeadStatus, Tone> = {
+const statusTones: Record<LeadStatus, Tone> = {
   New: "info",
   Contacted: "violet",
   Booked: "success",
@@ -9,8 +9,14 @@ export const leadStatusTone: Record<LeadStatus, Tone> = {
   "Not interested": "neutral",
 };
 
-export const officeTone: Record<Office, Tone> = {
+const officeTones: Record<Office, Tone> = {
   Downtown: "sky",
   Westside: "violet",
   Northgate: "green",
 };
+
+/** Tone for a lead status; custom statuses are neutral. */
+export const leadStatusTone = (status: string): Tone => statusTones[status as LeadStatus] ?? "neutral";
+
+/** Tone for an office; custom offices are neutral. */
+export const officeTone = (office: string): Tone => officeTones[office as Office] ?? "neutral";
