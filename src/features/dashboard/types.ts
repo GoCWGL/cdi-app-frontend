@@ -35,8 +35,11 @@ export type TaskPriority = "High" | "Medium" | "Low";
 export type DashboardTask = {
   id: string;
   title: string;
+  relatedTo: string;
   due: string;
+  dueState: "overdue" | "today" | "upcoming" | "none";
   priority: TaskPriority;
+  status: "To do" | "In progress" | "Waiting" | "Done";
   done: boolean;
 };
 

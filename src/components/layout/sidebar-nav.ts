@@ -40,6 +40,15 @@ export const sidebarGroups: SidebarGroup[] = [
     items: [{ label: "Dashboard", icon: "dashboard", href: routes.admin.dashboard }],
   },
   {
+    id: "notifications",
+    short: "Notifications",
+    category: "Overview",
+    label: "Notifications",
+    icon: "bell",
+    description: "Work teammates have assigned to you",
+    items: [{ label: "Notifications", icon: "bell", href: routes.admin.notifications }],
+  },
+  {
     id: "clients",
     short: "Clients",
     category: "Clients",

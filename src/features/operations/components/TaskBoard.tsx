@@ -1,28 +1,31 @@
 "use client";
 
-import { useState } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { Toolbar, toolbarSearchClass } from "@/components/layout/Toolbar";
 import { Avatar } from "@/components/ui/Avatar";
-import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { FilterButton } from "@/components/ui/FilterButton";
 import { Icon } from "@/components/ui/Icon";
 import { SearchField } from "@/components/ui/SearchField";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Table } from "@/components/ui/Table";
-import { avatarToneFor, type Tone } from "@/components/ui/tone";
+import { avatarToneFor } from "@/components/ui/tone";
 import { UnderlineTabs } from "@/components/ui/UnderlineTabs";
 import { cx } from "@/utils/cx";
-import type { Task, TaskPriority, TaskStatus } from "../types";
+import { setTaskStatus } from "../actions/tasks";
+import { taskPriorities, taskStatuses, type Task, type TaskAssignee, type TaskStatus } from "../types";
 import styles from "./TaskBoard.module.scss";
 
 type View = "all" | "mine" | "today" | "overdue" | "done";
 type Layout = "list" | "board";
 
-const priorityTone: Record<TaskPriority, Tone> = { High: "danger", Medium: "warning", Low: "neutral" };
-const statusTone: Record<TaskStatus, Tone> = { "To do": "neutral", "In progress": "info", Waiting: "violet", Done: "success" };
-const columns: TaskStatus[] = ["To do", "In progress", "Waiting", "Done"];
+const UNASSIGNED = "__none__";
+
+const statusClass: Record<TaskStatus, string> = {
+  "To do": styles.sTodo,
+  "In progress": styles.sProgress,
+  Waiting: styles.sWaiting,
+  Done: styles.sDone,
+};
 
 const matches: Record<View, (t: Task) => boolean> = {
   all: (t) => t.status !== "Done",
@@ -32,20 +35,43 @@ const matches: Record<View, (t: Task) => boolean> = {
   done: (t) => t.status === "Done",
 };
 
-/** View tabs, list/board toggle and the task rows; completing a task is local state for now. */
-export function TaskBoard({ tasks: initial }: { tasks: Task[] }) {
-  const [tasks, setTasks] = useState(initial);
+type TaskBoardProps = { tasks: Task[]; assignees: TaskAssignee[]; currentUserId: string };
+
+/** View tabs, filters, a list/board toggle and the tasks; ticking a task saves it. */
+export function TaskBoard({ tasks: initial, assignees, currentUserId }: TaskBoardProps) {
+  const [tasks, applyStatus] = useOptimistic(initial, (state, change: { id: string; status: TaskStatus }) =>
+    state.map((t) => (t.id === change.id ? { ...t, status: change.status } : t)),
+  );
+  const [, startTransition] = useTransition();
   const [view, setView] = useState<View>("all");
   const [layout, setLayout] = useState<Layout>("list");
   const [query, setQuery] = useState("");
+  const [who, setWho] = useState("");
+  const [priority, setPriority] = useState("");
+  const [error, setError] = useState<string | null>(null);
 
-  const toggle = (id: string) =>
-    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, status: t.status === "Done" ? "To do" : "Done" } : t)));
+  const toggle = (task: Task) => {
+    const status: TaskStatus = task.status === "Done" ? "To do" : "Done";
+    setError(null);
+    startTransition(async () => {
+      applyStatus({ id: task.id, status });
+      const res = await setTaskStatus(task.id, status);
+      if (!res.ok) setError(res.error);
+    });
+  };
 
   const q = query.trim().toLowerCase();
-  const searched = tasks.filter((t) => !q || `${t.title} ${t.relatedTo}`.toLowerCase().includes(q));
-  const count = (v: View) => searched.filter(matches[v]).length;
-  const shown = layout === "board" ? searched : searched.filter(matches[view]);
+  const filtered = tasks.filter(
+    (t) =>
+      (!q || `${t.title} ${t.relatedTo} ${t.assignee}`.toLowerCase().includes(q)) &&
+      (!who || (who === UNASSIGNED ? !t.assigneeId : t.assigneeId === who)) &&
+      (!priority || t.priority === priority),
+  );
+  const count = (v: View) => filtered.filter(matches[v]).length;
+  const shown = layout === "board" ? filtered : filtered.filter(matches[view]);
+  const filtering = Boolean(q || who || priority);
+
+  const people = [...assignees].sort((a, b) => Number(b.id === currentUserId) - Number(a.id === currentUserId) || a.name.localeCompare(b.name));
 
   return (
     <>
@@ -80,17 +106,61 @@ export function TaskBoard({ tasks: initial }: { tasks: Task[] }) {
           />
         }
       >
-        <SearchField id="task-search" label="Search tasks" placeholder="Search tasks" value={query} onChange={(e) => setQuery(e.target.value)} className={toolbarSearchClass} />
-        <FilterButton label="Assignee" />
-        <FilterButton label="Priority" />
+        <SearchField id="task-search" label="Search tasks" placeholder="Search tasks, clients or people" value={query} onChange={(e) => setQuery(e.target.value)} className={toolbarSearchClass} />
+        <label className={cx(styles.filter, who && styles.filterOn)}>
+          <Icon name="user" size={14} strokeWidth={2} />
+          <span className="sr-only">Assignee</span>
+          <select value={who} onChange={(e) => setWho(e.target.value)}>
+            <option value="">Anyone</option>
+            {people.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.id === currentUserId ? `${p.name} (you)` : p.name}
+              </option>
+            ))}
+            <option value={UNASSIGNED}>Unassigned</option>
+          </select>
+          <Icon name="chevronDown" size={14} strokeWidth={2} />
+        </label>
+        <label className={cx(styles.filter, priority && styles.filterOn)}>
+          <Icon name="alert" size={14} strokeWidth={2} />
+          <span className="sr-only">Priority</span>
+          <select value={priority} onChange={(e) => setPriority(e.target.value)}>
+            <option value="">Any priority</option>
+            {taskPriorities.map((p) => (
+              <option key={p} value={p}>
+                {p} priority
+              </option>
+            ))}
+          </select>
+          <Icon name="chevronDown" size={14} strokeWidth={2} />
+        </label>
+        {filtering && (
+          <button
+            type="button"
+            className={styles.reset}
+            onClick={() => {
+              setQuery("");
+              setWho("");
+              setPriority("");
+            }}
+          >
+            Clear filters
+          </button>
+        )}
       </Toolbar>
 
+      {error && (
+        <p className={styles.error} role="alert">
+          <Icon name="alert" size={14} strokeWidth={2} /> {error}
+        </p>
+      )}
+
       {layout === "list" ? (
-        <Card padding="xs" className="u-rise u-delay-3">
+        <Card padding="none" className={cx(styles.listCard, "u-rise u-delay-3")}>
           {shown.length === 0 ? (
-            <EmptyState title="Nothing here" description="No tasks match this view. Nice work." />
+            <Empty view={view} filtering={filtering} />
           ) : (
-            <Table minWidth={760} density="compact">
+            <Table minWidth={820} density="compact">
               <thead>
                 <tr>
                   <th className={styles.checkCol}>
@@ -109,30 +179,33 @@ export function TaskBoard({ tasks: initial }: { tasks: Task[] }) {
                   return (
                     <tr key={t.id} className={cx(styles.row, done && styles.rowDone)}>
                       <td>
-                        <input type="checkbox" className={styles.checkbox} checked={done} onChange={() => toggle(t.id)} aria-label={`Mark “${t.title}” ${done ? "not done" : "done"}`} />
+                        <Check task={t} onToggle={toggle} />
                       </td>
                       <td>
                         <span className={styles.stack}>
                           <span className={styles.title}>{t.title}</span>
-                          <span className={styles.sub}>{t.relatedTo}</span>
+                          {t.relatedTo && (
+                            <span className={styles.related}>
+                              <Icon name="link" size={11} strokeWidth={2.2} />
+                              {t.relatedTo}
+                            </span>
+                          )}
                         </span>
                       </td>
                       <td>
-                        <span className={styles.assignee}>
-                          <Avatar name={t.assignee} tone={avatarToneFor(t.assignee)} size="sm" />
-                          {t.assignee}
-                        </span>
+                        <Assignee task={t} currentUserId={currentUserId} />
                       </td>
-                      <td className={cx(styles.due, t.dueState === "overdue" && !done && styles.overdue)}>{t.due}</td>
                       <td>
-                        <Badge tone={priorityTone[t.priority]} size="sm">
+                        <Due task={t} />
+                      </td>
+                      <td>
+                        <span className={cx(styles.priority, styles[`p${t.priority}`])}>
+                          <span className={styles.priorityDot} aria-hidden="true" />
                           {t.priority}
-                        </Badge>
+                        </span>
                       </td>
                       <td>
-                        <Badge variant="tag" size="sm">
-                          {t.status}
-                        </Badge>
+                        <span className={cx(styles.status, statusClass[t.status])}>{t.status}</span>
                       </td>
                     </tr>
                   );
@@ -143,36 +216,114 @@ export function TaskBoard({ tasks: initial }: { tasks: Task[] }) {
         </Card>
       ) : (
         <div className={styles.board}>
-          {columns.map((col, c) => {
+          {taskStatuses.map((col, c) => {
             const items = shown.filter((t) => t.status === col);
             return (
-              <section key={col} className={cx(styles.column, "u-rise")} style={{ animationDelay: `${200 + c * 70}ms` }} aria-label={col}>
+              <section key={col} className={cx(styles.column, statusClass[col], "u-rise")} style={{ animationDelay: `${200 + c * 70}ms` }} aria-label={col}>
                 <header className={styles.columnHead}>
-                  <Badge tone={statusTone[col]}>{col}</Badge>
+                  <span className={styles.columnDot} aria-hidden="true" />
+                  <span className={styles.columnTitle}>{col}</span>
                   <span className={styles.columnCount}>{items.length}</span>
                 </header>
                 {items.map((t) => (
-                  <article key={t.id} className={cx(styles.card, "u-lift")}>
-                    <span className={styles.cardTitle}>{t.title}</span>
-                    <span className={styles.sub}>{t.relatedTo}</span>
-                    <div className={styles.cardFoot}>
-                      <Badge tone={priorityTone[t.priority]} size="sm">
-                        {t.priority}
-                      </Badge>
-                      <span className={cx(styles.cardDue, t.dueState === "overdue" && styles.overdue)}>
-                        <Icon name="clock" size={12} strokeWidth={2.2} />
-                        {t.due}
+                  <article key={t.id} className={cx(styles.card, styles[`p${t.priority}`], t.status === "Done" && styles.cardDone, "u-lift")}>
+                    <div className={styles.cardTop}>
+                      <Check task={t} onToggle={toggle} />
+                      <span className={styles.cardTitle}>{t.title}</span>
+                    </div>
+                    {t.relatedTo && (
+                      <span className={styles.related}>
+                        <Icon name="link" size={11} strokeWidth={2.2} />
+                        {t.relatedTo}
                       </span>
-                      <Avatar name={t.assignee} tone={avatarToneFor(t.assignee)} size="xs" />
+                    )}
+                    <div className={styles.cardFoot}>
+                      <span className={cx(styles.priority, styles[`p${t.priority}`])}>
+                        <span className={styles.priorityDot} aria-hidden="true" />
+                        {t.priority}
+                      </span>
+                      <Due task={t} />
+                      <span className={styles.cardAvatar} title={t.assigneeId ? t.assignee : "Unassigned"}>
+                        {t.assigneeId ? (
+                          <Avatar name={t.assignee} tone={avatarToneFor(t.assignee)} size="xs" />
+                        ) : (
+                          <span className={styles.nobody} aria-hidden="true">
+                            <Icon name="user" size={11} strokeWidth={2} />
+                          </span>
+                        )}
+                        <span className="sr-only">{t.assigneeId ? t.assignee : "Unassigned"}</span>
+                      </span>
                     </div>
                   </article>
                 ))}
-                {items.length === 0 && <span className={styles.columnEmpty}>No tasks</span>}
+                {items.length === 0 && <span className={styles.columnEmpty}>Nothing {col === "Done" ? "completed" : "here"} yet</span>}
               </section>
             );
           })}
         </div>
       )}
     </>
+  );
+}
+
+function Check({ task, onToggle }: { task: Task; onToggle: (t: Task) => void }) {
+  const done = task.status === "Done";
+  return (
+    <label className={styles.check}>
+      <input type="checkbox" checked={done} onChange={() => onToggle(task)} aria-label={`Mark “${task.title}” ${done ? "not done" : "done"}`} />
+      <span className={styles.checkBox} aria-hidden="true">
+        <Icon name="check" size={11} strokeWidth={3} />
+      </span>
+    </label>
+  );
+}
+
+function Assignee({ task, currentUserId }: { task: Task; currentUserId: string }) {
+  if (!task.assigneeId) {
+    return (
+      <span className={cx(styles.assignee, styles.unassigned)}>
+        <span className={styles.nobody} aria-hidden="true">
+          <Icon name="user" size={12} strokeWidth={2} />
+        </span>
+        Unassigned
+      </span>
+    );
+  }
+  return (
+    <span className={styles.assignee}>
+      <Avatar name={task.assignee} tone={avatarToneFor(task.assignee)} size="sm" />
+      <span>{task.assignee}</span>
+      {task.assigneeId === currentUserId && <span className={styles.you}>You</span>}
+    </span>
+  );
+}
+
+function Due({ task }: { task: Task }) {
+  const open = task.status !== "Done";
+  const tone = !open ? styles.dueDone : task.dueState === "overdue" ? styles.dueLate : task.dueState === "today" ? styles.dueToday : task.dueState === "none" ? styles.dueNone : "";
+  return (
+    <span className={cx(styles.due, tone)}>
+      <Icon name={task.dueState === "overdue" && open ? "alert" : "calendar"} size={12} strokeWidth={2.2} />
+      {task.dueState === "overdue" && open ? `Overdue · ${task.due}` : task.due}
+    </span>
+  );
+}
+
+function Empty({ view, filtering }: { view: View; filtering: boolean }) {
+  const copy = filtering
+    ? { title: "No matching tasks", text: "Try another search or clear the filters." }
+    : view === "done"
+      ? { title: "Nothing completed yet", text: "Tick a task when it’s done and it moves here." }
+      : view === "overdue"
+        ? { title: "Nothing overdue", text: "Every open task is on schedule. Nice work." }
+        : { title: "You’re all caught up", text: "Create a task with New task and assign it to a teammate." };
+  return (
+    <div className={styles.empty} role="status">
+      <span className={styles.emptyIcon} aria-hidden="true">
+        <Icon name="checkCircle" size={22} strokeWidth={2} />
+      </span>
+      <span className={styles.emptyTitle}>{copy.title}</span>
+      <span className={styles.emptyText}>{copy.text}</span>
+    </div>
   );
 }

@@ -100,9 +100,18 @@ export function Sidebar({ plan, workspace, user, accountAction, access, badges =
           {sidebarGroups.map((group, i) => {
             const on = group.id === selectedId;
             const href = directHref(group);
+            const railCount = href ? (badges[href] ?? 0) : 0;
             const inner = (
               <>
-                <Icon name={group.icon} size={19} />
+                <span className={styles.railIcon}>
+                  <Icon name={group.icon} size={19} />
+                  {railCount > 0 && (
+                    <span className={styles.railBadge}>
+                      {railCount > 99 ? "99+" : railCount}
+                      <span className="sr-only"> new</span>
+                    </span>
+                  )}
+                </span>
                 <span className={styles.railLabel}>{group.short}</span>
                 {group.premium && isGrowth && <span aria-hidden="true" className={styles.premiumDot} />}
               </>

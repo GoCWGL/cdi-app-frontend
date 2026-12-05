@@ -1,7 +1,7 @@
 import { getClients } from "@/features/clients/api/get-clients";
 import { getContactsIfAllowed } from "@/features/contacts/api/get-contacts";
 import { getInvoices, getPaidByClient, getPayments } from "@/features/finance/api/get-finance";
-import { getTasksIfAllowed } from "@/features/operations/api/get-operations";
+import { getMyTasks } from "@/features/operations/api/get-operations";
 import { getPipeline } from "@/features/pipeline/api/get-pipeline";
 import { today } from "@/lib/time/today";
 import { formatCurrency } from "@/utils/format/currency";
@@ -16,14 +16,14 @@ import { dashboardDefaults } from "./defaults";
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export async function getDashboard(): Promise<DashboardData> {
-  const [clients, paidByClient, invoices, payments, contacts, pipeline, taskData] = await Promise.all([
+  const [clients, paidByClient, invoices, payments, contacts, pipeline, myTasks] = await Promise.all([
     getClients(),
     getPaidByClient(),
     getInvoices(),
     getPayments(),
     getContactsIfAllowed(),
     getPipeline(),
-    getTasksIfAllowed(),
+    getMyTasks(),
   ]);
   const now = await today();
 
@@ -92,16 +92,19 @@ export async function getDashboard(): Promise<DashboardData> {
     return { name: stage.name, count: deals.length, value: deals.reduce((sum, d) => sum + d.value, 0), isWon: stage.isWon };
   });
 
-  // Tasks page: open tasks first (overdue, then today, then the rest), then done ones.
+  // Tasks assigned to the signed-in admin: open ones first (overdue, then today, then the rest), then done ones.
   const urgency = { overdue: 0, today: 1, upcoming: 2, none: 3 } as const;
-  const tasks: DashboardTask[] = [...(taskData?.tasks ?? [])]
+  const tasks: DashboardTask[] = [...myTasks]
     .sort((a, b) => Number(a.status === "Done") - Number(b.status === "Done") || urgency[a.dueState] - urgency[b.dueState])
-    .slice(0, 5)
+    .slice(0, 6)
     .map((t) => ({
       id: t.id,
       title: t.title,
+      relatedTo: t.relatedTo,
       due: t.status === "Done" ? "Completed" : t.dueState === "overdue" ? `Overdue · ${t.due}` : t.dueState === "today" ? "Due today" : t.due,
+      dueState: t.status === "Done" ? "none" : t.dueState,
       priority: t.priority,
+      status: t.status,
       done: t.status === "Done",
     }));
 

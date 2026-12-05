@@ -180,6 +180,43 @@
   box-shadow: inset 0 0 0 1px #{tint(14%, transparent)};
 }
 
+.railIcon {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+}
+
+// Unread count on a rail icon (e.g. Notifications).
+.railBadge {
+  position: absolute;
+  top: -7px;
+  right: -9px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border: 2px solid var(--color-surface);
+  border-radius: var(--radius-full);
+  background: var(--tone-danger-solid);
+  font-size: 10px;
+  font-weight: var(--font-weight-bold);
+  line-height: 13px;
+  text-align: center;
+  color: #fff;
+  box-sizing: border-box;
+  animation: rail-badge-in 300ms var(--ease-spring);
+
+  @include reduced-motion {
+    animation: none;
+  }
+}
+
+@keyframes rail-badge-in {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+
 .railLabel {
   @include truncate;
   flex: 1;

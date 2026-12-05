@@ -1,51 +1,103 @@
 "use client";
 
-import { useState } from "react";
-import { Badge } from "@/components/ui/Badge";
-import type { Tone } from "@/components/ui/tone";
-import { cx } from "@/utils/cx";
-import type { DashboardTask, TaskPriority } from "../types";
+import Link from "next/link";
+import { useOptimistic, useTransition } from "react";
+import { Icon } from "@/components/ui/Icon";
 import { Panel } from "@/components/ui/Panel";
+import { routes } from "@/config/routes";
+import { setTaskStatus } from "@/features/operations/actions/tasks";
+import { cx } from "@/utils/cx";
+import type { DashboardTask } from "../types";
 import styles from "./TaskList.module.scss";
 
-const priorityTone: Record<TaskPriority, Tone> = { High: "danger", Medium: "warning", Low: "neutral" };
+type TaskListProps = {
+  tasks: DashboardTask[];
+  /** Can tick tasks off (has the Tasks area); otherwise the list is read-only. */
+  canManage: boolean;
+  /** Unread notifications, for the "new" hint in the header. */
+  unread: number;
+};
 
-/** Checkable task list. Completion is local UI state until a tasks API exists. */
-export function TaskList({ tasks }: { tasks: DashboardTask[] }) {
-  const [done, setDone] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(tasks.map((task) => [task.id, task.done])),
+/** Tasks teammates assigned to the signed-in admin, most urgent first. */
+export function TaskList({ tasks: initial, canManage, unread }: TaskListProps) {
+  const [tasks, setDone] = useOptimistic(initial, (state, change: { id: string; done: boolean }) =>
+    state.map((t) => (t.id === change.id ? { ...t, done: change.done } : t)),
   );
-  const doneCount = Object.values(done).filter(Boolean).length;
+  const [, startTransition] = useTransition();
+  const doneCount = tasks.filter((t) => t.done).length;
+
+  const toggle = (task: DashboardTask) =>
+    startTransition(async () => {
+      setDone({ id: task.id, done: !task.done });
+      await setTaskStatus(task.id, task.done ? "To do" : "Done");
+    });
 
   return (
     <Panel
-      title="Pending tasks"
-      subtitle={`${doneCount} of ${tasks.length} done`}
+      title="Assigned to you"
+      subtitle={tasks.length ? `${doneCount} of ${tasks.length} done` : "Nothing on your plate"}
       aside={
-        <span className={styles.meter} aria-hidden="true">
-          <span className={styles.meterFill} style={{ width: `${(doneCount / Math.max(tasks.length, 1)) * 100}%` }} />
-        </span>
+        unread > 0 ? (
+          <Link href={routes.admin.notifications} className={styles.newPill}>
+            <Icon name="bell" size={12} strokeWidth={2.2} />
+            {unread} new
+          </Link>
+        ) : !canManage && tasks.length ? (
+          <span className={styles.meter} aria-hidden="true">
+            <span className={styles.meterFill} style={{ width: `${(doneCount / tasks.length) * 100}%` }} />
+          </span>
+        ) : undefined
       }
+      // Shown when there's no unread pill (Panel's aside takes its place).
+      action={canManage ? { label: "All tasks →", href: routes.admin.tasks } : undefined}
       flush
       delay={4}
     >
-      {tasks.map((task) => (
-        <label key={task.id} className={styles.row}>
-          <input
-            type="checkbox"
-            checked={!!done[task.id]}
-            onChange={() => setDone((prev) => ({ ...prev, [task.id]: !prev[task.id] }))}
-            className={styles.checkbox}
-          />
-          <span className={styles.text}>
-            <span className={cx(styles.title, done[task.id] && styles.titleDone)}>{task.title}</span>
-            <span className={styles.due}>{task.due}</span>
+      {tasks.length === 0 ? (
+        <div className={styles.empty}>
+          <span className={styles.emptyIcon} aria-hidden="true">
+            <Icon name="checkCircle" size={20} strokeWidth={2} />
           </span>
-          <Badge tone={priorityTone[task.priority]} size="sm">
-            {task.priority}
-          </Badge>
-        </label>
-      ))}
+          <span className={styles.emptyTitle}>You’re all clear</span>
+          <span className={styles.emptyText}>Tasks a teammate assigns to you will appear here.</span>
+        </div>
+      ) : (
+        tasks.map((task) => {
+          const late = !task.done && task.dueState === "overdue";
+          const today = !task.done && task.dueState === "today";
+          const content = (
+            <>
+              <span className={styles.text}>
+                <span className={cx(styles.title, task.done && styles.titleDone)}>{task.title}</span>
+                <span className={styles.meta}>
+                  <span className={cx(styles.due, late && styles.late, today && styles.today)}>{task.due}</span>
+                  {task.relatedTo && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className={styles.related}>{task.relatedTo}</span>
+                    </>
+                  )}
+                </span>
+              </span>
+              <span className={cx(styles.priority, styles[`p${task.priority}`])} title={`${task.priority} priority`}>
+                <span className={styles.priorityDot} aria-hidden="true" />
+                {task.priority}
+              </span>
+            </>
+          );
+          return canManage ? (
+            <label key={task.id} className={styles.row}>
+              <input type="checkbox" checked={task.done} onChange={() => toggle(task)} className={styles.checkbox} aria-label={`Mark “${task.title}” ${task.done ? "not done" : "done"}`} />
+              {content}
+            </label>
+          ) : (
+            <div key={task.id} className={styles.row}>
+              <span className={cx(styles.statusDot, task.done && styles.statusDone)} title={task.status} aria-hidden="true" />
+              {content}
+            </div>
+          );
+        })
+      )}
     </Panel>
   );
 }

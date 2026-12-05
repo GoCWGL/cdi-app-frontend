@@ -25,7 +25,7 @@ export const isSuperAdmin = (access: Access) => access.staffRole === SUPER_ADMIN
 export const can = (access: Access, feature: Feature) => isSuperAdmin(access) || !!access.permissions?.includes(feature);
 
 /** Pages every admin can open. */
-const OPEN = new Set(["/admin", "/admin/profile"]);
+const OPEN = new Set(["/admin", "/admin/notifications", "/admin/profile"]);
 
 const PAGES: [prefix: string, needs: Feature[]][] = [
   ["/admin/products", ["products"]],

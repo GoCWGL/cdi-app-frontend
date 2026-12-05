@@ -1,9 +1,17 @@
+import Link from "next/link";
 import { Icon } from "./Icon";
 import styles from "./NotificationButton.module.scss";
 
-export function NotificationButton({ hasUnread = true }: { hasUnread?: boolean }) {
-  return (
-    <button type="button" className={styles.button} aria-label={hasUnread ? "Notifications (unread)" : "Notifications"}>
+type NotificationButtonProps = {
+  hasUnread?: boolean;
+  /** Opens this page (e.g. the notifications inbox) instead of acting as a plain button. */
+  href?: string;
+};
+
+export function NotificationButton({ hasUnread = true, href }: NotificationButtonProps) {
+  const label = hasUnread ? "Notifications (unread)" : "Notifications";
+  const inner = (
+    <>
       <Icon name="bell" size={18} strokeWidth={2} />
       {hasUnread && (
         <>
@@ -11,6 +19,15 @@ export function NotificationButton({ hasUnread = true }: { hasUnread?: boolean }
           <span aria-hidden="true" className={`${styles.dot} ${styles.ring}`} />
         </>
       )}
+    </>
+  );
+  return href ? (
+    <Link href={href} className={styles.button} aria-label={label} title={label}>
+      {inner}
+    </Link>
+  ) : (
+    <button type="button" className={styles.button} aria-label={label}>
+      {inner}
     </button>
   );
 }

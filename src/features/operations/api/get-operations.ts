@@ -1,6 +1,18 @@
 import { serverGet, serverGetIfAllowed } from "@/lib/api/server";
 import { today } from "@/lib/time/today";
-import { ALL_CLIENTS, type CalendarData, type CrmDocument, type CrmTag, type DocumentsData, type FormsData, type TagsData, type Task, type TasksData, type WebsiteData } from "../types";
+import {
+  ALL_CLIENTS,
+  type CalendarData,
+  type CrmDocument,
+  type CrmTag,
+  type DocumentsData,
+  type FormsData,
+  type TagsData,
+  type Task,
+  type TaskAssignee,
+  type TasksData,
+  type WebsiteData,
+} from "../types";
 
 // The CRM Server has no calendar, forms, pages, documents or tags endpoints yet,
 // so those screens start empty.
@@ -23,6 +35,16 @@ export async function getTasks(): Promise<TasksData> {
   return toTasksData(await serverGet<ApiTask[]>("/tasks"));
 }
 
+/** Active team members a task can be assigned to (empty without the Tasks area). */
+export async function getTaskAssignees(): Promise<TaskAssignee[]> {
+  return (await serverGetIfAllowed<TaskAssignee[]>("/tasks/assignees")) ?? [];
+}
+
+/** Tasks assigned to the signed-in admin; every admin can see their own, with or without the Tasks area. */
+export async function getMyTasks(): Promise<Task[]> {
+  return toTasksData((await serverGetIfAllowed<ApiTask[]>("/tasks/mine")) ?? []).tasks;
+}
+
 /** Like getTasks, but null for an admin who hasn't been given Tasks (so the dashboard still loads). */
 export async function getTasksIfAllowed(): Promise<TasksData | null> {
   const apiTasks = await serverGetIfAllowed<ApiTask[]>("/tasks");
@@ -34,6 +56,7 @@ function toTasksData(apiTasks: ApiTask[]): TasksData {
     id: t.id,
     title: t.title,
     relatedTo: t.relatedTo,
+    assigneeId: t.assigneeId,
     assignee: t.assignee,
     due: dueLabel(t),
     dueState: t.dueState,

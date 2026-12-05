@@ -1,0 +1,435 @@
+@use "abstracts" as *;
+
+// Selectors below are prefixed with `.form` so they outrank the popup's
+// generic input styling (Modal.module.scss) where they need to differ.
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.section {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2-5);
+}
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.label {
+  float: left; // lets a <legend> sit in the flex flow
+  padding: 0;
+  font-size: var(--font-size-11-5);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+// ---- Title + related ------------------------------------------------------
+
+.form .section input.titleInput {
+  height: 52px;
+  padding: 0 var(--space-4);
+  font-size: var(--font-size-17);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.01em;
+  border-radius: var(--radius-14);
+}
+
+.inline {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.inlineIcon {
+  position: absolute;
+  left: 14px;
+  color: var(--color-text-subtle);
+  pointer-events: none;
+}
+
+.form .section input.relatedInput {
+  width: 100%;
+  padding-left: 38px;
+  font-size: var(--font-size-13-5);
+}
+
+// ---- Assignee picker ------------------------------------------------------
+
+.search {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  padding: 0 var(--space-2-5);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-full);
+  color: var(--color-text-subtle);
+
+  &:focus-within {
+    border-color: var(--color-primary);
+  }
+}
+
+.form .search input.searchInput {
+  width: 140px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  font-size: var(--font-size-12-5);
+  outline: none;
+}
+
+.people {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: var(--space-2);
+  max-height: 232px;
+  overflow-y: auto;
+  padding: 2px;
+  margin: -2px;
+}
+
+.person {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  padding: var(--space-2-5) var(--space-3);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-14);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+
+  &:hover {
+    border-color: var(--color-border-dashed);
+    background: var(--color-hover);
+  }
+
+  &:has(input:focus-visible) {
+    @include focus-ring;
+  }
+}
+
+.personOn,
+.personOn:hover {
+  border-color: var(--color-primary);
+  background: #{tint(6%)};
+  box-shadow: 0 0 0 3px #{tint(12%, transparent)};
+}
+
+.nobody {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1.5px dashed var(--color-border-dashed);
+  border-radius: var(--radius-full);
+  color: var(--color-text-subtle);
+}
+
+.personText {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.personName {
+  @include truncate;
+  font-size: var(--font-size-13-5);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+}
+
+.personSub {
+  font-size: var(--font-size-11-5);
+  color: var(--color-text-subtle);
+}
+
+.tick {
+  margin-left: auto;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 0.15s ease,
+    transform 0.2s var(--ease-spring);
+
+  .personOn & {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.noMatch {
+  grid-column: 1 / -1;
+  padding: var(--space-3);
+  font-size: var(--font-size-13);
+  color: var(--color-text-subtle);
+}
+
+// ---- Due date + priority --------------------------------------------------
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: var(--space-6);
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dateRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.form .dateRow input.date {
+  width: 100%;
+  padding: 0 var(--space-3);
+  font-size: var(--font-size-13-5);
+}
+
+.clear {
+  @include button-reset;
+  position: absolute;
+  right: 38px;
+  display: inline-flex;
+  padding: var(--space-1);
+  border-radius: var(--radius-full);
+  color: var(--color-text-subtle);
+
+  &:hover {
+    background: var(--color-hover);
+    color: var(--color-text);
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+}
+
+.chip {
+  @include button-reset;
+  padding: var(--space-1) var(--space-2-5);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+
+  &:hover {
+    background: var(--color-hover);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.chipOn,
+.chipOn:hover {
+  border-color: var(--color-primary);
+  background: #{tint(8%)};
+  color: var(--color-primary);
+}
+
+.priorities {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.priority {
+  --dot: var(--tone-neutral-fg);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2-5);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-11);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover {
+    border-color: var(--color-border-dashed);
+  }
+
+  &:has(input:focus-visible) {
+    @include focus-ring;
+  }
+}
+
+.pHigh {
+  --dot: var(--tone-danger-solid);
+  --soft: var(--tone-danger-bg);
+}
+
+.pMedium {
+  --dot: var(--tone-warning-solid);
+  --soft: var(--tone-warning-bg);
+}
+
+.pLow {
+  --dot: var(--tone-success-solid);
+  --soft: var(--tone-success-bg);
+}
+
+.priorityOn,
+.priorityOn:hover {
+  border-color: var(--dot);
+  background: var(--soft);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dot) 14%, transparent);
+}
+
+.priorityDot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-full);
+  background: var(--dot);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dot) 20%, transparent);
+}
+
+.priorityText {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--font-size-13);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.2;
+  color: var(--color-text);
+}
+
+.priorityHint {
+  font-size: var(--font-size-11);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-subtle);
+}
+
+// ---- Status ---------------------------------------------------------------
+
+.statuses {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-11);
+  background: var(--color-track);
+  align-self: flex-start;
+}
+
+.status {
+  padding: var(--space-1-5) var(--space-3-5);
+  border-radius: var(--radius-9);
+  font-size: var(--font-size-13);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover {
+    color: var(--color-text);
+  }
+
+  &:has(input:focus-visible) {
+    @include focus-ring;
+  }
+}
+
+.statusOn {
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: var(--shadow-xs);
+}
+
+// ---- Footer ---------------------------------------------------------------
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  padding: var(--space-2-5) var(--space-3);
+  border-radius: var(--radius-10);
+  background: var(--tone-danger-bg);
+  font-size: var(--font-size-13);
+  font-weight: var(--font-weight-medium);
+  color: var(--tone-danger-fg);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+
+  @media (max-width: 560px) {
+    flex-wrap: wrap;
+  }
+}
+
+.notice {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  font-size: var(--font-size-12-5);
+  color: var(--color-text-subtle);
+
+  strong {
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text);
+  }
+
+  @media (max-width: 560px) {
+    flex-basis: 100%;
+  }
+}
+
+.noticeOn {
+  color: var(--color-primary);
+}

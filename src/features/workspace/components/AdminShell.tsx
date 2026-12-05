@@ -3,6 +3,7 @@ import { NavPlaceholder } from "@/components/layout/NavPlaceholder";
 import { PageShell } from "@/components/layout/PageShell";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { SignOutButton } from "@/features/auth";
+import { getUnreadNotificationCount } from "@/features/notifications";
 import { getTasksIfAllowed } from "@/features/operations/api/get-operations";
 import { routes } from "@/config/routes";
 import { can } from "@/lib/auth/access";
@@ -33,7 +34,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 async function AdminSidebar() {
   const [session, workspace] = await Promise.all([requireSession("admin"), getWorkspace()]);
   // Open tasks for the Tasks badge; none for an admin without Tasks.
-  const tasks = can(session, "tasks") ? await getTasksIfAllowed() : null;
+  const [tasks, unread] = await Promise.all([can(session, "tasks") ? getTasksIfAllowed() : null, getUnreadNotificationCount()]);
   const openTasks = tasks?.tasks.filter((t) => t.status !== "Done").length ?? 0;
   return (
     <Sidebar
@@ -42,7 +43,7 @@ async function AdminSidebar() {
       user={{ name: session.name, initials: initials(session.name), role: session.staffRole ?? "Admin" }}
       access={session}
       accountAction={<SignOutButton variant="menu" />}
-      badges={{ [routes.admin.tasks]: openTasks }}
+      badges={{ [routes.admin.tasks]: openTasks, [routes.admin.notifications]: unread }}
     />
   );
 }

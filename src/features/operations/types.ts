@@ -3,14 +3,22 @@ import type { Tone } from "@/components/ui/tone";
 
 // TODO(api): replace with Zod schemas once the CRM Server's endpoints exist.
 
-export type TaskPriority = "High" | "Medium" | "Low";
-export type TaskStatus = "To do" | "In progress" | "Waiting" | "Done";
+export const taskPriorities = ["High", "Medium", "Low"] as const;
+export const taskStatuses = ["To do", "In progress", "Waiting", "Done"] as const;
+
+export type TaskPriority = (typeof taskPriorities)[number];
+export type TaskStatus = (typeof taskStatuses)[number];
+
+/** A team member a task can be assigned to. */
+export type TaskAssignee = { id: string; name: string };
 
 export type Task = {
   id: string;
   title: string;
   relatedTo: string;
+  assigneeId: string | null;
   assignee: string;
+  /** Display label, e.g. "Today", "Dec 10" or "No due date". */
   due: string;
   /** Drives the "Due today" / "Overdue" views. */
   dueState: "overdue" | "today" | "upcoming" | "none";
@@ -20,6 +28,18 @@ export type Task = {
 };
 
 export type TasksData = { kpis: KpiItem[]; tasks: Task[] };
+
+/** What the New task form sends. `due` is an ISO date or "". */
+export type TaskInput = {
+  title: string;
+  relatedTo: string;
+  assigneeId: string;
+  due: string;
+  priority: TaskPriority;
+  status: TaskStatus;
+};
+
+export type TaskResult = { ok: true; title: string; assignee: string } | { ok: false; error: string };
 
 export type EventKind = "Session" | "Discovery call" | "Internal" | "Workshop";
 

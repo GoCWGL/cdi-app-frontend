@@ -31,6 +31,7 @@ export const routes = {
   packages: "/packages",
   admin: {
     dashboard: "/admin",
+    notifications: "/admin/notifications",
     pipeline: "/admin/pipeline",
     contacts: "/admin/contacts",
     clients: "/admin/clients",
