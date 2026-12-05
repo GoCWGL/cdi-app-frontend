@@ -4,6 +4,10 @@ import type { NextConfig } from "next";
 const isDev = process.env.NODE_ENV !== "production";
 
 // Content-Security-Policy. Dev needs 'unsafe-eval' for React Refresh.
+// script-src keeps 'unsafe-inline': a nonce needs every page rendered per
+// request, which turns off the Partial Prerendering this app relies on
+// (cacheComponents). React escapes all rendered text and the app has no
+// dangerouslySetInnerHTML, so injected markup can't become a script.
 // next/font self-hosts Google fonts, so no external font origins are needed.
 const csp = [
   "default-src 'self'",
@@ -12,9 +16,11 @@ const csp = [
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
   `connect-src 'self'${process.env.NEXT_PUBLIC_API_BASE_URL ? ` ${process.env.NEXT_PUBLIC_API_BASE_URL}` : ""}${isDev ? " ws:" : ""}`,
+  "object-src 'none'",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
+  ...(isDev ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
 
 const securityHeaders = [
@@ -22,10 +28,14 @@ const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  // HTTPS only (production; dev runs on http://localhost).
+  ...(isDev ? [] : [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" }]),
 ];
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   experimental: {
     agentFeedback: true,
   },

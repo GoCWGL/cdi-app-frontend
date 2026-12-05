@@ -56,25 +56,27 @@ export async function MembershipsScreen({ scope }: { scope: PortalScope }) {
           </div>
         </Card>
 
-        <Card padding="none" lift className={`${styles.usage} u-rise u-delay-3`}>
-          <h2 className={styles.cardTitle}>This month’s usage</h2>
-          {data.usage.map((meter, i) => (
-            <div key={meter.label} className={styles.meter}>
-              <div className={styles.meterRow}>
-                <span className={styles.meterLabel}>{meter.label}</span>
-                <span className={styles.meterValue}>
-                  {meter.allowance ? `${meter.used} of ${meter.allowance}` : `${meter.used} · unlimited`}
-                </span>
+        {data.usage.length > 0 && (
+          <Card padding="none" lift className={`${styles.usage} u-rise u-delay-3`}>
+            <h2 className={styles.cardTitle}>This month’s usage</h2>
+            {data.usage.map((meter, i) => (
+              <div key={meter.label} className={styles.meter}>
+                <div className={styles.meterRow}>
+                  <span className={styles.meterLabel}>{meter.label}</span>
+                  <span className={styles.meterValue}>
+                    {meter.allowance ? `${meter.used} of ${meter.allowance}` : `${meter.used} · unlimited`}
+                  </span>
+                </div>
+                <ProgressBar
+                  value={meter.allowance ? (meter.used / meter.allowance) * 100 : 18}
+                  color={`var(--tone-${meter.tone}-fg, var(--color-primary))`}
+                  delayMs={450 + i * 120}
+                />
               </div>
-              <ProgressBar
-                value={meter.allowance ? (meter.used / meter.allowance) * 100 : 18}
-                color={`var(--tone-${meter.tone}-fg, var(--color-primary))`}
-                delayMs={450 + i * 120}
-              />
-            </div>
-          ))}
-          <span className={styles.note}>Usage resets on the 1st of each month.</span>
-        </Card>
+            ))}
+            <span className={styles.note}>Usage resets on the 1st of each month.</span>
+          </Card>
+        )}
       </section>
 
       <section className={styles.section}>

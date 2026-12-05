@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { FilterButton } from "@/components/ui/FilterButton";
-import { ProgressBar } from "@/components/ui/ProgressBar";
 import { SearchField } from "@/components/ui/SearchField";
 import { avatarTone } from "@/components/ui/tone";
 import { Table } from "@/components/ui/Table";
@@ -16,7 +15,7 @@ import { Modal } from "@/components/ui/Modal";
 import { routes } from "@/config/routes";
 import { ClientFormModal } from "@/features/clients/components/ClientFormModal";
 import type { ClientInput, ClientResult } from "@/features/clients/types";
-import { lifecycleTone, scoreColor } from "../lifecycle-tone";
+import { lifecycleTone } from "../lifecycle-tone";
 import type { Contact, ContactView } from "../types";
 import { ContactProfile } from "./ContactProfile";
 import styles from "./ContactsWorkspace.module.scss";
@@ -89,7 +88,6 @@ export function ContactsWorkspace({ views, contacts: loaded, total, plans, onAdd
                 <th>Company</th>
                 <th>Owner</th>
                 <th>Tags</th>
-                <th>Score</th>
                 <th>Last activity</th>
               </tr>
             </thead>
@@ -126,15 +124,17 @@ export function ContactsWorkspace({ views, contacts: loaded, total, plans, onAdd
                   <td>
                     <Badge tone={lifecycleTone[contact.lifecycle]}>{contact.lifecycle}</Badge>
                   </td>
-                  <td className={styles.secondary}>{contact.company}</td>
-                  <td className={styles.secondary}>{contact.owner}</td>
+                  <td className={styles.secondary}>{contact.company || "—"}</td>
+                  <td className={styles.secondary}>{contact.owner || "—"}</td>
                   <td>
-                    <Badge variant="tag">{contact.tag}</Badge>
-                  </td>
-                  <td>
-                    <span className={styles.score}>
-                      <ProgressBar value={contact.score} color={scoreColor(contact.score)} size="sm" flat delayMs={600} className={styles.scoreBar} />
-                      <span className={styles.scoreValue}>{contact.score}</span>
+                    <span className={styles.tags}>
+                      {contact.tags.length === 0
+                        ? "—"
+                        : contact.tags.map((tag) => (
+                            <Badge key={tag} variant="tag">
+                              {tag}
+                            </Badge>
+                          ))}
                     </span>
                   </td>
                   <td className={styles.last}>{contact.lastActivity}</td>

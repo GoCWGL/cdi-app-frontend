@@ -2,6 +2,7 @@ import { cacheLife } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { routes } from "@/config/routes";
+import { can, isSuperAdmin, type Feature } from "./access";
 import { homeFor, SESSION_COOKIE, verifySession, type Role, type Session } from "./session-token";
 
 /**
@@ -31,3 +32,20 @@ export async function requireSession(role: Role): Promise<Session> {
   if (session.role !== role) redirect(homeFor(session.role));
   return session;
 }
+
+export const FORBIDDEN = "You don’t have access to do that. Ask a Super Admin.";
+
+/**
+ * Server actions: the signed-in admin, if they may use `needs` ("super" for
+ * Super Admin only). Not signed in or not an admin → redirect like
+ * requireSession; signed in without the feature → null, so the action can
+ * return FORBIDDEN instead of calling the CRM Server (which checks again).
+ */
+export async function authorizeAdmin(needs: Feature | Feature[] | "super"): Promise<Session | null> {
+  const session = await requireSession("admin");
+  if (needs === "super") return isSuperAdmin(session) ? session : null;
+  return (Array.isArray(needs) ? needs : [needs]).every((f) => can(session, f)) ? session : null;
+}
+
+/** A record id from the browser: letters, digits, "-" and "_" only, so it can't change the API path. */
+export const isSafeId = (value: unknown): value is string => typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(value);

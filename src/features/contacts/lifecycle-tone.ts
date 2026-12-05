@@ -8,10 +8,3 @@ export const lifecycleTone: Record<Lifecycle, Tone> = {
   Prospect: "violet",
   Former: "neutral",
 };
-
-/** Score bar color: strong (80+), medium (60+), weak. */
-export function scoreColor(score: number): string {
-  if (score >= 80) return "var(--tone-success-solid)";
-  if (score >= 60) return "var(--color-primary)";
-  return "var(--color-text-disabled)";
-}

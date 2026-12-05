@@ -38,7 +38,7 @@ export function ClientProfileLayout({ params, children }: ClientProfileLayoutPro
 }
 
 async function ClientProfileHeader({ params }: { params: Promise<{ clientId: string }> }) {
-  const { account } = await getClientProfileAccess((await params).clientId);
+  const { account, access } = await getClientProfileAccess((await params).clientId);
   const [clients, packages, summary] = await Promise.all([getClients(), getPackages(), getClientSummary(account)]);
   const index = Math.max(
     clients.findIndex((c) => c.id === account.id),
@@ -126,7 +126,7 @@ async function ClientProfileHeader({ params }: { params: Promise<{ clientId: str
         </dl>
       </section>
 
-      <ClientProfileTabs clientId={account.id} />
+      <ClientProfileTabs clientId={account.id} access={access} />
     </div>
   );
 }

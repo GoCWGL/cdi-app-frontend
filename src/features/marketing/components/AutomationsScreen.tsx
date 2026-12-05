@@ -15,7 +15,7 @@ export async function AutomationsScreen() {
   return (
     <>
       <PageHeader
-        breadcrumb={["Operations", "Automations"]}
+        breadcrumb={["Marketing", "Campaigns", "Automations"]}
         title="Automations"
         description="Workflows that follow up, remind and hand off for you. Each one starts with a trigger and runs its steps in order."
         actions={

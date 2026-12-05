@@ -10,7 +10,8 @@ import { Icon } from "@/components/ui/Icon";
 import { PanelToggleIcon } from "@/components/ui/PanelToggleIcon";
 import cdiFavicon from "@/assets/brand/cdi-favicon.png";
 import { cx } from "@/utils/cx";
-import { accountGroup, sidebarGroups } from "./sidebar-nav";
+import { canOpen, type Access } from "@/lib/auth/access";
+import { accountGroup as fullAccountGroup, sidebarGroups as fullSidebarGroups, type SidebarGroup } from "./sidebar-nav";
 import styles from "./Sidebar.module.scss";
 
 export type SidebarProps = {
@@ -19,14 +20,26 @@ export type SidebarProps = {
   user: { name: string; initials: string; role: string };
   /** Rendered at the foot of the Account panel (opened from the avatar), e.g. a sign-out button. */
   accountAction?: ReactNode;
+  /** The signed-in admin's role and features: pages they can't open are left out. */
+  access: Access;
+  /** Counts shown beside pages, keyed by href (e.g. open tasks); hidden when zero. */
+  badges?: Record<string, number>;
 };
+
+/** The group with only the pages `access` can open; null when none are left. */
+function visible(group: SidebarGroup, access: Access): SidebarGroup | null {
+  const items = group.items.filter((item) => !item.href || canOpen(access, item.href));
+  return items.length ? { ...group, items } : null;
+}
 
 /**
  * Admin CRM navigation: an icon rail of module groups plus a collapsible
  * panel listing the selected group's pages. Client Component because the
  * selected group and collapsed state are interactive UI state.
  */
-export function Sidebar({ plan, workspace, user, accountAction }: SidebarProps) {
+export function Sidebar({ plan, workspace, user, accountAction, access, badges = {} }: SidebarProps) {
+  const sidebarGroups = fullSidebarGroups.map((g) => visible(g, access)).filter((g): g is SidebarGroup => g !== null);
+  const accountGroup = visible(fullAccountGroup, access) ?? { ...fullAccountGroup, items: [] };
   const pathname = usePathname();
   const router = useRouter();
   const isGrowth = plan !== "Premium";
@@ -194,7 +207,7 @@ export function Sidebar({ plan, workspace, user, accountAction }: SidebarProps) 
                   <>
                     <Icon name={item.icon} size={18} />
                     <span className={styles.itemLabel}>{item.label}</span>
-                    {item.badge && !locked && <span className={styles.itemBadge}>{item.badge}</span>}
+                    {!!item.href && (badges[item.href] ?? 0) > 0 && !locked && <span className={styles.itemBadge}>{badges[item.href] > 99 ? "99+" : badges[item.href]}</span>}
                     {locked && <Icon name="lock" size={14} strokeWidth={2} label="Available on Premium" />}
                   </>
                 );

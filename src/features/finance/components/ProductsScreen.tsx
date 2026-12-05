@@ -25,7 +25,7 @@ export async function ProductsScreen() {
   return (
     <>
       <PageHeader
-        breadcrumb={["Finance", "Products & Packages"]}
+        breadcrumb={["Operations", "Finance", "Products & Packages"]}
         title="Products & Packages"
         description="Monthly outreach packages, event fees and marketing add-ons. Pick from these when you create an invoice."
         actions={

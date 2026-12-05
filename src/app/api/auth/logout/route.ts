@@ -1,10 +1,14 @@
-import { NextResponse } from "next/server";
-import { SESSION_COOKIE } from "@/lib/auth/session-token";
+import { NextResponse, type NextRequest } from "next/server";
+import { isSameOriginJson } from "@/lib/auth/same-origin";
+import { backendLogout, clearedAuthCookies, REFRESH_COOKIE } from "@/lib/auth/backend-auth";
 
-// POST /api/auth/logout — clears the session cookie.
-// TODO(auth): call the CRM Server revoke endpoint first.
-export async function POST() {
+// POST /api/auth/logout — revokes the session on the CRM Server, then clears the cookies.
+export async function POST(request: NextRequest) {
+  if (!isSameOriginJson(request)) {
+    return NextResponse.json({ data: null, error: { code: "forbidden", message: "This request isn’t allowed." } }, { status: 403 });
+  }
+  await backendLogout(request.cookies.get(REFRESH_COOKIE)?.value).catch(() => undefined);
   const response = NextResponse.json({ data: { ok: true }, error: null });
-  response.cookies.set(SESSION_COOKIE, "", { httpOnly: true, path: "/", maxAge: 0 });
+  for (const c of clearedAuthCookies()) response.cookies.set(c.name, c.value, c.options);
   return response;
 }

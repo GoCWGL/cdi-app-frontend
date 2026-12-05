@@ -14,7 +14,7 @@ import { IconTile } from "@/components/ui/IconTile";
 import { SelectField } from "@/components/ui/Field";
 import { SearchField } from "@/components/ui/SearchField";
 import { Table } from "@/components/ui/Table";
-import type { Tone } from "@/components/ui/tone";
+import { avatarToneFor } from "@/components/ui/tone";
 import { UnderlineTabs } from "@/components/ui/UnderlineTabs";
 import { routes } from "@/config/routes";
 import { docKindMeta, docStatusTone, needsSignature } from "../lib/document-meta";
@@ -23,7 +23,6 @@ import styles from "./DocumentsWorkspace.module.scss";
 
 type View = "all" | "awaiting" | "signed" | "draft";
 
-const ownerTone: Record<string, Tone> = { "Alex Morgan": "indigo", "Jamie Lee": "pink", "Riley Park": "green" };
 
 const inView: Record<View, (d: CrmDocument) => boolean> = {
   all: () => true,
@@ -144,7 +143,7 @@ export function DocumentsWorkspace({ documents, templates, clients }: DocumentsW
                     </Badge>
                   </td>
                   <td>
-                    <Avatar name={d.owner} tone={ownerTone[d.owner] ?? "sky"} size="sm" />
+                    <Avatar name={d.owner} tone={avatarToneFor(d.owner)} size="sm" />
                     <span className="sr-only">{d.owner}</span>
                   </td>
                   <td className={styles.muted}>{d.updated}</td>

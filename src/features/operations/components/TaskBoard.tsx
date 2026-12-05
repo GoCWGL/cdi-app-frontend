@@ -11,7 +11,7 @@ import { Icon } from "@/components/ui/Icon";
 import { SearchField } from "@/components/ui/SearchField";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Table } from "@/components/ui/Table";
-import type { Tone } from "@/components/ui/tone";
+import { avatarToneFor, type Tone } from "@/components/ui/tone";
 import { UnderlineTabs } from "@/components/ui/UnderlineTabs";
 import { cx } from "@/utils/cx";
 import type { Task, TaskPriority, TaskStatus } from "../types";
@@ -23,7 +23,6 @@ type Layout = "list" | "board";
 const priorityTone: Record<TaskPriority, Tone> = { High: "danger", Medium: "warning", Low: "neutral" };
 const statusTone: Record<TaskStatus, Tone> = { "To do": "neutral", "In progress": "info", Waiting: "violet", Done: "success" };
 const columns: TaskStatus[] = ["To do", "In progress", "Waiting", "Done"];
-const assigneeTone: Record<string, Tone> = { "Alex Morgan": "indigo", "Jamie Lee": "pink", "Riley Park": "green" };
 
 const matches: Record<View, (t: Task) => boolean> = {
   all: (t) => t.status !== "Done",
@@ -120,7 +119,7 @@ export function TaskBoard({ tasks: initial }: { tasks: Task[] }) {
                       </td>
                       <td>
                         <span className={styles.assignee}>
-                          <Avatar name={t.assignee} tone={assigneeTone[t.assignee] ?? "sky"} size="sm" />
+                          <Avatar name={t.assignee} tone={avatarToneFor(t.assignee)} size="sm" />
                           {t.assignee}
                         </span>
                       </td>
@@ -164,7 +163,7 @@ export function TaskBoard({ tasks: initial }: { tasks: Task[] }) {
                         <Icon name="clock" size={12} strokeWidth={2.2} />
                         {t.due}
                       </span>
-                      <Avatar name={t.assignee} tone={assigneeTone[t.assignee] ?? "sky"} size="xs" />
+                      <Avatar name={t.assignee} tone={avatarToneFor(t.assignee)} size="xs" />
                     </div>
                   </article>
                 ))}

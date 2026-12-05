@@ -19,8 +19,8 @@ export type RequestOptions = {
  * attaches auth, maps snake_case <-> camelCase and unwraps the envelope,
  * throwing a typed ApiError on failure.
  *
- * TODO(auth): add the one-time 401 refresh-and-retry once the CRM Server's
- * login / refresh / revoke endpoint paths are confirmed.
+ * Token refresh happens in proxy.ts before a page or action runs, so a 401
+ * here means the session is really over; lib/api/server.ts handles that.
  */
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = "GET", body, query, accessToken, signal } = options;
@@ -41,6 +41,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
       headers,
       body: body === undefined ? undefined : JSON.stringify(camelToSnake(body)),
       signal,
+      cache: "no-store",
     });
   } catch {
     throw new ApiError({ status: 0, code: "network_error", message: "Network request failed" });
@@ -49,7 +50,8 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   const payload = (await response.json().catch(() => null)) as ApiEnvelope<unknown> | null;
 
   if (!response.ok || !payload || payload.error) {
-    const error = payload?.error;
+    // field_errors keys are API field names: map them to the app's camelCase too.
+    const error = snakeToCamel<ApiEnvelope<unknown>["error"]>(payload?.error ?? null);
     throw new ApiError({
       status: response.status,
       code: error?.code ?? "unknown_error",

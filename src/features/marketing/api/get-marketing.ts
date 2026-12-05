@@ -1,16 +1,16 @@
 import type { AutomationsData, EmailCampaignsData, MessagesData } from "../types";
-import { mockAutomations, mockEmailCampaigns, mockMessages } from "./mock-data";
+import { emptyAutomations, emptyEmailCampaigns, emptyMessages } from "./empty-data";
 
 // TODO(api): replace with apiRequest calls via lib/api ("/campaigns", "/conversations", "/automations").
 
 export async function getEmailCampaigns(): Promise<EmailCampaignsData> {
-  return mockEmailCampaigns;
+  return emptyEmailCampaigns;
 }
 
 export async function getMessages(): Promise<MessagesData> {
-  return mockMessages;
+  return emptyMessages;
 }
 
 export async function getAutomations(): Promise<AutomationsData> {
-  return mockAutomations;
+  return emptyAutomations;
 }

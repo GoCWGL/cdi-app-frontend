@@ -30,13 +30,12 @@ export function ContactProfile({ contact }: { contact: Contact }) {
   const [section, setSection] = useState<Section>("overview");
 
   const fields = [
-    ["Email", contact.email],
-    ["Phone", contact.phone],
-    ["Owner", contact.owner],
-    ["Lead source", contact.source],
+    ["Email", contact.email || "—"],
+    ["Phone", contact.phone || "—"],
+    ["Owner", contact.owner || "—"],
+    ["Lead source", contact.source || "—"],
     ["Lifecycle", contact.lifecycle],
-    ["Lead score", String(contact.score)],
-    ["Tags", contact.tag],
+    ["Tags", contact.tags.join(", ") || "—"],
     ["Last activity", contact.lastActivity],
   ];
 
@@ -44,7 +43,11 @@ export function ContactProfile({ contact }: { contact: Contact }) {
     <div className={styles.profile}>
       <div className={styles.badges}>
         <Badge tone={lifecycleTone[contact.lifecycle]}>{contact.lifecycle}</Badge>
-        <Badge variant="tag">{contact.tag}</Badge>
+        {contact.tags.map((tag) => (
+          <Badge key={tag} variant="tag">
+            {tag}
+          </Badge>
+        ))}
       </div>
 
       <div className={styles.actions}>

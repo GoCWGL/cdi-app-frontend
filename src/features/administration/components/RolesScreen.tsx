@@ -1,5 +1,4 @@
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Button } from "@/components/ui/Button";
 import { getRoles } from "../api/get-administration";
 import { RoleEditor } from "./RoleEditor";
 
@@ -11,12 +10,7 @@ export async function RolesScreen() {
       <PageHeader
         breadcrumb={["Account", "Roles & Permissions"]}
         title="Roles & Permissions"
-        description="Give each person only the access they need. Outreach managers, for example, can import leads but can’t see billing."
-        actions={
-          <Button variant="primary" icon="plus" raised>
-            New role
-          </Button>
-        }
+        description="A Super Admin has every feature. Each Admin uses only the features you assign to them on the Team page."
       />
       <RoleEditor {...data} />
     </>

@@ -6,14 +6,16 @@ import { Panel } from "@/components/ui/Panel";
 import { Table } from "@/components/ui/Table";
 import { toneClass } from "@/components/ui/tone";
 import { routes } from "@/config/routes";
+import { getContacts } from "@/features/contacts/api/get-contacts";
 import { cx } from "@/utils/cx";
 import { getTags } from "../api/get-operations";
 import styles from "./TagsScreen.module.scss";
 
 /** Tag catalog: what each tag means and how many contacts carry it. */
 export async function TagsScreen() {
-  const { tags } = await getTags();
-  const tagged = tags.reduce((sum, t) => sum + t.contacts, 0);
+  const [{ tags }, { contacts }] = await Promise.all([getTags(), getContacts()]);
+  // Distinct people: a contact with three tags counts once.
+  const tagged = contacts.filter((c) => c.tags.length > 0).length;
   const unused = tags.filter((t) => t.contacts === 0).length;
   const top = tags[0];
   const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -21,7 +23,7 @@ export async function TagsScreen() {
   return (
     <>
       <PageHeader
-        breadcrumb={["Operations", "Tags"]}
+        breadcrumb={["Operations", "Planning", "Tags"]}
         title="Tags"
         description="Labels for grouping contacts by program, interest or source. Filter by them in Contacts and target them in campaigns."
         actions={

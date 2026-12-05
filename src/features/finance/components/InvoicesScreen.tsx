@@ -10,7 +10,7 @@ export async function InvoicesScreen() {
   return (
     <>
       <PageHeader
-        breadcrumb={["Finance", "Invoices"]}
+        breadcrumb={["Operations", "Finance", "Invoices"]}
         title="Invoices"
         description="Monthly package billing, event fees and one-off work for every practice, with reminders on anything overdue."
         actions={

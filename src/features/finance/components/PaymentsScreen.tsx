@@ -22,12 +22,12 @@ const statusTone: Record<PaymentStatus, Tone> = { Succeeded: "success", Pending:
 /** Money received from practices, upcoming payouts and payment methods. */
 export async function PaymentsScreen() {
   const data = await getPayments();
-  const peak = Math.max(...data.monthly.map((m) => m.value));
+  const peak = Math.max(1, ...data.monthly.map((m) => m.value));
 
   return (
     <>
       <PageHeader
-        breadcrumb={["Finance", "Payments"]}
+        breadcrumb={["Operations", "Finance", "Payments"]}
         title="Payments"
         description="Every card and bank payment from your practices, failed charges to follow up, and when money reaches your account."
         actions={
@@ -40,11 +40,13 @@ export async function PaymentsScreen() {
       <SplitLayout
         aside={
           <>
-            <Card className={`${styles.payout} u-slide u-delay-3`}>
-              <span className={styles.payoutLabel}>Next payout · {data.payout.next}</span>
-              <span className={styles.payoutAmount}>{formatCurrency(data.payout.amount)}</span>
-              <span className={styles.payoutAccount}>to {data.payout.account}</span>
-            </Card>
+            {data.payout && (
+              <Card className={`${styles.payout} u-slide u-delay-3`}>
+                <span className={styles.payoutLabel}>Next payout · {data.payout.next}</span>
+                <span className={styles.payoutAmount}>{formatCurrency(data.payout.amount)}</span>
+                <span className={styles.payoutAccount}>to {data.payout.account}</span>
+              </Card>
+            )}
             <Card className="u-slide u-delay-3">
               <CardHeader title="Collected per month" subtitle="Last 6 months" />
               <div className={styles.chart}>

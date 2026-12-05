@@ -5,7 +5,10 @@ import { PageShell } from "@/components/layout/PageShell";
 import { PortalNav } from "@/components/layout/PortalNav";
 import { PortalTopBar } from "@/components/layout/PortalTopBar";
 import { routes } from "@/config/routes";
+import { getAnnouncements } from "@/features/announcements/api/get-announcements";
 import { SignOutButton } from "@/features/auth";
+import type { LeadsData } from "@/features/leads/types";
+import { serverGetIfAllowed } from "@/lib/api/server";
 import type { PortalAccess } from "../api/portal-access";
 
 type ClientPortalShellProps = {
@@ -48,12 +51,19 @@ export function ClientPortalShell({ loadAccess, isAdminView, children }: ClientP
 
 async function ClientPortalNav({ loadAccess }: { loadAccess: () => Promise<PortalAccess> }) {
   const { account, scope, isAdminView } = await loadAccess();
+  const id = encodeURIComponent(account.id);
+  // Live counts for the menu; the leads badge is hidden for an admin without Leads.
+  const [announcements, leads] = await Promise.all([getAnnouncements(account.id), serverGetIfAllowed<LeadsData>(`/clients/${id}/leads`)]);
   return (
     <PortalNav
       basePath={scope.basePath}
       client={{ name: account.displayName, initials: account.initials }}
       user={account.primaryContact}
       accountAction={isAdminView ? undefined : <SignOutButton />}
+      badges={{
+        announcements: announcements.announcements.filter((a) => a.unread).length,
+        leads: leads?.leads.filter((l) => l.status === "New").length ?? 0,
+      }}
     />
   );
 }

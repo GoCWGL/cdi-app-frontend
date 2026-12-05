@@ -2,11 +2,14 @@ import { notFound, redirect } from "next/navigation";
 import { routes } from "@/config/routes";
 import { requireSession } from "@/lib/auth/session";
 import type { PortalScope } from "@/types/portal";
+import type { Access } from "@/lib/auth/access";
 import type { ClientAccount } from "../types";
 import { getClientAccount } from "./get-clients";
 
 export type PortalAccess = {
   account: ClientAccount;
+  /** The viewer's role and features (admin views), used to hide areas they weren't assigned. */
+  access: Access;
   scope: PortalScope;
   /** True when an admin is viewing the client's portal. */
   isAdminView: boolean;
@@ -18,16 +21,17 @@ export async function getOwnPortalAccess(): Promise<PortalAccess> {
   const account = session.clientId ? await getClientAccount(session.clientId) : null;
   // A client user without a valid account can't use the portal: fail closed.
   if (!account) redirect(routes.login);
-  return { account, scope: { clientId: account.id, basePath: routes.client.dashboard }, isAdminView: false };
+  return { account, access: {}, scope: { clientId: account.id, basePath: routes.client.dashboard }, isAdminView: false };
 }
 
 /** An admin viewing any client's portal at /admin/clients/:id/portal. */
 export async function getAdminPortalAccess(clientId: string): Promise<PortalAccess> {
-  await requireSession("admin");
+  const session = await requireSession("admin");
   const account = await getClientAccount(clientId);
   if (!account) notFound();
   return {
     account,
+    access: { staffRole: session.staffRole, permissions: session.permissions },
     scope: { clientId: account.id, basePath: routes.admin.clientPortal(account.id).dashboard },
     isAdminView: true,
   };

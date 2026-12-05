@@ -3,21 +3,8 @@ import type { Tone } from "@/components/ui/tone";
 
 // TODO(api): replace with Zod schemas once the CRM Server's endpoints exist.
 
-export type RoleName = "Owner" | "Admin" | "Outreach manager" | "Coordinator" | "Billing";
-
-export type TeamMember = {
-  id: string;
-  name: string;
-  email: string;
-  title: string;
-  role: RoleName;
-  status: "Active" | "Invited";
-  clients: number;
-  lastActive: string;
-  twoFactor: boolean;
-};
-
-export type TeamData = { seats: { used: number; total: number }; members: TeamMember[] };
+/** Champion staff roles, as the CRM Server defines them. */
+export type RoleName = "Super Admin" | "Admin";
 
 export type PermissionAction = "view" | "create" | "edit" | "delete";
 

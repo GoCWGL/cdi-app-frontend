@@ -64,5 +64,7 @@ export const routes = {
   api: {
     login: "/api/auth/login",
     logout: "/api/auth/logout",
+    /** Clears an expired or revoked session and opens the sign-in page. */
+    signout: "/api/auth/signout",
   },
 } as const;

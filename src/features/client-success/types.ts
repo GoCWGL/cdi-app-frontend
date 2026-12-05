@@ -2,7 +2,7 @@ import type { IconName } from "@/assets/icons/paths";
 import type { KpiItem } from "@/components/ui/KpiGrid";
 import type { Tone } from "@/components/ui/tone";
 
-// TODO(api): replace with Zod schemas once the CRM Server's endpoints exist.
+
 
 export type OnboardingHealth = "On track" | "At risk" | "Stalled";
 

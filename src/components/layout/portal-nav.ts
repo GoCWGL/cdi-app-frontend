@@ -6,24 +6,22 @@ export type PortalNavItem = {
   /** Which portal route this links to; resolved against the portal's base path. */
   route: keyof PortalRoutes;
   icon: IconName;
-  badge?: string;
 };
 
 export type PortalNavGroup = { label: string; items: PortalNavItem[] };
 
-// TODO(api): badge counts are placeholders until the CRM Server exposes them.
 export const portalNavGroups: PortalNavGroup[] = [
   {
     label: "Overview",
     items: [
       { label: "Dashboard", route: "dashboard", icon: "dashboard" },
-      { label: "Announcements", route: "announcements", icon: "megaphone", badge: "2" },
+      { label: "Announcements", route: "announcements", icon: "megaphone" },
     ],
   },
   {
     label: "Growth",
     items: [
-      { label: "Leads", route: "leads", icon: "target", badge: "8" },
+      { label: "Leads", route: "leads", icon: "target" },
       { label: "Marketing", route: "marketing", icon: "image" },
       { label: "Social Posts", route: "socialPosts", icon: "send" },
     ],

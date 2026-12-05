@@ -18,7 +18,7 @@ export async function ClientProgressScreen({ importFor }: ClientProgressScreenPr
   return (
     <>
       <PageHeader
-        breadcrumb={["Business", "Client Progress"]}
+        breadcrumb={["Clients", "Client Progress"]}
         title="Client Progress"
         eyebrow={data.monthLabel}
         description="Referral partners, marketing assets and the leads they produce for each practice."

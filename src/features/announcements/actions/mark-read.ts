@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { runAction, serverApi } from "@/lib/api/server";
 import { getSession } from "@/lib/auth/session";
-import { markAnnouncementIdsRead } from "../api/read-store";
 
 export type MarkReadResult = { ok: true } | { ok: false; error: string };
 
@@ -12,7 +12,10 @@ export async function markAnnouncementsRead(ids: string[]): Promise<MarkReadResu
   if (session?.role !== "client" || !session.clientId) return { ok: false, error: "Only the client can mark announcements as read." };
   const clean = Array.isArray(ids) ? ids.filter((id): id is string => typeof id === "string" && id.length <= 200).slice(0, 500) : [];
   if (clean.length === 0) return { ok: true };
-  markAnnouncementIdsRead(session.clientId, clean);
+  const res = await runAction(() =>
+    serverApi(`/clients/${encodeURIComponent(session.clientId!)}/announcements/read`, { method: "POST", body: { ids: clean } }),
+  );
+  if (!res.ok) return res;
   revalidatePath("/client", "layout");
   return { ok: true };
 }

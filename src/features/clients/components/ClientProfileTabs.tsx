@@ -5,17 +5,20 @@ import { usePathname } from "next/navigation";
 import { Fragment } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { clientProfileRoutes } from "@/config/routes";
+import { canOpen, type Access } from "@/lib/auth/access";
 import { cx } from "@/utils/cx";
 import { profileTabs } from "../lib/profile-tabs";
 import styles from "./ClientProfileTabs.module.scss";
 
 /** Tabs of a client's full profile; each is its own page so it can be linked to. */
-export function ClientProfileTabs({ clientId }: { clientId: string }) {
+export function ClientProfileTabs({ clientId, access }: { clientId: string; access: Access }) {
   const pathname = usePathname();
   const paths = clientProfileRoutes(clientId);
+  // Only the tabs this admin was assigned.
+  const tabs = profileTabs.filter((tab) => canOpen(access, paths[tab.route]));
   return (
     <nav aria-label="Client profile" className={cx(styles.list, "u-rise u-delay-2")}>
-      {profileTabs.map((tab, i) => {
+      {tabs.map((tab, i) => {
         const on = paths[tab.route] === pathname;
         return (
           <Fragment key={tab.route}>

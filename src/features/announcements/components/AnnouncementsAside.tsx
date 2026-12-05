@@ -8,6 +8,7 @@ type AnnouncementsAsideProps = { upcoming: UpcomingItem[]; notificationEmail: st
 export function AnnouncementsAside({ upcoming, notificationEmail, settingsHref }: AnnouncementsAsideProps) {
   return (
     <>
+      {upcoming.length > 0 && (
       <Card className={`${styles.card} u-slide u-delay-3`}>
         <h2 className={styles.title}>Coming up</h2>
         <ul className={styles.list}>
@@ -25,6 +26,7 @@ export function AnnouncementsAside({ upcoming, notificationEmail, settingsHref }
           ))}
         </ul>
       </Card>
+      )}
       <Card className={`${styles.card} ${styles.notice} u-slide u-delay-4`}>
         <h2 className={styles.title}>How you hear from us</h2>
         <span className={styles.copy}>

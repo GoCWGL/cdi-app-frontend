@@ -11,7 +11,7 @@ export async function DocumentsScreen() {
   return (
     <>
       <PageHeader
-        breadcrumb={["Marketing", "Documents"]}
+        breadcrumb={["Operations", "Planning", "Documents"]}
         title="Documents"
         description="Service agreements, proposals and intake paperwork for each client. Each client sees theirs, plus shared policies, on their portal’s Documents page."
         actions={

@@ -149,3 +149,10 @@
   font-size: var(--font-size-13);
   color: var(--color-text-muted);
 }
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 260px;
+}

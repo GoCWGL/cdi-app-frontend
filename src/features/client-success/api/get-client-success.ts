@@ -1,80 +1,82 @@
-import { getClients } from "@/features/clients/api/get-clients";
+import type { Tone } from "@/components/ui/tone";
 import { ALL_CLIENTS } from "@/features/operations/types";
-import { today } from "@/lib/time/today";
-import type { ClientProgressData, ClientProgressRow, MediaAsset, MediaLibraryData, OnboardingData, OutreachStats } from "../types";
-import { getSetHealth } from "./health-store";
-import { mockMediaLibrary, mockOnboarding, mockOutreach } from "./mock-data";
+import { serverGet, serverGetIfAllowed } from "@/lib/api/server";
+import type { ClientProgressData, ClientProgressRow, MediaAsset, MediaKind, MediaLibraryData, OnboardingData } from "../types";
+import { emptyOnboarding } from "./onboarding";
 
-// TODO(api): replace with apiRequest calls via lib/api ("/onboarding", "/client-progress", "/media").
-
+// TODO(api): the CRM Server has no onboarding endpoint yet, so the page starts empty.
 export async function getOnboarding(): Promise<OnboardingData> {
-  return mockOnboarding;
+  return emptyOnboarding;
 }
-
-/** A client added in the app has no outreach yet; its goal and health are set later. */
-const noOutreach: OutreachStats = {
-  specialty: "New client",
-  owner: "Unassigned",
-  eventsDone: 0,
-  eventsTarget: 0,
-  providerRelationships: 0,
-  referralPartners: 0,
-  newPartners: 0,
-  assetsDelivered: 0,
-  leadGoal: 0,
-  converted: 0,
-  health: "Needs attention",
-};
 
 /**
- * One row per client on the Clients page, in the same order and with the same
- * name. Lead counts come from the client's leads, so they match their Leads page.
+ * One row per client, with this month's outreach and the client's lead total
+ * (the same number as "All time" on their Leads page).
  */
 export async function getClientProgress(): Promise<ClientProgressData> {
-  const clients = await getClients();
-  const rows: ClientProgressRow[] = clients.map((client) => {
-    const outreach = mockOutreach[client.id] ?? noOutreach;
-    return {
-      ...outreach,
-      specialty: client.status === "Onboarding" ? `${outreach.specialty} · onboarding` : outreach.specialty,
-      clientId: client.id,
-      practice: client.businessName,
-      contactName: client.primaryContact.name,
-      contactRole: client.primaryContact.role,
-      // Set by an admin on the client's profile; until then, the sample value.
-      health: getSetHealth(client.id) ?? outreach.health,
-      // Same as "All time" on the client's Leads page.
-      leads: client.totalLeads,
-      converted: Math.min(outreach.converted, client.totalLeads),
-    };
-  });
-
-  const monthLabel = (await today()).toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
-
-  return { monthLabel, clients: rows };
+  return serverGet<ClientProgressData>("/client-progress");
 }
 
-/** One client's row on Client Progress, so their full profile shows the same numbers. */
+/** One client's row on Client Progress, so their full profile shows the same numbers. Undefined without that area. */
 export async function getClientProgressRow(clientId: string): Promise<ClientProgressRow | undefined> {
-  const { clients } = await getClientProgress();
-  return clients.find((row) => row.clientId === clientId);
+  return (await serverGetIfAllowed<ClientProgressRow>(`/clients/${encodeURIComponent(clientId)}/progress`)) ?? undefined;
 }
 
-/** Every media file, with client names from the client list and folder counts from the files. */
+type ApiMediaAsset = Omit<MediaAsset, "size" | "added"> & { sizeBytes: number; contentType: string; added: string | null };
+type ApiMediaLibrary = {
+  storage: { usedBytes: number; breakdown: Record<string, number> };
+  folders: { name: string; count: number }[];
+  assets: ApiMediaAsset[];
+};
+
+/** Storage included with the workspace. */
+const TOTAL_GB = 50;
+const KINDS: readonly MediaKind[] = ["Video", "Image", "Document", "Audio"];
+const FOLDER_TONES: Tone[] = ["primary", "violet", "teal", "amber", "info", "indigo"];
+
+const gb = (bytes: number) => Math.round((bytes / 1024 ** 3) * 10) / 10;
+
+function fileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  const units = ["KB", "MB", "GB"];
+  let value = bytes / 1024;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit++;
+  }
+  return `${value < 10 ? value.toFixed(1) : Math.round(value)} ${units[unit]}`;
+}
+
+const toAsset = (a: ApiMediaAsset): MediaAsset => ({
+  id: a.id,
+  name: a.name,
+  kind: a.kind,
+  clientId: a.clientId,
+  client: a.client || (a.clientId === ALL_CLIENTS ? "All clients" : a.clientId === null ? "Internal" : "Removed client"),
+  folder: a.folder,
+  size: fileSize(a.sizeBytes),
+  added: a.added
+    ? new Date(a.added).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
+    : "—",
+});
+
+/** Every media file, with folder counts and storage used. */
 export async function getMediaLibrary(): Promise<MediaLibraryData> {
-  const names = new Map(clientsById(await getClients()));
-  const assets = mockMediaLibrary.assets.map((a) => ({
-    ...a,
-    client: a.clientId === ALL_CLIENTS ? "All clients" : a.clientId === null ? "Internal" : (names.get(a.clientId) ?? "Removed client"),
-  }));
-  const folders = mockMediaLibrary.folders.map((f) => ({ ...f, count: assets.filter((a) => a.folder === f.name).length }));
-  return { ...mockMediaLibrary, folders, assets };
+  const data = await serverGet<ApiMediaLibrary>("/media");
+  return {
+    storage: {
+      usedGb: gb(data.storage.usedBytes),
+      totalGb: TOTAL_GB,
+      breakdown: KINDS.map((kind) => ({ kind, gb: gb(data.storage.breakdown[kind] ?? 0) })).filter((b) => b.gb > 0),
+    },
+    folders: data.folders.map((f, i) => ({ ...f, tone: FOLDER_TONES[i % FOLDER_TONES.length] })),
+    assets: data.assets.map(toAsset),
+  };
 }
 
 /** One client's marketing files plus ones shared with every client; internal files never reach a portal. */
 export async function getClientMedia(clientId: string): Promise<MediaAsset[]> {
-  const { assets } = await getMediaLibrary();
-  return assets.filter((a) => a.clientId === clientId || a.clientId === ALL_CLIENTS);
+  const assets = await serverGet<ApiMediaAsset[]>(`/clients/${encodeURIComponent(clientId)}/media`);
+  return assets.map(toAsset);
 }
-
-const clientsById = (clients: { id: string; businessName: string }[]) => clients.map((c) => [c.id, c.businessName] as const);

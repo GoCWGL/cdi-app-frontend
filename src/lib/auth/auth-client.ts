@@ -23,5 +23,5 @@ export async function signIn(email: string, password: string, next?: string | nu
 }
 
 export async function signOut(): Promise<void> {
-  await fetch(routes.api.logout, { method: "POST" }).catch(() => undefined);
+  await fetch(routes.api.logout, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => undefined);
 }

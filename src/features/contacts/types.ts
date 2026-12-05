@@ -11,9 +11,8 @@ export type Contact = {
   company: string;
   role: string;
   owner: string;
-  tag: string;
-  /** Lead score, 0–100. */
-  score: number;
+  /** Tag names, sorted. */
+  tags: string[];
   lastActivity: string;
   source: string;
   related: {
@@ -36,3 +35,20 @@ export type ContactsData = {
   contacts: Contact[];
   total: string;
 };
+
+/** One contact from an import file, before the CRM Server checks it. */
+export type ContactImportRow = {
+  name: string;
+  email: string;
+  phone: string;
+  company: string;
+  role: string;
+  lifecycle: string;
+  owner: string;
+  source: string;
+  tags: string[];
+};
+
+export type ContactImportResult =
+  | { ok: true; imported: number; updated: number; skipped: number; tagsCreated: string[]; errors: string[] }
+  | { ok: false; error: string };

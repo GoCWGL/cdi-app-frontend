@@ -57,7 +57,7 @@ export function ProfileScreen({ profile }: { profile: ProfileData }) {
           <Card as="section" padding="none" className={`${styles.sideCard} u-slide u-delay-4`}>
             <h2 className={styles.cardTitle}>Change password</h2>
             <TextField id="pw-cur" label="Current password" type="password" autoComplete="current-password" />
-            <TextField id="pw-new" label="New password" type="password" placeholder="At least 12 characters" autoComplete="new-password" />
+            <TextField id="pw-new" label="New password" type="password" placeholder="At least 11 characters" autoComplete="new-password" />
             <TextField id="pw-conf" label="Confirm new password" type="password" autoComplete="new-password" />
             <div className={styles.footer}>
               <Button variant="primary">Update password</Button>

@@ -1,11 +1,12 @@
 import { getClients } from "@/features/clients/api/get-clients";
-import { getContacts } from "@/features/contacts/api/get-contacts";
+import { getContactsIfAllowed } from "@/features/contacts/api/get-contacts";
 import { getInvoices, getPaidByClient, getPayments } from "@/features/finance/api/get-finance";
+import { getTasksIfAllowed } from "@/features/operations/api/get-operations";
 import { getPipeline } from "@/features/pipeline/api/get-pipeline";
 import { today } from "@/lib/time/today";
 import { formatCurrency } from "@/utils/format/currency";
-import type { DashboardData, Kpi } from "../types";
-import { mockDashboard } from "./mock-data";
+import type { DashboardData, DashboardTask, Kpi } from "../types";
+import { dashboardDefaults } from "./defaults";
 
 // TODO(api): replace with apiRequest<DashboardData>("/dashboard") via lib/api.
 // Until then every figure is computed from the same data the other pages show,
@@ -15,13 +16,14 @@ import { mockDashboard } from "./mock-data";
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export async function getDashboard(): Promise<DashboardData> {
-  const [clients, paidByClient, invoices, payments, contacts, pipeline] = await Promise.all([
+  const [clients, paidByClient, invoices, payments, contacts, pipeline, taskData] = await Promise.all([
     getClients(),
     getPaidByClient(),
     getInvoices(),
     getPayments(),
-    getContacts(),
+    getContactsIfAllowed(),
     getPipeline(),
+    getTasksIfAllowed(),
   ]);
   const now = await today();
 
@@ -45,7 +47,7 @@ export async function getDashboard(): Promise<DashboardData> {
   const overdue = open.filter((i) => i.status === "Overdue").length;
 
   // Contacts page
-  const contactLeads = contacts.views.find((v) => v.lifecycle === "Lead")?.count ?? "0";
+  const contactLeads = contacts?.views.find((v) => v.lifecycle === "Lead")?.count ?? "0";
 
   const kpis: Kpi[] = [
     { label: "Active clients", value: String(active), delta: `of ${clients.length}`, sub: inactive ? `${onboarding} onboarding · ${inactive} inactive` : `${onboarding} onboarding`, icon: "briefcase", tone: "success" },
@@ -58,7 +60,7 @@ export async function getDashboard(): Promise<DashboardData> {
       icon: "target",
       tone: "info",
     },
-    { label: "Total contacts", value: contacts.total, delta: `${contactLeads} leads`, sub: "in Contacts", icon: "userPlus", tone: "violet" },
+    { label: "Total contacts", value: contacts?.total ?? "—", delta: `${contactLeads} leads`, sub: "in Contacts", icon: "userPlus", tone: "violet" },
     {
       label: "Total paid",
       value: formatCurrency(collected),
@@ -90,8 +92,22 @@ export async function getDashboard(): Promise<DashboardData> {
     return { name: stage.name, count: deals.length, value: deals.reduce((sum, d) => sum + d.value, 0), isWon: stage.isWon };
   });
 
+  // Tasks page: open tasks first (overdue, then today, then the rest), then done ones.
+  const urgency = { overdue: 0, today: 1, upcoming: 2, none: 3 } as const;
+  const tasks: DashboardTask[] = [...(taskData?.tasks ?? [])]
+    .sort((a, b) => Number(a.status === "Done") - Number(b.status === "Done") || urgency[a.dueState] - urgency[b.dueState])
+    .slice(0, 5)
+    .map((t) => ({
+      id: t.id,
+      title: t.title,
+      due: t.status === "Done" ? "Completed" : t.dueState === "overdue" ? `Overdue · ${t.due}` : t.dueState === "today" ? "Due today" : t.due,
+      priority: t.priority,
+      done: t.status === "Done",
+    }));
+
   return {
-    ...mockDashboard,
+    ...dashboardDefaults,
+    tasks,
     dateLabel: now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }),
     kpis,
     revenue,

@@ -1,8 +1,10 @@
 // Signs and verifies the session cookie with HMAC-SHA256 (Web Crypto, so it
 // works in proxy.ts and route handlers alike). Server-side only.
 //
-// TODO(auth): once the CRM Server is live, the cookie will hold the backend's
-// access/refresh tokens instead of this self-signed temporary session.
+// The CRM Server's own tokens live in separate httpOnly cookies (see
+// backend-auth.ts). This signed cookie only carries the claims the app needs
+// to route (role, client, name) without a server round trip; the CRM Server
+// still authorizes every request with the access token.
 
 export type Role = "admin" | "client";
 
@@ -12,21 +14,24 @@ export type Session = {
   name: string;
   /** The client account a "client" user belongs to. */
   clientId?: string;
+  /** "Super Admin" or "Admin" for staff. */
+  staffRole?: string;
+  /** Features an admin may use (every feature for a Super Admin). Refreshed with the access token. */
+  permissions?: string[];
   /** Expiry, seconds since epoch. */
   exp: number;
 };
 
 export const SESSION_COOKIE = "champion_session";
-export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 8; // 8 hours
 
 const DEV_FALLBACK_SECRET = "dev-only-session-secret-change-me";
 
 function sessionSecret(): string {
   const secret = process.env.SESSION_SECRET?.trim();
-  if (secret) return secret;
-  if (process.env.NODE_ENV === "production") {
-    throw new Error("SESSION_SECRET must be set in production.");
+  if (process.env.NODE_ENV === "production" && (!secret || secret.length < 32)) {
+    throw new Error("SESSION_SECRET must be set to at least 32 random characters in production.");
   }
+  if (secret) return secret;
   return DEV_FALLBACK_SECRET;
 }
 
@@ -51,8 +56,9 @@ async function hmacKey(): Promise<CryptoKey> {
   ]);
 }
 
-export async function signSession(session: Omit<Session, "exp">): Promise<string> {
-  const payload: Session = { ...session, exp: Math.floor(Date.now() / 1000) + SESSION_MAX_AGE_SECONDS };
+/** Signs the routing claims; `exp` (seconds since epoch) matches the refresh token's expiry. */
+export async function signSession(session: Omit<Session, "exp">, exp: number): Promise<string> {
+  const payload: Session = { ...session, exp };
   const body = toBase64Url(encoder.encode(JSON.stringify(payload)));
   const signature = new Uint8Array(await crypto.subtle.sign("HMAC", await hmacKey(), encoder.encode(body)));
   return `${body}.${toBase64Url(signature)}`;

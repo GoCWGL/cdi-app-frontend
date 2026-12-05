@@ -1,61 +1,49 @@
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { Icon } from "@/components/ui/Icon";
-import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Table } from "@/components/ui/Table";
 import { avatarTone, type Tone } from "@/components/ui/tone";
-import { routes } from "@/config/routes";
-import { getTeam } from "../api/get-administration";
-import type { RoleName } from "../types";
+import { features, SUPER_ADMIN } from "@/lib/auth/access";
+import { getTeamMembers, type StaffMember } from "../api/get-team";
+import { EditMemberButton, InviteMemberButton } from "./TeamMemberModal";
 import styles from "./TeamScreen.module.scss";
 
-const roleTone: Record<RoleName, Tone> = { Owner: "primary", Admin: "violet", "Outreach manager": "info", Coordinator: "teal", Billing: "amber" };
+const statusTone: Record<StaffMember["status"], Tone> = { Active: "success", Invited: "warning", Inactive: "neutral" };
+const featureLabel = new Map<string, string>(features.map((f) => [f.id, f.label]));
 
-/** Champion staff with access to the admin portal. */
-export async function TeamScreen() {
-  const { seats, members } = await getTeam();
-  const invited = members.filter((m) => m.status === "Invited").length;
-  const without2fa = members.filter((m) => m.status === "Active" && !m.twoFactor).length;
+const lastActive = (iso: string | null) =>
+  iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "Never";
+
+/** Champion staff with access to the admin portal. Super Admins only (proxy.ts and the CRM Server check). */
+export async function TeamScreen({ currentUserId }: { currentUserId: string }) {
+  const members = await getTeamMembers();
+  const count = (pred: (m: StaffMember) => boolean) => members.filter(pred).length;
 
   return (
     <>
       <PageHeader
         breadcrumb={["Account", "Team Members"]}
         title="Team Members"
-        description="Everyone at Champion who can sign in to the admin portal, their role and the practices they look after."
-        actions={
-          <>
-            <Button variant="glass" icon="shield" href={routes.admin.roles}>
-              Manage roles
-            </Button>
-            <Button variant="primary" icon="userPlus" raised>
-              Invite member
-            </Button>
-          </>
-        }
+        description="Everyone at Champion who can sign in to the admin portal. Super Admins control everything; Admins only see the features assigned to them."
+        actions={<InviteMemberButton />}
       />
 
       <section className={styles.summary}>
         <Card padding="sm" lift delayMs={120} className={styles.stat}>
-          <span className={styles.statLabel}>Seats</span>
-          <span className={styles.statValue}>
-            {seats.used}
-            <span className={styles.statOf}> / {seats.total}</span>
-          </span>
-          <ProgressBar value={(seats.used / seats.total) * 100} size="sm" delayMs={300} />
+          <span className={styles.statLabel}>Super Admins</span>
+          <span className={styles.statValue}>{count((m) => m.role === SUPER_ADMIN && m.status !== "Inactive")}</span>
+          <span className={styles.statSub}>Full control, including the team</span>
         </Card>
         <Card padding="sm" lift delayMs={180} className={styles.stat}>
-          <span className={styles.statLabel}>Pending invites</span>
-          <span className={styles.statValue}>{invited}</span>
-          <span className={styles.statSub}>Invites expire after 7 days</span>
+          <span className={styles.statLabel}>Admins</span>
+          <span className={styles.statValue}>{count((m) => m.role !== SUPER_ADMIN && m.status !== "Inactive")}</span>
+          <span className={styles.statSub}>Assigned features only</span>
         </Card>
         <Card padding="sm" lift delayMs={240} className={styles.stat}>
-          <span className={styles.statLabel}>Two-step verification</span>
-          <span className={styles.statValue}>{without2fa === 0 ? "All set" : `${without2fa} missing`}</span>
-          <span className={styles.statSub}>{without2fa ? "Ask them to turn it on in their profile" : "Every active member is protected"}</span>
+          <span className={styles.statLabel}>Pending invites</span>
+          <span className={styles.statValue}>{count((m) => m.status === "Invited")}</span>
+          <span className={styles.statSub}>Haven’t signed in yet</span>
         </Card>
       </section>
 
@@ -65,8 +53,8 @@ export async function TeamScreen() {
             <tr>
               <th>Member</th>
               <th>Role</th>
-              <th>Practices</th>
-              <th>2-step</th>
+              <th>Features</th>
+              <th>Status</th>
               <th>Last active</th>
               <th>
                 <span className="sr-only">Actions</span>
@@ -78,41 +66,35 @@ export async function TeamScreen() {
               <tr key={m.id} className={styles.row}>
                 <td>
                   <span className={styles.person}>
-                    <Avatar name={m.name} tone={avatarTone(i)} size="lg" online={m.lastActive === "Now"} />
+                    <Avatar name={m.name} tone={avatarTone(i)} size="lg" />
                     <span className={styles.stack}>
                       <span className={styles.strong}>
-                        {m.name} {m.status === "Invited" && <Badge tone="warning" size="sm">Invited</Badge>}
+                        {m.name} {m.id === currentUserId && <Badge tone="info" size="sm">You</Badge>}
                       </span>
-                      <span className={styles.sub}>
-                        {m.title} · {m.email}
-                      </span>
+                      <span className={styles.sub}>{[m.title, m.email].filter(Boolean).join(" · ")}</span>
                     </span>
                   </span>
                 </td>
                 <td>
-                  <Badge tone={roleTone[m.role]} size="sm">
+                  <Badge tone={m.role === SUPER_ADMIN ? "primary" : "violet"} size="sm">
                     {m.role}
                   </Badge>
                 </td>
-                <td className={styles.num}>{m.clients || "—"}</td>
-                <td>
-                  {m.twoFactor ? (
-                    <Icon name="checkCircle" size={17} strokeWidth={2} className={styles.ok} label="On" />
-                  ) : (
-                    <Icon name="alert" size={17} strokeWidth={2} className={styles.warn} label="Off" />
-                  )}
+                <td className={styles.muted}>
+                  {m.role === SUPER_ADMIN
+                    ? "Everything"
+                    : m.permissions.length
+                      ? m.permissions.map((p) => featureLabel.get(p) ?? p).join(", ")
+                      : "None yet"}
                 </td>
-                <td className={styles.muted}>{m.lastActive}</td>
+                <td>
+                  <Badge tone={statusTone[m.status]} size="sm">
+                    {m.status}
+                  </Badge>
+                </td>
+                <td className={styles.muted}>{lastActive(m.lastActive)}</td>
                 <td className={styles.action}>
-                  {m.status === "Invited" ? (
-                    <Button size="sm" icon="send">
-                      Resend
-                    </Button>
-                  ) : (
-                    <Button size="sm" icon="edit" aria-label={`Edit ${m.name}`}>
-                      Edit
-                    </Button>
-                  )}
+                  <EditMemberButton member={m} isSelf={m.id === currentUserId} />
                 </td>
               </tr>
             ))}

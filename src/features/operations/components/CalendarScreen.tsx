@@ -9,9 +9,9 @@ export async function CalendarScreen() {
   return (
     <>
       <PageHeader
-        breadcrumb={["Operations", "Calendar"]}
+        breadcrumb={["Operations", "Planning", "Calendar"]}
         title="Calendar"
-        description="Coaching sessions, discovery calls and workshops. Clients book straight into your open slots."
+        description="Client sessions, discovery calls and workshops in one week view."
         actions={
           <>
             <Button variant="glass" icon="link">

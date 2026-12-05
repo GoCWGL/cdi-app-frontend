@@ -1,6 +1,6 @@
 import type { PackagesData } from "../types";
-import { mockPackages } from "./mock-data";
+import { packagesContent } from "./content";
 
 export async function getPackages(): Promise<PackagesData> {
-  return mockPackages;
+  return packagesContent;
 }

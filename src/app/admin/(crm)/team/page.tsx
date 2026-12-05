@@ -5,6 +5,6 @@ import { requireSession } from "@/lib/auth/session";
 export const metadata: Metadata = { title: "Team Members" };
 
 export default async function TeamPage() {
-  await requireSession("admin");
-  return <TeamScreen />;
+  const session = await requireSession("admin");
+  return <TeamScreen currentUserId={session.userId} />;
 }

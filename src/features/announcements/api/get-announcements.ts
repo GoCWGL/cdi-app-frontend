@@ -1,24 +1,32 @@
-import { today } from "@/lib/time/today";
-import type { AnnouncementsData } from "../types";
-import { mockAnnouncements } from "./mock-data";
-import { readAnnouncementIds } from "./read-store";
-import { billingAnnouncements } from "./sources/billing";
-import { leadAnnouncements } from "./sources/leads";
-import { socialPostAnnouncements } from "./sources/social-posts";
+import { getClientAccount } from "@/features/clients/api/get-clients";
+import { serverGet } from "@/lib/api/server";
+import type { Announcement, AnnouncementsData } from "../types";
 
-// TODO(api): replace with apiRequest<AnnouncementsData>("/portal/announcements") via lib/api.
+type ApiAnnouncement = Omit<Announcement, "date" | "ctaHref" | "cta" | "link"> & {
+  at: string;
+  cta: string | null;
+  link: Announcement["link"] | null;
+};
+
+/** "Dec 4" from an ISO time, fixed to UTC so server and browser agree. */
+const shortDate = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
 /**
- * The client's announcements, newest first: their leads, social posts and
- * billing. Ones the client marked as read come back read.
+ * The client's announcements, newest first. The CRM Server builds them from
+ * the client's leads, social posts and billing, and remembers which ones the
+ * client marked as read.
  */
 export async function getAnnouncements(clientId: string): Promise<AnnouncementsData> {
-  const now = await today();
-  const sources = await Promise.all([leadAnnouncements(clientId, now), socialPostAnnouncements(clientId), billingAnnouncements(clientId, now.getUTCFullYear())]);
-  const read = readAnnouncementIds(clientId);
-  const announcements = sources
-    .flat()
-    .sort((a, b) => b.at.localeCompare(a.at))
-    .map(({ announcement: a }) => (read.has(a.id) ? { ...a, unread: false } : a));
-  return { upcoming: mockAnnouncements.upcoming, notificationEmail: mockAnnouncements.notificationEmail, announcements };
+  const [items, account] = await Promise.all([
+    serverGet<ApiAnnouncement[]>(`/clients/${encodeURIComponent(clientId)}/announcements`),
+    getClientAccount(clientId),
+  ]);
+  const announcements = items.map(({ at, cta, link, ...a }): Announcement => ({
+    ...a,
+    date: shortDate(at),
+    ...(cta ? { cta } : {}),
+    ...(link ? { link: { route: link.route, ...(link.postId ? { postId: link.postId } : {}) } } : {}),
+  }));
+  // TODO(api): "Coming up" has no CRM Server endpoint yet, so it stays hidden.
+  return { announcements, upcoming: [], notificationEmail: account?.primaryContact.email ?? "your email" };
 }

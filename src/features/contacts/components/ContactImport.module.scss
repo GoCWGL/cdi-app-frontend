@@ -1,0 +1,137 @@
+@use "abstracts" as *;
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2-5);
+}
+
+.label {
+  font-size: var(--font-size-13);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-6) var(--space-4);
+  border: 1.5px dashed var(--color-border-dashed);
+  border-radius: var(--radius-14);
+  background: rgba(255, 255, 255, 0.5);
+  text-align: center;
+  color: var(--color-text-subtle);
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+
+  &:hover,
+  &:focus-within {
+    border-color: var(--color-primary);
+  }
+
+  &:focus-within {
+    @include focus-ring;
+  }
+}
+
+.dropTitle {
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+}
+
+.hint {
+  font-size: var(--font-size-12);
+  color: var(--color-text-subtle);
+}
+
+.textarea {
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-11);
+  background: var(--color-glass-strong);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--font-size-12-5);
+  resize: vertical;
+  outline: none;
+
+  &:focus {
+    border-color: var(--color-primary);
+  }
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  font-size: var(--font-size-13);
+  font-weight: var(--font-weight-medium);
+  color: var(--tone-danger-fg);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.preview {
+  overflow: auto;
+  max-height: 280px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.strong {
+  font-weight: var(--font-weight-semibold);
+}
+
+.more {
+  display: block;
+  padding: var(--space-2) var(--space-3-5);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--font-size-12);
+  color: var(--color-text-subtle);
+}
+
+.result {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2-5);
+  padding: var(--space-3) var(--space-3-5);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-13-5);
+}
+
+.resultOk {
+  background: var(--tone-success-bg);
+  color: var(--tone-success-fg);
+}
+
+.resultError {
+  background: var(--tone-danger-bg);
+  color: var(--tone-danger-fg);
+}
+
+.errors {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-4);
+  font-size: var(--font-size-12-5);
+}

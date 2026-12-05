@@ -1,45 +1,6 @@
 import { monthBucket, parseLeadMonth } from "@/features/leads/lib/lead-month";
+import { csvCell, parseCsv } from "@/utils/csv";
 import { businessConnects, leadSources, leadStages, leadStatuses, offices, type LeadImportRow } from "@/features/leads/types";
-
-/** Splits CSV text into rows of cells, honoring quoted fields ("a, b" and "" escapes). */
-function parseCsv(text: string): string[][] {
-  const rows: string[][] = [];
-  let row: string[] = [];
-  let cell = "";
-  let quoted = false;
-
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (quoted) {
-      if (ch === '"' && text[i + 1] === '"') {
-        cell += '"';
-        i++;
-      } else if (ch === '"') {
-        quoted = false;
-      } else {
-        cell += ch;
-      }
-    } else if (ch === '"') {
-      quoted = true;
-    } else if (ch === "," || ch === "\t") {
-      row.push(cell);
-      cell = "";
-    } else if (ch === "\n" || ch === "\r") {
-      if (ch === "\r" && text[i + 1] === "\n") i++;
-      row.push(cell);
-      rows.push(row);
-      row = [];
-      cell = "";
-    } else {
-      cell += ch;
-    }
-  }
-  if (cell || row.length) {
-    row.push(cell);
-    rows.push(row);
-  }
-  return rows.filter((r) => r.some((c) => c.trim()));
-}
 
 /**
  * Header aliases accepted in an import file, mapped to LeadImportRow fields.
@@ -148,7 +109,6 @@ export const leadsCsvColumns = [
   "Notes",
 ] as const;
 
-const csvCell = (value: string) => (/[",\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value);
 
 /**
  * The downloadable import template: the lead sheet's columns and two sample

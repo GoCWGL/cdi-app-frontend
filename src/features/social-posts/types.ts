@@ -1,5 +1,3 @@
-// TODO(api): replace with Zod schemas once the CRM Server has social post endpoints.
-
 export const socialPlatforms = ["Instagram", "Facebook", "LinkedIn", "TikTok", "X"] as const;
 export type SocialPlatform = (typeof socialPlatforms)[number];
 

@@ -119,7 +119,7 @@ export function WorkspaceSettings({ general, brand, notifications, security, pla
             <div className={styles.preview} style={{ "--swatch": color } as CSSProperties}>
               <span className={styles.previewBar} />
               <span className={styles.previewText}>
-                <strong>Preview:</strong> Lakeview Dental’s portal
+                <strong>Preview:</strong> a client’s portal
               </span>
               <span className={styles.previewButton}>View all leads</span>
             </div>

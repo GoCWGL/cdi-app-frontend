@@ -2,8 +2,6 @@ import type { IconName } from "@/assets/icons/paths";
 import type { KpiItem } from "@/components/ui/KpiGrid";
 import type { Tone } from "@/components/ui/tone";
 
-// TODO(api): replace with Zod schemas once the CRM Server's endpoints exist.
-
 export const productKinds = ["Outreach package", "Add-on", "Event", "Marketing assets"] as const;
 /** A built-in kind, or a custom one an admin typed. */
 export type ProductKind = (typeof productKinds)[number] | (string & {});
@@ -79,6 +77,7 @@ export type PaymentsData = {
   kpis: KpiItem[];
   monthly: { label: string; value: number }[];
   payments: Payment[];
-  payout: { next: string; amount: number; account: string };
+  /** Null until a payment processor is connected. */
+  payout: { next: string; amount: number; account: string } | null;
   methods: { label: string; share: number; tone: Tone }[];
 };

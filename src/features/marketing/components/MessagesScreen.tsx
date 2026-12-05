@@ -10,7 +10,7 @@ export async function MessagesScreen() {
   return (
     <>
       <PageHeader
-        breadcrumb={["Operations", "SMS & Communications"]}
+        breadcrumb={["Marketing", "SMS & Communications"]}
         title="SMS & Communications"
         description="One inbox for texts and emails with every lead and client. Replies are logged on the contact’s timeline."
         actions={

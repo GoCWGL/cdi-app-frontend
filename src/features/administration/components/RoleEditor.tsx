@@ -61,7 +61,7 @@ export function RoleEditor({ modules, roles, memberCounts }: RolesData) {
               {role.name} permissions
             </h2>
             <p className={styles.matrixSub}>
-              {role.locked ? "The Owner role always has full access and can’t be changed." : `${memberCounts[role.name]} member${memberCounts[role.name] === 1 ? "" : "s"} · changes apply the next time they load a page.`}
+              {role.locked ? `${role.description} ${memberCounts[role.name]} member${memberCounts[role.name] === 1 ? "" : "s"}.` : `${memberCounts[role.name]} member${memberCounts[role.name] === 1 ? "" : "s"} · changes apply the next time they load a page.`}
             </p>
           </div>
           {!role.locked && (

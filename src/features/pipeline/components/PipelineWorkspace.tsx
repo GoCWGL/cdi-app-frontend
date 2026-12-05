@@ -26,7 +26,8 @@ const filters = ["Owner: Anyone", "Close date", "Deal type"];
 type PipelineWorkspaceProps = {
   stages: Stage[];
   deals: Deal[];
-  initialDealId: string;
+  /** Deal to show in the details panel first; none when there are no deals. */
+  initialDealId?: string;
 };
 
 /** Board / list of deals with a details panel for the selected deal. */
@@ -118,7 +119,7 @@ export function PipelineWorkspace({ stages, deals, initialDealId }: PipelineWork
           )}
         </div>
 
-        <DealDetails key={selected.id} deal={selected} stage={stageById.get(selected.stageId) ?? stages[0]} />
+        {selected && <DealDetails key={selected.id} deal={selected} stage={stageById.get(selected.stageId) ?? stages[0]} />}
       </div>
     </>
   );

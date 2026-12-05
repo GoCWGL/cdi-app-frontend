@@ -8,12 +8,11 @@ import { PipelineWorkspace } from "./PipelineWorkspace";
 /** Sales pipeline page. Server Component; the board itself is interactive. */
 export async function PipelineScreen() {
   const pipeline = await getPipeline();
-  const initialDeal = pipeline.deals.find((deal) => deal.name === "Quarterly advisory retainer") ?? pipeline.deals[0];
 
   return (
     <>
       <PageHeader
-        breadcrumb={["CRM", "Sales Pipeline"]}
+        breadcrumb={["Clients", "Sales Pipeline"]}
         title="Sales Pipeline"
         description="Track every opportunity from first inquiry to signed client. Stages are configurable per workspace."
         actions={
@@ -29,7 +28,7 @@ export async function PipelineScreen() {
         }
       />
       <PipelineSummaryTiles summary={pipeline.summary} />
-      <PipelineWorkspace stages={pipeline.stages} deals={pipeline.deals} initialDealId={initialDeal.id} />
+      <PipelineWorkspace stages={pipeline.stages} deals={pipeline.deals} initialDealId={pipeline.deals[0]?.id} />
     </>
   );
 }

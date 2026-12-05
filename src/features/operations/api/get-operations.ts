@@ -1,32 +1,111 @@
-import { getClients } from "@/features/clients/api/get-clients";
-import { getContacts } from "@/features/contacts/api/get-contacts";
-import { ALL_CLIENTS, type CalendarData, type CrmDocument, type DocumentsData, type FormsData, type TagsData, type TasksData, type WebsiteData } from "../types";
-import { mockCalendar, mockDocuments, mockForms, mockTagCatalog, mockTasks, mockWebsite } from "./mock-data";
+import { serverGet, serverGetIfAllowed } from "@/lib/api/server";
+import { today } from "@/lib/time/today";
+import { ALL_CLIENTS, type CalendarData, type CrmDocument, type CrmTag, type DocumentsData, type FormsData, type TagsData, type Task, type TasksData, type WebsiteData } from "../types";
 
-// TODO(api): replace with apiRequest calls via lib/api ("/tasks", "/calendar", "/forms", "/pages", "/documents").
+// The CRM Server has no calendar, forms, pages, documents or tags endpoints yet,
+// so those screens start empty.
+// TODO(api): replace with apiRequest calls via lib/api ("/calendar", "/forms", "/pages", "/documents", "/tags").
 
-export async function getTasks(): Promise<TasksData> {
-  return mockTasks;
+/** A task as the CRM Server's GET /tasks returns it (after snake_case → camelCase). */
+type ApiTask = Omit<Task, "due"> & { assigneeId: string | null; due: string | null };
+
+const shortDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+
+function dueLabel(task: ApiTask): string {
+  if (task.status === "Done") return "Done";
+  if (!task.due) return "No due date";
+  if (task.dueState === "today") return "Today";
+  return shortDate.format(new Date(`${task.due}T00:00:00Z`));
 }
 
+/** Everyone's tasks from the CRM Server, with the headline counts worked out from them. */
+export async function getTasks(): Promise<TasksData> {
+  return toTasksData(await serverGet<ApiTask[]>("/tasks"));
+}
+
+/** Like getTasks, but null for an admin who hasn't been given Tasks (so the dashboard still loads). */
+export async function getTasksIfAllowed(): Promise<TasksData | null> {
+  const apiTasks = await serverGetIfAllowed<ApiTask[]>("/tasks");
+  return apiTasks && toTasksData(apiTasks);
+}
+
+function toTasksData(apiTasks: ApiTask[]): TasksData {
+  const tasks: Task[] = apiTasks.map((t) => ({
+    id: t.id,
+    title: t.title,
+    relatedTo: t.relatedTo,
+    assignee: t.assignee,
+    due: dueLabel(t),
+    dueState: t.dueState,
+    priority: t.priority,
+    status: t.status,
+    mine: t.mine,
+  }));
+  const open = tasks.filter((t) => t.status !== "Done");
+  const dueToday = open.filter((t) => t.dueState === "today").length;
+  const overdue = open.filter((t) => t.dueState === "overdue").length;
+  const done = tasks.length - open.length;
+  return {
+    kpis: [
+      { label: "Open tasks", value: String(open.length), delta: `of ${tasks.length}`, sub: "not done yet", icon: "checkSquare", tone: "primary" },
+      { label: "Due today", value: String(dueToday), delta: "Today", sub: "still open", icon: "clock", tone: "info" },
+      { label: "Overdue", value: String(overdue), delta: "Late", sub: "past their due date", icon: "alert", tone: "danger" },
+      { label: "Completed", value: String(done), delta: "Done", sub: "marked done", icon: "checkCircle", tone: "success" },
+    ],
+    tasks,
+  };
+}
+
+/** This week (Monday first) with no events until the CRM Server has a calendar. */
 export async function getCalendar(): Promise<CalendarData> {
-  return mockCalendar;
+  const now = await today();
+  const todayIndex = (now.getUTCDay() + 6) % 7;
+  const monday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - todayIndex));
+  return { weekStart: monday.toISOString().slice(0, 10), todayIndex, events: [], bookingLinks: [] };
 }
 
 export async function getForms(): Promise<FormsData> {
-  return mockForms;
+  return {
+    kpis: [
+      { label: "Live forms", value: "0", delta: "—", sub: "published", icon: "clipboard", tone: "primary" },
+      { label: "Submissions", value: "0", delta: "—", sub: "last 30 days", icon: "send", tone: "info" },
+      { label: "Avg. conversion", value: "—", delta: "—", sub: "views → submits", icon: "trendUp", tone: "success" },
+      { label: "Form views", value: "0", delta: "—", sub: "last 30 days", icon: "eye", tone: "violet" },
+    ],
+    forms: [],
+    submissions: [],
+  };
 }
 
 export async function getWebsite(): Promise<WebsiteData> {
-  return mockWebsite;
+  return {
+    domain: "",
+    status: "Not published",
+    visits: [],
+    kpis: [
+      { label: "Visitors", value: "0", delta: "—", sub: "last 30 days", icon: "eye", tone: "info" },
+      { label: "Leads from site", value: "0", delta: "—", sub: "last 30 days", icon: "userPlus", tone: "primary" },
+      { label: "Site conversion", value: "—", delta: "—", sub: "visitors → leads", icon: "trendUp", tone: "success" },
+      { label: "Published pages", value: "0", delta: "—", sub: "live", icon: "globe", tone: "violet" },
+    ],
+    pages: [],
+    seo: [],
+  };
 }
 
-/** Every document, with the client name looked up from the client list. */
+/** Every document. Empty until the CRM Server stores documents. */
 export async function getDocuments(): Promise<DocumentsData> {
-  const names = new Map((await getClients()).map((c) => [c.id, c.businessName]));
-  const clientName = (d: CrmDocument) =>
-    d.clientId === ALL_CLIENTS ? "All clients" : d.clientId === null ? "Internal" : (names.get(d.clientId) ?? "Removed client");
-  return { ...mockDocuments, documents: mockDocuments.documents.map((d) => ({ ...d, client: clientName(d) })) };
+  const documents: CrmDocument[] = [];
+  return {
+    kpis: [
+      { label: "Awaiting signature", value: "0", delta: "—", sub: "sent", icon: "edit", tone: "warning" },
+      { label: "Signed this month", value: "0", delta: "—", sub: "this month", icon: "checkCircle", tone: "success" },
+      { label: "Avg. time to sign", value: "—", delta: "—", sub: "no signed documents yet", icon: "clock", tone: "info" },
+      { label: "Templates", value: "0", delta: "—", sub: "to reuse", icon: "copy", tone: "violet" },
+    ],
+    documents,
+    templates: [],
+  };
 }
 
 /**
@@ -38,12 +117,19 @@ export async function getClientDocuments(clientId: string): Promise<CrmDocument[
   return documents.filter((d) => (d.clientId === clientId || d.clientId === ALL_CLIENTS) && d.status !== "Draft");
 }
 
-/** The tag catalog, with how many contacts carry each tag (from Contacts), most used first. */
+/** A tag as the CRM Server's GET /tags returns it. */
+type ApiTag = Omit<CrmTag, "updated" | "tone"> & { tone: string; updated: string | null };
+
+const TAG_TONES = new Set<string>(["indigo", "primary", "violet", "teal", "sky", "amber", "info", "green", "pink"]);
+
+/** Every tag with how many contacts carry it, most used first (Super Admins only). */
 export async function getTags(): Promise<TagsData> {
-  const { contacts } = await getContacts();
-  const tags = mockTagCatalog.map((tag) => {
-    const tagged = contacts.filter((c) => c.tag === tag.name);
-    return { ...tag, contacts: tagged.length, sample: tagged.slice(0, 3).map((c) => c.name) };
-  });
-  return { tags: tags.sort((a, b) => b.contacts - a.contacts || a.name.localeCompare(b.name)) };
+  const tags = await serverGet<ApiTag[]>("/tags");
+  return {
+    tags: tags.map((t) => ({
+      ...t,
+      tone: (TAG_TONES.has(t.tone) ? t.tone : "indigo") as CrmTag["tone"],
+      updated: t.updated ? shortDate.format(new Date(t.updated)) : "—",
+    })),
+  };
 }

@@ -10,7 +10,7 @@ export async function TasksScreen() {
   return (
     <>
       <PageHeader
-        breadcrumb={["Operations", "Tasks"]}
+        breadcrumb={["Operations", "Planning", "Tasks"]}
         title="Tasks"
         description="Follow-ups, prep and admin across every client and deal, in one list or on a board."
         actions={

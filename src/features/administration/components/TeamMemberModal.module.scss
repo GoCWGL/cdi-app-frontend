@@ -1,0 +1,72 @@
+@use "abstracts" as *;
+
+.options {
+  display: grid;
+  gap: var(--space-2);
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-input);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.checked {
+  border-color: var(--color-primary);
+  background: #{tint(5%, white)};
+}
+
+.radio {
+  margin-top: 3px;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.name {
+  font-weight: var(--font-weight-semibold);
+}
+
+.hint,
+.note {
+  font-size: var(--font-size-12);
+  color: var(--color-text-muted);
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: var(--space-2);
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.features:disabled {
+  opacity: 0.6;
+}
+
+.feature {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-14);
+  cursor: pointer;
+}
+
+.access {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}

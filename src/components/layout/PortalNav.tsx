@@ -6,7 +6,7 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Icon } from "@/components/ui/Icon";
 import { PanelToggleIcon } from "@/components/ui/PanelToggleIcon";
-import { portalRoutes } from "@/config/routes";
+import { portalRoutes, type PortalRoutes } from "@/config/routes";
 import { cx } from "@/utils/cx";
 import { portalAccountGroup, portalNavGroups, type PortalNavGroup } from "./portal-nav";
 import styles from "./PortalNav.module.scss";
@@ -18,13 +18,15 @@ export type PortalNavProps = {
   user: { name: string; initials: string; role: string };
   /** Rendered next to the user, e.g. a sign-out button. */
   accountAction?: ReactNode;
+  /** Counts shown beside menu items (unread announcements, new leads); hidden when zero. */
+  badges?: Partial<Record<keyof PortalRoutes, number>>;
 };
 
 /**
  * Client portal navigation. Client Component for the collapse toggle and
  * the sliding active-page indicator.
  */
-export function PortalNav({ basePath, client, user, accountAction }: PortalNavProps) {
+export function PortalNav({ basePath, client, user, accountAction, badges }: PortalNavProps) {
   const pathname = usePathname();
   const paths = portalRoutes(basePath);
   const [collapsed, setCollapsed] = useState(false);
@@ -44,6 +46,7 @@ export function PortalNav({ basePath, client, user, accountAction }: PortalNavPr
           <span aria-hidden="true" className={cx(styles.indicator, activeIndex < 0 && styles.indicatorHidden)} />
           {items.map((item, i) => {
             const on = i === activeIndex;
+            const badge = badges?.[item.route] ?? 0;
             return (
               <Link
                 key={item.route}
@@ -55,8 +58,8 @@ export function PortalNav({ basePath, client, user, accountAction }: PortalNavPr
               >
                 <Icon name={item.icon} />
                 {expanded && <span className={styles.itemLabel}>{item.label}</span>}
-                {item.badge && (
-                  <span className={cx(expanded ? styles.badge : styles.badgeDot, on && styles.badgeOn)}>{item.badge}</span>
+                {badge > 0 && (
+                  <span className={cx(expanded ? styles.badge : styles.badgeDot, on && styles.badgeOn)}>{badge > 99 ? "99+" : badge}</span>
                 )}
               </Link>
             );

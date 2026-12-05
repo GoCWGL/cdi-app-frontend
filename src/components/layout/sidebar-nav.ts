@@ -6,7 +6,6 @@ export type SidebarItem = {
   icon: IconName;
   /** Omitted for modules that are not built yet. */
   href?: string;
-  badge?: string;
   /** Locked on the Growth plan. */
   premium?: boolean;
   /** Heading shown above the first item of each section; items of a section stay together. */
@@ -25,7 +24,11 @@ export type SidebarGroup = {
   items: SidebarItem[];
 };
 
-// TODO(api): badge counts are placeholders until the CRM Server exposes them.
+/**
+ * The main rail, in four categories: Overview, Clients (the practices we serve
+ * and their results), Marketing (what we create and send for them) and
+ * Operations (internal planning and finance).
+ */
 export const sidebarGroups: SidebarGroup[] = [
   {
     id: "overview",
@@ -34,84 +37,100 @@ export const sidebarGroups: SidebarGroup[] = [
     label: "Dashboard",
     icon: "dashboard",
     description: "Your business at a glance",
-    items: [
-      { label: "Dashboard", icon: "dashboard", href: routes.admin.dashboard },
-    ],
-  },
-  {
-    id: "contacts",
-    short: "Contacts",
-    category: "People",
-    label: "Contacts",
-    icon: "users",
-    description: "People and relationships",
-    items: [{ label: "Contacts", icon: "users", href: routes.admin.contacts }],
+    items: [{ label: "Dashboard", icon: "dashboard", href: routes.admin.dashboard }],
   },
   {
     id: "clients",
     short: "Clients",
-    category: "People",
+    category: "Clients",
     label: "Clients",
     icon: "briefcase",
-    description: "Everything after the sale",
+    description: "Client accounts and their portals",
     items: [{ label: "Clients", icon: "briefcase", href: routes.admin.clients }],
   },
   {
     id: "client-progress",
     short: "Client Progress",
-    category: "Business",
+    category: "Clients",
     label: "Client Progress",
     icon: "trendUp",
     description: "Leads and results for each client",
     items: [{ label: "Client Progress", icon: "trendUp", href: routes.admin.clientProgress }],
   },
   {
-    id: "ops",
-    short: "Operations",
-    category: "Business",
-    label: "Operations",
-    icon: "checkSquare",
-    description: "Planning, outreach and your website",
-    items: [
-      { section: "Planning", label: "Tasks", icon: "checkSquare", href: routes.admin.tasks, badge: "5" },
-      { section: "Planning", label: "Calendar", icon: "calendar", href: routes.admin.calendar },
-      { section: "Outreach", label: "Email Campaigns", icon: "mail", href: routes.admin.emailCampaigns },
-      { section: "Outreach", label: "Automations", icon: "zap", href: routes.admin.automations },
-      { section: "Website & forms", label: "Pages & Website", icon: "globe", href: routes.admin.website },
-      { section: "Website & forms", label: "Forms", icon: "clipboard", href: routes.admin.forms },
-      { section: "Organization", label: "Tags", icon: "tag", href: routes.admin.tags },
-    ],
+    id: "contacts",
+    short: "Contacts",
+    category: "Clients",
+    label: "Contacts",
+    icon: "users",
+    description: "People and relationships",
+    items: [{ label: "Contacts", icon: "users", href: routes.admin.contacts }],
   },
   {
     id: "social-posts",
     short: "Social Posts",
-    category: "Business",
+    category: "Marketing",
     label: "Social Posts",
     icon: "send",
     description: "Post cards for clients to approve",
     items: [{ label: "Social Posts", icon: "send", href: routes.admin.socialPosts }],
   },
   {
-    id: "marketing",
-    short: "Marketing",
-    category: "Business",
-    label: "Marketing",
-    icon: "megaphone",
-    description: "Documents and brand assets",
+    id: "campaigns",
+    short: "Campaigns",
+    category: "Marketing",
+    label: "Campaigns",
+    icon: "mail",
+    description: "Email campaigns and automated follow-ups",
     items: [
-      { label: "Documents", icon: "file", href: routes.admin.documents },
-      { label: "Media Library", icon: "image", href: routes.admin.mediaLibrary },
+      { label: "Email Campaigns", icon: "mail", href: routes.admin.emailCampaigns },
+      { label: "Automations", icon: "zap", href: routes.admin.automations },
+    ],
+  },
+  {
+    id: "website",
+    short: "Website",
+    category: "Marketing",
+    label: "Website",
+    icon: "globe",
+    description: "Pages, landing pages and forms",
+    items: [
+      { label: "Pages & Website", icon: "globe", href: routes.admin.website },
+      { label: "Forms", icon: "clipboard", href: routes.admin.forms },
+    ],
+  },
+  {
+    id: "media",
+    short: "Media Library",
+    category: "Marketing",
+    label: "Media Library",
+    icon: "image",
+    description: "Brand assets and client marketing files",
+    items: [{ label: "Media Library", icon: "image", href: routes.admin.mediaLibrary }],
+  },
+  {
+    id: "planning",
+    short: "Planning",
+    category: "Operations",
+    label: "Planning",
+    icon: "checkSquare",
+    description: "Tasks, schedule, documents and tags",
+    items: [
+      { section: "Work", label: "Tasks", icon: "checkSquare", href: routes.admin.tasks },
+      { section: "Work", label: "Calendar", icon: "calendar", href: routes.admin.calendar },
+      { section: "Records", label: "Documents", icon: "file", href: routes.admin.documents },
+      { section: "Records", label: "Tags", icon: "tag", href: routes.admin.tags },
     ],
   },
   {
     id: "finance",
     short: "Finance",
-    category: "Business",
+    category: "Operations",
     label: "Finance",
     icon: "receipt",
-    description: "Get paid and track revenue",
+    description: "Packages, invoices and payments",
     items: [
-      { label: "Products & Packages", icon: "tag", href: routes.admin.products },
+      { label: "Products & Packages", icon: "layers", href: routes.admin.products },
       { label: "Invoices", icon: "receipt", href: routes.admin.invoices },
       { label: "Payments", icon: "card", href: routes.admin.payments },
     ],
