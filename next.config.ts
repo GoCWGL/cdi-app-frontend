@@ -9,7 +9,7 @@ const isDev = process.env.NODE_ENV !== "production";
 // (cacheComponents). React escapes all rendered text and the app has no
 // dangerouslySetInnerHTML, so injected markup can't become a script.
 // next/font self-hosts Google fonts, so no external font origins are needed.
-const csp = [
+const cspRules = (framing: "none" | "any") => [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
@@ -17,15 +17,16 @@ const csp = [
   "font-src 'self' data:",
   `connect-src 'self'${process.env.NEXT_PUBLIC_API_BASE_URL ? ` ${process.env.NEXT_PUBLIC_API_BASE_URL}` : ""}${isDev ? " ws:" : ""}`,
   "object-src 'none'",
-  "frame-ancestors 'none'",
+  // Public forms (/f/…) can be embedded in an iframe on any website, and may
+  // send people on to the form's own thank-you page after submitting.
+  framing === "none" ? "frame-ancestors 'none'" : "frame-ancestors *",
   "base-uri 'self'",
-  "form-action 'self'",
+  framing === "none" ? "form-action 'self'" : "form-action 'self' https:",
   ...(isDev ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
+const csp = cspRules("none");
 
-const securityHeaders = [
-  { key: "Content-Security-Policy", value: csp },
-  { key: "X-Frame-Options", value: "DENY" },
+const sharedHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
@@ -33,6 +34,9 @@ const securityHeaders = [
   // HTTPS only (production; dev runs on http://localhost).
   ...(isDev ? [] : [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" }]),
 ];
+
+const securityHeaders = [{ key: "Content-Security-Policy", value: csp }, { key: "X-Frame-Options", value: "DENY" }, ...sharedHeaders];
+const publicFormHeaders = [{ key: "Content-Security-Policy", value: cspRules("any") }, ...sharedHeaders];
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -46,7 +50,11 @@ const nextConfig: NextConfig = {
     loadPaths: [path.join(process.cwd(), "src/styles")],
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      // Everything except the public forms under /f/.
+      { source: "/((?!f/).*)", headers: securityHeaders },
+      { source: "/f/:path*", headers: publicFormHeaders },
+    ];
   },
 };
 

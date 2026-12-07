@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { FormsScreen } from "@/features/operations";
+import { FormsScreen } from "@/features/forms";
 import { requireSession } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "Forms" };

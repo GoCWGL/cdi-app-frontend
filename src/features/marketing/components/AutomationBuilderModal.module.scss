@@ -1,0 +1,224 @@
+@use "abstracts" as *;
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+
+  input:not([type="checkbox"], [type="radio"]),
+  select {
+    height: 38px;
+    padding: 0 var(--space-3);
+    font-size: var(--font-size-13-5);
+  }
+}
+
+.section {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2-5);
+}
+
+.label {
+  float: left;
+  padding: 0;
+  font-size: var(--font-size-11-5);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.form input.nameInput {
+  height: 50px;
+  padding: 0 var(--space-4);
+  font-size: var(--font-size-17);
+  font-weight: var(--font-weight-semibold);
+  border-radius: var(--radius-14);
+}
+
+.help {
+  font-size: var(--font-size-12-5);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+
+  code {
+    padding: 1px var(--space-1);
+    border-radius: var(--radius-6);
+    background: var(--color-hover);
+    font-size: var(--font-size-12);
+  }
+}
+
+.trigger {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3-5);
+  border-radius: var(--radius-14);
+  background: var(--tone-bg);
+  color: var(--tone-fg);
+  font-size: var(--font-size-13-5);
+  font-weight: var(--font-weight-semibold);
+}
+
+.when {
+  font-size: var(--font-size-11);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.75;
+}
+
+.form select.formPick {
+  flex: 1;
+  min-width: 200px;
+  margin-left: var(--space-1);
+  color: var(--color-text);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.action {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2-5);
+  padding: var(--space-3) var(--space-3-5);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-14);
+  background: var(--color-surface);
+}
+
+.actionHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-10);
+  background: var(--tone-bg);
+  color: var(--tone-fg);
+}
+
+.actionName {
+  flex: 1;
+  font-size: var(--font-size-13-5);
+  font-weight: var(--font-weight-semibold);
+}
+
+.tools {
+  display: inline-flex;
+  gap: var(--space-0-5);
+
+  button {
+    @include button-reset;
+    display: inline-flex;
+    padding: var(--space-1-5);
+    border-radius: var(--radius-8);
+    color: var(--color-text-subtle);
+
+    &:hover:not(:disabled) {
+      background: var(--color-hover);
+      color: var(--color-text);
+    }
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+  }
+}
+
+.up {
+  transform: rotate(180deg);
+}
+
+.inputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.grow,
+.field,
+.days {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+
+  > span {
+    font-size: var(--font-size-12);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-muted);
+  }
+}
+
+.grow {
+  flex: 1 1 240px;
+}
+
+.field {
+  flex: 0 1 200px;
+}
+
+.days {
+  flex: 0 0 110px;
+}
+
+.hint {
+  font-size: var(--font-size-12);
+  color: var(--color-text-subtle);
+}
+
+.add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.activeRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3-5);
+  border-radius: var(--radius-14);
+  background: var(--color-hover);
+  font-size: var(--font-size-13-5);
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  padding: var(--space-2-5) var(--space-3);
+  border-radius: var(--radius-10);
+  background: var(--tone-danger-bg);
+  color: var(--tone-danger-fg);
+  font-size: var(--font-size-13);
+  font-weight: var(--font-weight-medium);
+}
+
+.delete {
+  margin-right: auto;
+}

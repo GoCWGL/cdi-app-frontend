@@ -42,6 +42,7 @@ export const routes = {
     tasks: "/admin/tasks",
     calendar: "/admin/calendar",
     forms: "/admin/forms",
+    formSubmissions: "/admin/forms/submissions",
     tags: "/admin/tags",
     socialPosts: "/admin/social-posts",
     website: "/admin/website",

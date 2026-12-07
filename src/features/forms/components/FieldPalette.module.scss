@@ -1,0 +1,238 @@
+@use "abstracts" as *;
+
+.palette {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-height: calc(100dvh - 260px);
+  min-height: 420px;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-14);
+  background: var(--color-track);
+
+  @media (max-width: 860px) {
+    position: static;
+    max-height: none;
+    min-height: 0;
+  }
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.title {
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-semibold);
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  padding: 0 var(--space-2-5);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text-subtle);
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 32px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    font-size: var(--font-size-12-5) !important;
+    outline: none;
+  }
+
+  &:focus-within {
+    border-color: var(--color-primary);
+  }
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0 calc(-1 * var(--space-1));
+  padding: 0 var(--space-1);
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-bottom: var(--space-1-5);
+  font-size: var(--font-size-11-5);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-2-5);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-11);
+  background: var(--color-surface);
+  cursor: grab;
+  user-select: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover {
+    border-color: var(--color-primary);
+    box-shadow: 0 2px 8px -4px rgba(15, 23, 42, 0.25);
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.onForm {
+  opacity: 0.62;
+}
+
+.grip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-9);
+  background: color-mix(in srgb, var(--color-primary) 9%, var(--color-surface));
+  color: var(--color-primary);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.name {
+  @include truncate;
+  font-size: var(--font-size-13);
+  font-weight: var(--font-weight-semibold);
+}
+
+.meta {
+  @include truncate;
+  font-size: var(--font-size-11-5);
+  color: var(--color-text-subtle);
+}
+
+.add {
+  @include button-reset;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  color: var(--color-text-subtle);
+
+  &:hover {
+    background: var(--color-primary);
+    color: #fff;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.added {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: var(--font-size-11-5);
+  font-weight: var(--font-weight-semibold);
+  color: var(--tone-success-fg);
+}
+
+.empty {
+  font-size: var(--font-size-12);
+  line-height: 1.45;
+  color: var(--color-text-subtle);
+}
+
+.maker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--color-border-dashed);
+
+  .group {
+    margin-bottom: 0;
+    color: var(--color-text);
+  }
+
+  input,
+  select,
+  textarea {
+    height: 34px;
+    padding: 0 var(--space-2-5) !important;
+    font-size: var(--font-size-13) !important;
+  }
+
+  textarea {
+    height: auto;
+    padding: var(--space-1-5) var(--space-2-5) !important;
+    resize: vertical;
+  }
+}
+
+.problem {
+  font-size: var(--font-size-12);
+  color: var(--tone-danger-fg);
+}
+
+.create {
+  @include button-reset;
+  height: 34px;
+  border-radius: var(--radius-10);
+  background: var(--color-primary);
+  color: #fff;
+  font-size: var(--font-size-13);
+  font-weight: var(--font-weight-semibold);
+
+  &:hover {
+    filter: brightness(1.05);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}

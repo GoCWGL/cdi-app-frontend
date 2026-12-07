@@ -1,0 +1,113 @@
+@use "abstracts" as *;
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+
+  code {
+    padding: 1px 5px;
+    border-radius: var(--radius-6, 6px);
+    background: var(--color-track);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.92em;
+    word-break: break-all;
+  }
+}
+
+.about {
+  font-size: var(--font-size-13);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.body textarea.code {
+  width: 100%;
+  padding: var(--space-3);
+  border-radius: var(--radius-12, 12px);
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--font-size-12);
+  line-height: 1.55;
+  resize: vertical;
+  white-space: pre;
+}
+
+.mapping {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.mapTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-semibold);
+
+  svg {
+    color: var(--color-primary);
+  }
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-13);
+
+  th {
+    padding: var(--space-1-5) var(--space-2);
+    text-align: left;
+    font-size: var(--font-size-11-5);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-subtle);
+  }
+
+  td {
+    padding: var(--space-2);
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+.on {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+}
+
+.off {
+  color: var(--color-text-disabled);
+}
+
+.req {
+  font-size: var(--font-size-11-5);
+  color: var(--color-text-subtle);
+}
+
+.note {
+  font-size: var(--font-size-12);
+  color: var(--color-text-subtle);
+}
+
+.warn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  padding: var(--space-2-5) var(--space-3);
+  border-radius: var(--radius-10);
+  background: var(--tone-warning-bg);
+  font-size: var(--font-size-13);
+  font-weight: var(--font-weight-medium);
+  color: var(--tone-warning-fg);
+}
+
+.preview {
+  margin-right: auto;
+}

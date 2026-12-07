@@ -44,20 +44,38 @@ export type Conversation = {
 
 export type MessagesData = { kpis: KpiItem[]; conversations: Conversation[] };
 
-export type FlowStep = { label: string; icon: IconName; tone: Tone };
+export type AutomationActionKind = "add_tag" | "create_task" | "notify";
+export const automationActionKinds: readonly AutomationActionKind[] = ["add_tag", "create_task", "notify"];
+
+/** add_tag: text is the tag. create_task: text is the title, userId the assignee, days the due date. notify: userId, text a note. */
+export type AutomationAction = { kind: AutomationActionKind; text: string; userId: string | null; days: number };
 
 export type Automation = {
   id: string;
   name: string;
   description: string;
-  trigger: FlowStep;
-  steps: FlowStep[];
+  trigger: "form_submitted";
+  /** null: every form. */
+  formId: string | null;
+  /** "" for every form, "Deleted form" when its form is gone. */
+  formName: string;
+  actions: AutomationAction[];
   active: boolean;
-  enrolled: number;
-  completed: string;
-  lastRun: string;
+  runs: number;
+  lastRunAt: string | null;
+  createdAt: string | null;
 };
 
-export type AutomationTemplate = { name: string; description: string; icon: IconName; tone: Tone };
+export type AutomationInput = { name: string; description: string; formId: string | null; actions: AutomationAction[]; active: boolean };
+export type AutomationResult = { ok: true; automation: Automation } | { ok: false; error: string };
 
-export type AutomationsData = { kpis: KpiItem[]; automations: Automation[]; templates: AutomationTemplate[] };
+export type AutomationTemplate = { name: string; description: string; icon: IconName; tone: Tone; input: AutomationInput };
+export type PickOption = { id: string; name: string };
+
+export type AutomationsData = {
+  kpis: KpiItem[];
+  automations: Automation[];
+  templates: AutomationTemplate[];
+  forms: (PickOption & { status: string })[];
+  staff: PickOption[];
+};
