@@ -6,7 +6,7 @@ import { Dot } from "@/components/ui/Dot";
 import { Icon } from "@/components/ui/Icon";
 import type { Tone } from "@/components/ui/tone";
 import { cx } from "@/utils/cx";
-import type { Announcement, AnnouncementCategory } from "../types";
+import { categoryLabel, type Announcement, type AnnouncementCategory } from "../types";
 import styles from "./AnnouncementCard.module.scss";
 
 const categoryTone: Record<AnnouncementCategory, Tone> = {
@@ -32,7 +32,7 @@ export function AnnouncementCard({ announcement, unread, onMarkRead, delayMs }: 
       className={cx(styles.card, announcement.pinned && styles.pinned, unread && styles.unread)}
     >
       <div className={styles.meta}>
-        <Badge tone={categoryTone[announcement.category]}>{announcement.category}</Badge>
+        <Badge tone={categoryTone[announcement.category]}>{categoryLabel[announcement.category]}</Badge>
         {announcement.pinned && (
           <span className={styles.pin}>
             <Icon name="pin" size={13} strokeWidth={2} />

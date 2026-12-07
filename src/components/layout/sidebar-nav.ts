@@ -84,7 +84,7 @@ export const sidebarGroups: SidebarGroup[] = [
     description: "Forms, posts, campaigns, automations, tasks and records",
     items: [
       { section: "Marketing", label: "Forms", icon: "clipboard", href: routes.admin.forms },
-      { section: "Marketing", label: "Social Posts", icon: "send", href: routes.admin.socialPosts },
+      { section: "Marketing", label: "Graphics Approval", icon: "palette", href: routes.admin.graphicsApproval },
       { section: "Marketing", label: "Email Campaigns", icon: "mail", href: routes.admin.emailCampaigns },
       { section: "Marketing", label: "Automations", icon: "zap", href: routes.admin.automations },
       { section: "Work", label: "Tasks", icon: "checkSquare", href: routes.admin.tasks },

@@ -57,7 +57,7 @@ export async function deleteSocialPost(id: string): Promise<SimpleResult> {
   return simple(() => serverApi(path(id), { method: "DELETE" }));
 }
 
-/** Admin-only: replies on a post's comment thread. The client sees it on Social Posts and as an announcement. */
+/** Admin-only: replies on a post's comment thread. The client sees it on Graphics Approval and as an announcement. */
 export async function addAdminComment(id: string, text: string): Promise<SimpleResult> {
   if (!(await authorizeAdmin("social_posts"))) return { ok: false, error: FORBIDDEN };
   if (!isSafeId(id)) return { ok: false, error: "That record wasn’t found." };

@@ -30,6 +30,9 @@ const invoiceTone: Record<InvoiceStatus, Tone> = { Draft: "neutral", Sent: "info
 const tabHints: Record<string, string> = {
   leads: "Every lead captured and followed up",
   marketing: "Campaigns and marketing assets",
+  graphicsApproval: "Graphics sent for the client’s approval",
+  socialMedia: "Content posted on their social channels",
+  socialAccounts: "The profiles we post to for them",
 };
 
 /**

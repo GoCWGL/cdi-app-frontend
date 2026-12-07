@@ -10,7 +10,6 @@ import { Dot } from "@/components/ui/Dot";
 import { SelectField, TextField } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
 import { Switch } from "@/components/ui/Switch";
-import { toneClass } from "@/components/ui/tone";
 import { cx } from "@/utils/cx";
 import type { SettingsData, TeamRole, ToggleSetting } from "../types";
 import styles from "./SettingsWorkspace.module.scss";
@@ -59,13 +58,10 @@ function ToggleList({ items, values, onToggle }: { items: ToggleSetting[]; value
 }
 
 /** Settings section nav plus the active panel. Saving is not wired to the API yet. */
-export function SettingsWorkspace({ business, offices, notifications, security, socials, team, profileHref }: SettingsData & { profileHref: string }) {
+export function SettingsWorkspace({ business, offices, notifications, security, team, profileHref, socialAccountsHref }: SettingsData & { profileHref: string; socialAccountsHref: string }) {
   const [section, setSection] = useState<Section>("business");
   const [toggles, setToggles] = useState<Record<string, boolean>>(() =>
     Object.fromEntries([...notifications, ...security].map((t) => [t.key, t.enabled])),
-  );
-  const [connected, setConnected] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(socials.map((s) => [s.name, s.connected])),
   );
 
   const toggle = (key: string) => setToggles((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -129,33 +125,11 @@ export function SettingsWorkspace({ business, offices, notifications, security, 
           <Panel
             key="social"
             title="Connected accounts"
-            description="Connect your social profiles so our team can post and report for you. You can disconnect at any time."
+            description="Your social profiles live on Social Accounts. Champion posts only to the accounts you add there."
           >
-            <div className={styles.socialGrid}>
-              {socials.map((social) => {
-                const isConnected = !!connected[social.name];
-                return (
-                  <div key={social.name} className={`${styles.social} u-lift`}>
-                    <span className={cx(styles.socialMark, toneClass(social.tone))}>{social.mark}</span>
-                    <span className={styles.listText}>
-                      <span className={styles.listLabel}>{social.name}</span>
-                      <span className={cx(styles.socialStatus, isConnected && styles.socialConnected)}>
-                        {isConnected ? `Connected · ${social.handle ?? social.name}` : "Not connected"}
-                      </span>
-                    </span>
-                    <Button
-                      size="sm"
-                      variant={isConnected ? "outline" : "primary"}
-                      onClick={() => setConnected((prev) => ({ ...prev, [social.name]: !isConnected }))}
-                      aria-label={`${isConnected ? "Disconnect" : "Connect"} ${social.name}`}
-                      className={styles.socialButton}
-                    >
-                      {isConnected ? "Disconnect" : "Connect"}
-                    </Button>
-                  </div>
-                );
-              })}
-            </div>
+            <Button href={socialAccountsHref} size="sm" variant="primary" icon="link" className={styles.socialButton}>
+              Manage social accounts
+            </Button>
           </Panel>
         )}
 

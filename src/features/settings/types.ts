@@ -7,14 +7,6 @@ export type ToggleSetting = {
   enabled: boolean;
 };
 
-export type SocialAccount = {
-  name: string;
-  mark: string;
-  tone: Tone;
-  connected: boolean;
-  handle?: string;
-};
-
 export type TeamRole = "Owner" | "Manager" | "Viewer";
 
 export type TeamMember = {
@@ -30,6 +22,5 @@ export type SettingsData = {
   offices: { name: string; tone: Tone }[];
   notifications: ToggleSetting[];
   security: ToggleSetting[];
-  socials: SocialAccount[];
   team: TeamMember[];
 };

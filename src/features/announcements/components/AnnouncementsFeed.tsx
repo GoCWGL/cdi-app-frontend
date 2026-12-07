@@ -11,15 +11,15 @@ import type { Announcement, AnnouncementCategory } from "../types";
 import { AnnouncementCard } from "./AnnouncementCard";
 import styles from "./AnnouncementsFeed.module.scss";
 
-type Filter = "All" | "Unread" | "Leads" | "Social posts" | "Billing";
+type Filter = "All" | "Unread" | "Leads" | "Graphics" | "Billing";
 
 const filterCategory: Partial<Record<Filter, AnnouncementCategory>> = {
   Leads: "Leads",
-  "Social posts": "Social post",
+  Graphics: "Social post",
   Billing: "Billing",
 };
 
-const filters: Filter[] = ["All", "Unread", "Leads", "Social posts", "Billing"];
+const filters: Filter[] = ["All", "Unread", "Leads", "Graphics", "Billing"];
 
 type AnnouncementsFeedProps = {
   announcements: Announcement[];
@@ -54,7 +54,7 @@ export function AnnouncementsFeed({ announcements, aside, canMarkRead }: Announc
     <>
       <PageHeader
         title="Announcements"
-        description="Updates from your Champion Dentists & Doctors team on your leads, social posts and billing."
+        description="Updates from your Champion Dentists & Doctors team on your leads, graphics and billing."
         actions={
           <Button variant="glass" icon="checkDouble" onClick={markAllRead}>
             Mark all as read

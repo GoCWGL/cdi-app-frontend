@@ -1,6 +1,6 @@
 import type { Tone } from "@/components/ui/tone";
 import { getAnnouncements } from "@/features/announcements/api/get-announcements";
-import type { AnnouncementCategory } from "@/features/announcements/types";
+import { categoryLabel, type AnnouncementCategory } from "@/features/announcements/types";
 import { getClientAccount } from "@/features/clients/api/get-clients";
 import type { Lead, LeadsData } from "@/features/leads/types";
 import { serverGetIfAllowed } from "@/lib/api/server";
@@ -62,7 +62,7 @@ export async function getPortalDashboard(clientId: string): Promise<PortalDashbo
     sourcesMonth: months.at(-1)!.long,
     sources: [...sourceCounts].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count),
     recentLeads: leads.slice(0, 5).map((l) => ({ id: l.id, name: l.name, office: l.office, source: l.source, when: l.month, status: l.status })),
-    news: announcements.announcements.slice(0, 3).map((a) => ({ id: a.id, title: a.title, meta: `${a.category} · ${a.date}`, tone: newsTone[a.category] })),
+    news: announcements.announcements.slice(0, 3).map((a) => ({ id: a.id, title: a.title, meta: `${categoryLabel[a.category]} · ${a.date}`, tone: newsTone[a.category] })),
     membership: {
       plan: account?.plan || "No plan yet",
       note: account?.contract ? `${account.contract.months}-month contract from ${account.contract.startMonth}` : "Contract not set yet",

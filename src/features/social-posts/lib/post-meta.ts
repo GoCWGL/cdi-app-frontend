@@ -49,3 +49,6 @@ export function newAdminComments(post: { comments: readonly PostComment[]; clien
 export function unseenAdminActivity(post: { comments: readonly PostComment[]; clientSeenAt?: string | null }): PostComment[] {
   return post.comments.filter((c) => c.role === "admin" && (c.kind === "comment" || c.kind === "sent") && (!post.clientSeenAt || c.at > post.clientSeenAt));
 }
+
+/** Where the browser loads a post's image or video (proxied, with the viewer's session). */
+export const mediaSrc = (post: { id: string; updatedAt: string }) => `/api/social-media/${encodeURIComponent(post.id)}/media?v=${encodeURIComponent(post.updatedAt)}`;

@@ -1,6 +1,9 @@
-/** The portal only announces leads, social posts and billing. */
+/** The portal only announces leads, graphics in approval and billing. The CRM Server still calls graphics "Social post". */
 export const announcementCategories = ["Leads", "Social post", "Billing"] as const;
 export type AnnouncementCategory = (typeof announcementCategories)[number];
+
+/** What each category is called on screen. */
+export const categoryLabel: Record<AnnouncementCategory, string> = { Leads: "Leads", "Social post": "Graphics approval", Billing: "Billing" };
 
 export type Announcement = {
   id: string;
@@ -11,8 +14,8 @@ export type Announcement = {
   cta?: string;
   /** Where the CTA goes; set by the portal screen for its own base path. */
   ctaHref?: string;
-  /** Portal page (and, for a social post, ?post=) the CTA opens. */
-  link?: { route: "socialPosts" | "leads" | "memberships"; postId?: string };
+  /** Portal page (and, for a graphic, ?post=) the CTA opens. */
+  link?: { route: "graphicsApproval" | "leads" | "memberships"; postId?: string };
   pinned: boolean;
   unread: boolean;
   from: string;

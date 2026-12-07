@@ -8,6 +8,8 @@ type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 export type RequestOptions = {
   method?: Method;
   body?: unknown;
+  /** Multipart body (file uploads); sent as is, instead of `body`. */
+  form?: FormData;
   query?: Record<string, string | number | boolean | undefined>;
   /** Access token, attached server-side only (read from the httpOnly cookie). */
   accessToken?: string;
@@ -23,7 +25,7 @@ export type RequestOptions = {
  * here means the session is really over; lib/api/server.ts handles that.
  */
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = "GET", body, query, accessToken, signal } = options;
+  const { method = "GET", body, form, query, accessToken, signal } = options;
 
   const url = new URL(path.replace(/^\//, ""), requireApiBaseUrl().replace(/\/?$/, "/"));
   for (const [key, value] of Object.entries(query ?? {})) {
@@ -31,7 +33,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   }
 
   const headers: Record<string, string> = { Accept: "application/json" };
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (body !== undefined && !form) headers["Content-Type"] = "application/json";
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
 
   let response: Response;
@@ -39,7 +41,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     response = await fetch(url, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(camelToSnake(body)),
+      body: form ?? (body === undefined ? undefined : JSON.stringify(camelToSnake(body))),
       signal,
       cache: "no-store",
     });

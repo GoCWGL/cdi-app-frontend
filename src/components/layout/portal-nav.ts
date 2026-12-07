@@ -23,7 +23,8 @@ export const portalNavGroups: PortalNavGroup[] = [
     items: [
       { label: "Leads", route: "leads", icon: "target" },
       { label: "Marketing", route: "marketing", icon: "image" },
-      { label: "Social Posts", route: "socialPosts", icon: "send" },
+      { label: "Graphics Approval", route: "graphicsApproval", icon: "palette" },
+      { label: "Social Media", route: "socialMedia", icon: "send" },
     ],
   },
   {
@@ -36,6 +37,7 @@ export const portalNavGroups: PortalNavGroup[] = [
 export const portalAccountGroup: PortalNavGroup = {
   label: "Account",
   items: [
+    { label: "Social Accounts", route: "socialAccounts", icon: "link" },
     { label: "Settings", route: "settings", icon: "sliders" },
     { label: "Profile", route: "profile", icon: "user" },
   ],

@@ -75,12 +75,12 @@ export function SocialPostsWorkspace({ posts, clients, clientId }: Props) {
           <>
             <SegmentedControl options={viewOptions} value={view} onChange={setView} ariaLabel="View" size="sm" />
             <Button variant="primary" icon="plus" raised onClick={() => setOpenId("new")}>
-              New post
+              New graphic
             </Button>
           </>
         }
       >
-        <SearchField id={`${id}-q`} label="Search posts" placeholder="Search title or caption" value={query} onChange={(e) => setQuery(e.target.value)} className={toolbarSearchClass} />
+        <SearchField id={`${id}-q`} label="Search graphics" placeholder="Search title or caption" value={query} onChange={(e) => setQuery(e.target.value)} className={toolbarSearchClass} />
         {!clientId && (
           <SelectField
             id={`${id}-client`}
@@ -117,7 +117,7 @@ export function SocialPostsWorkspace({ posts, clients, clientId }: Props) {
             <thead>
               <tr>
                 <th className={styles.colNum}>#</th>
-                <th>Post</th>
+                <th>Graphic</th>
                 {!clientId && <th>Client</th>}
                 <th>Status</th>
                 <th>Platforms</th>
@@ -158,13 +158,13 @@ export function SocialPostsWorkspace({ posts, clients, clientId }: Props) {
               <tr className={styles.addRow}>
                 <td colSpan={clientId ? 7 : 8}>
                   <button type="button" onClick={() => setOpenId("new")}>
-                    <Icon name="plus" size={14} strokeWidth={2.2} /> Add a post
+                    <Icon name="plus" size={14} strokeWidth={2.2} /> Add a graphic
                   </button>
                 </td>
               </tr>
             </tbody>
           </table>
-          {shown.length === 0 && <EmptyState title="No posts match" description="Try another client, status or search — or add a new post." />}
+          {shown.length === 0 && <EmptyState title="No graphics match" description="Try another client, status or search — or add a new graphic." />}
         </div>
       ) : (
         <div className={styles.board}>
@@ -192,7 +192,7 @@ export function SocialPostsWorkspace({ posts, clients, clientId }: Props) {
                   ))}
                   {s === "Draft" && (
                     <button type="button" className={styles.addCard} onClick={() => setOpenId("new")}>
-                      <Icon name="plus" size={14} strokeWidth={2.2} /> New post
+                      <Icon name="plus" size={14} strokeWidth={2.2} /> New graphic
                     </button>
                   )}
                 </div>

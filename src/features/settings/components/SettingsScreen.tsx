@@ -9,7 +9,7 @@ export async function SettingsScreen({ scope }: { scope: PortalScope }) {
   return (
     <>
       <PageHeader title="Settings" description="Manage your business details, notifications and connected accounts." />
-      <SettingsWorkspace {...data} profileHref={portalRoutes(scope.basePath).profile} />
+      <SettingsWorkspace {...data} profileHref={portalRoutes(scope.basePath).profile} socialAccountsHref={portalRoutes(scope.basePath).socialAccounts} />
     </>
   );
 }

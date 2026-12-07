@@ -8,5 +8,7 @@ export const profileTabs: readonly ProfileTab[] = [
   { label: "Overview", route: "overview", icon: "building" },
   { label: "Leads", route: "leads", icon: "target" },
   { label: "Marketing", route: "marketing", icon: "image" },
-  { label: "Social Posts", route: "socialPosts", icon: "send" },
+  { label: "Graphics Approval", route: "graphicsApproval", icon: "palette" },
+  { label: "Social Media", route: "socialMedia", icon: "send" },
+  { label: "Social Accounts", route: "socialAccounts", icon: "link" },
 ];

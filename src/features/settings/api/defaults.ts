@@ -1,9 +1,8 @@
 import type { SettingsData } from "../types";
 
 // Starting preferences for a client portal until the CRM Server stores them.
-// No social account starts connected.
 
-export const settingsDefaults: Pick<SettingsData, "notifications" | "security" | "socials"> = {
+export const settingsDefaults: Pick<SettingsData, "notifications" | "security"> = {
   notifications: [
     { key: "lead_email", label: "New lead alerts by email", description: "Instant email for every new lead", enabled: true },
     { key: "lead_sms", label: "New lead alerts by SMS", description: "Text message to the practice’s mobile number", enabled: false },
@@ -14,12 +13,5 @@ export const settingsDefaults: Pick<SettingsData, "notifications" | "security" |
   security: [
     { key: "twofa", label: "Two-step verification", description: "Ask for a code when signing in on a new device", enabled: true },
     { key: "alerts", label: "Sign-in alerts", description: "Email me when someone signs in to the portal", enabled: false },
-  ],
-  socials: [
-    { name: "Facebook", mark: "Fb", tone: "info", connected: false },
-    { name: "Instagram", mark: "Ig", tone: "pink", connected: false },
-    { name: "LinkedIn", mark: "In", tone: "ocean", connected: false },
-    { name: "YouTube", mark: "Yt", tone: "danger", connected: false },
-    { name: "Google Business Profile", mark: "G", tone: "success", connected: false },
   ],
 };

@@ -66,13 +66,17 @@ export async function proxy(request: NextRequest) {
     return next(request, cookies);
   }
 
-  const area = pathname.startsWith("/admin") ? "admin" : "client";
-
   if (!session) {
     const login = new URL("/login", request.url);
     login.searchParams.set("next", pathname + search);
     return withCookies(NextResponse.redirect(login), cookies);
   }
+
+  // A platform sending the browser back after connecting a social account:
+  // admins and clients both land here; the CRM Server checks who started it.
+  if (pathname.startsWith("/oauth/")) return next(request, cookies);
+
+  const area = pathname.startsWith("/admin") ? "admin" : "client";
 
   if (session.role !== area) {
     return withCookies(NextResponse.redirect(new URL(homeFor(session.role), request.url)), cookies);
@@ -87,5 +91,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/login", "/admin/:path*", "/client/:path*"],
+  matcher: ["/", "/login", "/admin/:path*", "/client/:path*", "/oauth/:path*"],
 };

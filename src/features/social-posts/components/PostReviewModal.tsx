@@ -55,7 +55,7 @@ export function PostReviewModal({ post, accountName, onClose, canRespond }: Prop
       title={post.title}
       description={
         post.status === "Pending approval"
-          ? "Review the post below. Approve it, or tell us what to change."
+          ? "Review the graphic below. Approve it, or tell us what to change."
           : post.status === "Not approved"
             ? "We’re working on your changes. You can still approve it as is."
             : post.status === "Approved"

@@ -8,7 +8,7 @@ export const features = [
   { id: "products", label: "Products & Packages" },
   { id: "leads", label: "Leads" },
   { id: "client_progress", label: "Client Progress" },
-  { id: "social_posts", label: "Social Posts" },
+  { id: "social_posts", label: "Graphics Approval & Social Media" },
   { id: "media", label: "Media Library" },
   { id: "billing", label: "Invoices & Payments" },
   { id: "tasks", label: "Tasks" },
@@ -32,7 +32,7 @@ const PAGES: [prefix: string, needs: Feature[]][] = [
   ["/admin/invoices", ["billing"]],
   ["/admin/payments", ["billing"]],
   ["/admin/client-progress", ["client_progress"]],
-  ["/admin/social-posts", ["social_posts"]],
+  ["/admin/graphics-approval", ["social_posts"]],
   ["/admin/media-library", ["media"]],
   ["/admin/tasks", ["tasks"]],
 ];
@@ -40,7 +40,9 @@ const PAGES: [prefix: string, needs: Feature[]][] = [
 /** Tabs of a client's profile (and an admin's view of their portal) and the extra feature each needs. */
 const CLIENT_TABS: Record<string, Feature> = {
   leads: "leads",
-  "social-posts": "social_posts",
+  "graphics-approval": "social_posts",
+  "social-media": "social_posts",
+  "social-accounts": "social_posts",
   marketing: "media",
   memberships: "billing",
 };

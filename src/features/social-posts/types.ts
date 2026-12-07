@@ -60,3 +60,78 @@ export type SocialPostInput = {
 };
 
 export type SocialPostResult = { ok: true; post: SocialPost } | { ok: false; error: string };
+
+// ---- Social media (published to the client's connected accounts) -----------------
+
+/** An uploaded image or video; served at /api/social-media/:id/media. */
+export type PostMedia = { kind: "Image" | "Video"; contentType: string; sizeBytes: number };
+
+/**
+ * Where one platform's copy of a post is: Scheduled (waiting for its time),
+ * Publishing (being sent), Processing (sent; the platform is still working on
+ * the video), Published (live, with its link) or Failed (with the reason).
+ */
+export const deliveryStatuses = ["Scheduled", "Publishing", "Processing", "Published", "Failed"] as const;
+export type DeliveryStatus = (typeof deliveryStatuses)[number];
+
+export type SocialDelivery = {
+  platform: SocialPlatform;
+  status: DeliveryStatus;
+  /** The live post, once published. */
+  url: string | null;
+  error: string | null;
+  publishedAt: string | null;
+};
+
+/** Content Champion published (or scheduled) on a client's connected accounts. */
+export type SocialMediaPost = {
+  id: string;
+  clientId: string;
+  caption: string;
+  platforms: SocialPlatform[];
+  media: PostMedia | null;
+  /** ISO time it goes out (or went out). */
+  publishAt: string;
+  deliveries: SocialDelivery[];
+  authorName: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** The post's fields; the image or video travels next to them as a file. */
+export type SocialMediaFields = {
+  caption: string;
+  platforms: string[];
+  /** ISO time with offset; null publishes right away. */
+  publishAt: string | null;
+  /** Edit only: drop the current image or video. */
+  removeMedia?: boolean;
+};
+
+export type SocialMediaResult = { ok: true; post: SocialMediaPost } | { ok: false; error: string };
+
+/** A client's account on one platform, connected by signing in to it. */
+export type SocialAccount = {
+  platform: SocialPlatform;
+  name: string;
+  handle: string;
+  url: string;
+  avatarUrl: string | null;
+  /** "Reconnect needed": the platform stopped accepting the sign-in (expired or revoked). */
+  status: "Connected" | "Reconnect needed";
+  statusDetail: string | null;
+  connectedBy: string;
+  connectedAt: string | null;
+};
+
+/** Whether this server has the platform's app keys, so it can be connected. */
+export type PlatformAvailability = { platform: SocialPlatform; provider: string; available: boolean };
+
+/** An account the person can pick after signing in (e.g. one of several Facebook Pages). */
+export type AccountCandidate = { key: string; platform: SocialPlatform; name: string; handle: string; url: string; avatarUrl: string | null };
+
+/** Most characters X accepts in one post. */
+export const X_MAX_TEXT = 280;
+
+/** Largest image or video upload (the CRM Server's limit). */
+export const MAX_MEDIA_BYTES = 25 * 1024 * 1024;

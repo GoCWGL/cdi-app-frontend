@@ -32,7 +32,7 @@ export function PortalSocialBoard({ posts, accountName, canRespond, initialOpenI
   const withNew = posts.filter((p) => newAdminComments(p).length > 0);
 
   if (posts.length === 0) {
-    return <EmptyState title="No posts yet" description="When Champion prepares social posts for you, they’ll appear here for your approval." />;
+    return <EmptyState title="No graphics yet" description="When Champion designs graphics for you, they’ll appear here for your approval." />;
   }
 
   return (

@@ -14,6 +14,8 @@ const cspRules = (framing: "none" | "any") => [
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
+  // Social media videos: our own media route, plus local previews before upload.
+  "media-src 'self' blob:",
   "font-src 'self' data:",
   `connect-src 'self'${process.env.NEXT_PUBLIC_API_BASE_URL ? ` ${process.env.NEXT_PUBLIC_API_BASE_URL}` : ""}${isDev ? " ws:" : ""}`,
   "object-src 'none'",
@@ -42,12 +44,23 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   experimental: {
     agentFeedback: true,
+    // Social media posts upload an image or video (up to 25 MB) through a server action.
+    serverActions: { bodySizeLimit: "26mb" },
   },
   cacheComponents: true,
   partialPrefetching: true,
   sassOptions: {
     // Lets CSS Modules write `@use "abstracts" as *;` without relative paths.
     loadPaths: [path.join(process.cwd(), "src/styles")],
+  },
+  // Social Posts became Graphics Approval: keep old links and bookmarks working.
+  async redirects() {
+    return [
+      { source: "/admin/social-posts", destination: "/admin/graphics-approval", permanent: true },
+      { source: "/client/social-posts", destination: "/client/graphics-approval", permanent: true },
+      { source: "/admin/clients/:clientId/social-posts", destination: "/admin/clients/:clientId/graphics-approval", permanent: true },
+      { source: "/admin/clients/:clientId/portal/social-posts", destination: "/admin/clients/:clientId/portal/graphics-approval", permanent: true },
+    ];
   },
   async headers() {
     return [

@@ -103,11 +103,11 @@ export function PostEditorModal({ open, onClose, post, clients, defaultClientId 
       open={open}
       onClose={onClose}
       size="lg"
-      title={post ? post.title : "New social post"}
+      title={post ? post.title : "New graphic for approval"}
       description={
         post
           ? `${post.clientName} · last updated ${new Date(post.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}`
-          : "Create a post card. Save it as a draft, or send it to the client to approve."
+          : "Create a graphic card. Save it as a draft, or send it to the client to approve."
       }
       icon={<IconTile icon={post ? "edit" : "plus"} tone="primary" size="lg" variant="solid" />}
       footer={
