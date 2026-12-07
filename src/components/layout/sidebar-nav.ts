@@ -26,8 +26,8 @@ export type SidebarGroup = {
 
 /**
  * The main rail, in four categories: Overview, Clients (the practices we serve
- * and their results), Marketing (what we create and send for them) and
- * Operations (internal planning and finance).
+ * and their results), Marketing (forms, posts, campaigns, automations, tasks,
+ * documents and brand assets) and Billing (finance).
  */
 export const sidebarGroups: SidebarGroup[] = [
   {
@@ -76,36 +76,21 @@ export const sidebarGroups: SidebarGroup[] = [
     items: [{ label: "Contacts", icon: "users", href: routes.admin.contacts }],
   },
   {
-    id: "social-posts",
-    short: "Social Posts",
+    id: "operations",
+    short: "Operations",
     category: "Marketing",
-    label: "Social Posts",
-    icon: "send",
-    description: "Post cards for clients to approve",
-    items: [{ label: "Social Posts", icon: "send", href: routes.admin.socialPosts }],
-  },
-  {
-    id: "campaigns",
-    short: "Campaigns",
-    category: "Marketing",
-    label: "Campaigns",
-    icon: "mail",
-    description: "Email campaigns and automated follow-ups",
+    label: "Operations",
+    icon: "zap",
+    description: "Forms, posts, campaigns, automations, tasks and records",
     items: [
-      { label: "Email Campaigns", icon: "mail", href: routes.admin.emailCampaigns },
-      { label: "Automations", icon: "zap", href: routes.admin.automations },
-    ],
-  },
-  {
-    id: "website",
-    short: "Website",
-    category: "Marketing",
-    label: "Website",
-    icon: "globe",
-    description: "Pages, landing pages and forms",
-    items: [
-      { label: "Pages & Website", icon: "globe", href: routes.admin.website },
-      { label: "Forms", icon: "clipboard", href: routes.admin.forms },
+      { section: "Marketing", label: "Forms", icon: "clipboard", href: routes.admin.forms },
+      { section: "Marketing", label: "Social Posts", icon: "send", href: routes.admin.socialPosts },
+      { section: "Marketing", label: "Email Campaigns", icon: "mail", href: routes.admin.emailCampaigns },
+      { section: "Marketing", label: "Automations", icon: "zap", href: routes.admin.automations },
+      { section: "Work", label: "Tasks", icon: "checkSquare", href: routes.admin.tasks },
+      { section: "Work", label: "Calendar", icon: "calendar", href: routes.admin.calendar },
+      { section: "Records", label: "Documents", icon: "file", href: routes.admin.documents },
+      { section: "Records", label: "Tags", icon: "tag", href: routes.admin.tags },
     ],
   },
   {
@@ -118,23 +103,9 @@ export const sidebarGroups: SidebarGroup[] = [
     items: [{ label: "Media Library", icon: "image", href: routes.admin.mediaLibrary }],
   },
   {
-    id: "planning",
-    short: "Planning",
-    category: "Operations",
-    label: "Planning",
-    icon: "checkSquare",
-    description: "Tasks, schedule, documents and tags",
-    items: [
-      { section: "Work", label: "Tasks", icon: "checkSquare", href: routes.admin.tasks },
-      { section: "Work", label: "Calendar", icon: "calendar", href: routes.admin.calendar },
-      { section: "Records", label: "Documents", icon: "file", href: routes.admin.documents },
-      { section: "Records", label: "Tags", icon: "tag", href: routes.admin.tags },
-    ],
-  },
-  {
     id: "finance",
     short: "Finance",
-    category: "Operations",
+    category: "Billing",
     label: "Finance",
     icon: "receipt",
     description: "Packages, invoices and payments",
