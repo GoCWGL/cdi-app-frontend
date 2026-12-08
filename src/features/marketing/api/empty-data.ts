@@ -1,18 +1,7 @@
-import type { AutomationTemplate, EmailCampaignsData, MessagesData } from "../types";
+import type { AutomationTemplate, MessagesData } from "../types";
 
-// The CRM Server has no campaigns or conversations endpoints yet, so these
-// screens start empty. The automation templates are starting points, not records.
-
-export const emptyEmailCampaigns: EmailCampaignsData = {
-  kpis: [
-    { label: "Emails sent", value: "0", delta: "—", sub: "last 30 days", icon: "send", tone: "primary" },
-    { label: "Open rate", value: "—", delta: "—", sub: "no campaigns sent yet", icon: "eye", tone: "info" },
-    { label: "Click rate", value: "—", delta: "—", sub: "no campaigns sent yet", icon: "trendUp", tone: "success" },
-    { label: "Unsubscribes", value: "—", delta: "—", sub: "no campaigns sent yet", icon: "logOut", tone: "neutral" },
-  ],
-  latest: { name: "No campaigns sent yet", sentOn: "", funnel: [] },
-  campaigns: [],
-};
+// The CRM Server has no conversations endpoints yet, so that
+// screen starts empty. The automation templates are starting points, not records.
 
 export const emptyMessages: MessagesData = {
   kpis: [

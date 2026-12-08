@@ -31,6 +31,7 @@ export const routes = {
   home: "/",
   login: "/login",
   packages: "/packages",
+  unsubscribe: "/unsubscribe",
   admin: {
     dashboard: "/admin",
     notifications: "/admin/notifications",
@@ -49,6 +50,7 @@ export const routes = {
     website: "/admin/website",
     documents: "/admin/documents",
     emailCampaigns: "/admin/email-campaigns",
+    emailCampaign: (campaignId: string) => `/admin/email-campaigns/${encodeURIComponent(campaignId)}`,
     messages: "/admin/messages",
     automations: "/admin/automations",
     products: "/admin/products",

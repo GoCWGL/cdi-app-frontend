@@ -27,6 +27,8 @@ type ModalProps = {
  */
 export function Modal({ open, onClose, title, description, icon, size = "md", footer, children }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  // Set while the effect's cleanup closes the dialog, so that close isn't reported as the user's.
+  const quiet = useRef(false);
   const id = useId();
 
   useEffect(() => {
@@ -34,6 +36,13 @@ export function Modal({ open, onClose, title, description, icon, size = "md", fo
     if (!dialog) return;
     if (open && !dialog.open) dialog.showModal();
     if (!open && dialog.open) dialog.close();
+    // A page Next keeps mounted but hidden after navigating away must not leave
+    // its dialog open in the top layer, where it would block the new page.
+    return () => {
+      if (!dialog.open) return;
+      quiet.current = true;
+      dialog.close();
+    };
   }, [open]);
 
   return (
@@ -42,7 +51,10 @@ export function Modal({ open, onClose, title, description, icon, size = "md", fo
       className={cx(styles.dialog, styles[size])}
       aria-labelledby={`${id}-title`}
       aria-describedby={description ? `${id}-desc` : undefined}
-      onClose={onClose}
+      onClose={() => {
+        if (quiet.current) quiet.current = false;
+        else onClose();
+      }}
       onCancel={(e) => (e.preventDefault(), onClose())}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >

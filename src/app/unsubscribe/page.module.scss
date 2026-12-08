@@ -1,0 +1,44 @@
+.page {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: var(--space-6);
+  background: var(--color-background);
+}
+
+.card {
+  width: 100%;
+  max-width: 440px;
+  padding: var(--space-8);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-glass);
+  text-align: center;
+
+  h1 {
+    margin: 0 0 var(--space-3);
+    font-family: var(--font-display);
+    font-size: var(--font-size-24);
+  }
+
+  p {
+    margin: 0 0 var(--space-5);
+    line-height: 1.55;
+    color: var(--color-text-muted);
+  }
+
+  button {
+    padding: var(--space-3) var(--space-6);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: var(--color-primary);
+    font: inherit;
+    font-weight: var(--font-weight-semibold);
+    color: #fff;
+    cursor: pointer;
+  }
+}
+
+.error {
+  color: var(--tone-danger-fg) !important;
+}
