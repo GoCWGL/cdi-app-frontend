@@ -12,13 +12,6 @@ export type Kpi = {
 
 export type RevenuePoint = { month: string; amount: number };
 
-export type PipelineStageSummary = {
-  name: string;
-  count: number;
-  value: number;
-  isWon?: boolean;
-};
-
 export type SessionType = "Video" | "Call" | "In person";
 
 export type UpcomingSession = {
@@ -59,7 +52,6 @@ export type DashboardData = {
   kpis: Kpi[];
   revenue: RevenuePoint[];
   revenueSummary: { total: string; change: string; subtitle: string };
-  pipeline: { name: string; openDeals: number; stages: PipelineStageSummary[]; conversion: string };
   sessions: UpcomingSession[];
   tasks: DashboardTask[];
   activity: ActivityEvent[];

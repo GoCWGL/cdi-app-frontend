@@ -2,7 +2,6 @@ import { getClients } from "@/features/clients/api/get-clients";
 import { getContactsIfAllowed } from "@/features/contacts/api/get-contacts";
 import { getInvoices, getPaidByClient, getPayments } from "@/features/finance/api/get-finance";
 import { getMyTasks } from "@/features/operations/api/get-operations";
-import { getPipeline } from "@/features/pipeline/api/get-pipeline";
 import { today } from "@/lib/time/today";
 import { formatCurrency } from "@/utils/format/currency";
 import type { DashboardData, DashboardTask, Kpi } from "../types";
@@ -11,18 +10,17 @@ import { dashboardDefaults } from "./defaults";
 // TODO(api): replace with apiRequest<DashboardData>("/dashboard") via lib/api.
 // Until then every figure is computed from the same data the other pages show,
 // so the dashboard always agrees with Clients, Client Progress, Contacts,
-// Invoices, Payments and Pipeline.
+// Invoices and Payments.
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export async function getDashboard(): Promise<DashboardData> {
-  const [clients, paidByClient, invoices, payments, contacts, pipeline, myTasks] = await Promise.all([
+  const [clients, paidByClient, invoices, payments, contacts, myTasks] = await Promise.all([
     getClients(),
     getPaidByClient(),
     getInvoices(),
     getPayments(),
     getContactsIfAllowed(),
-    getPipeline(),
     getMyTasks(),
   ]);
   const now = await today();
@@ -85,13 +83,6 @@ export async function getDashboard(): Promise<DashboardData> {
   const prev = revenue.at(-2);
   const change = last && prev && prev.amount ? Math.round(((last.amount - prev.amount) / prev.amount) * 1000) / 10 : null;
 
-  // Pipeline page
-  const won = new Set(pipeline.stages.filter((s) => s.isWon).map((s) => s.id));
-  const stages = pipeline.stages.map((stage) => {
-    const deals = pipeline.deals.filter((d) => d.stageId === stage.id);
-    return { name: stage.name, count: deals.length, value: deals.reduce((sum, d) => sum + d.value, 0), isWon: stage.isWon };
-  });
-
   // Tasks assigned to the signed-in admin: open ones first (overdue, then today, then the rest), then done ones.
   const urgency = { overdue: 0, today: 1, upcoming: 2, none: 3 } as const;
   const tasks: DashboardTask[] = [...myTasks]
@@ -118,12 +109,6 @@ export async function getDashboard(): Promise<DashboardData> {
       total: formatCurrency(last?.amount ?? 0),
       change: change === null || !prev ? "" : `${change >= 0 ? "+" : ""}${change}% vs ${prev.month}`,
       subtitle: `Collected payments, last ${revenue.length} months`,
-    },
-    pipeline: {
-      name: pipeline.name,
-      openDeals: pipeline.deals.filter((d) => !won.has(d.stageId)).length,
-      conversion: pipeline.summary.winRate,
-      stages,
     },
   };
 }

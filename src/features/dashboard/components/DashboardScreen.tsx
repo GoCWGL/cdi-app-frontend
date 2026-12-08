@@ -6,7 +6,6 @@ import { getDashboard } from "../api/get-dashboard";
 import { ActivityFeed } from "./ActivityFeed";
 import { DashboardOverview } from "./DashboardOverview";
 import { DashboardTopBar } from "./DashboardTopBar";
-import { PipelineSnapshot } from "./PipelineSnapshot";
 import { QuickActions } from "./QuickActions";
 import { RevenueChart } from "./RevenueChart";
 import { TaskList } from "./TaskList";
@@ -29,7 +28,6 @@ export async function DashboardScreen() {
       />
       <section className={styles.primary}>
         <RevenueChart points={data.revenue} summary={data.revenueSummary} />
-        <PipelineSnapshot pipeline={data.pipeline} />
       </section>
       <section className={styles.secondary}>
         <UpcomingSessions sessions={data.sessions} />

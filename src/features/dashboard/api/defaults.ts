@@ -1,7 +1,7 @@
 import type { DashboardData } from "../types";
 
 // Widgets the CRM Server has no data for yet (sessions, activity) start empty.
-// The KPIs, revenue chart, pipeline and tasks are computed in get-dashboard.ts
+// The KPIs, revenue chart and tasks are computed in get-dashboard.ts
 // from the pages they summarise.
 
 export const dashboardDefaults: Pick<DashboardData, "sessions" | "activity" | "quickActions"> = {
