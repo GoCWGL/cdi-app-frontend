@@ -19,7 +19,7 @@ import {
 // TODO(api): replace with apiRequest calls via lib/api ("/calendar", "/forms", "/pages", "/documents", "/tags").
 
 /** A task as the CRM Server's GET /tasks returns it (after snake_case → camelCase). */
-type ApiTask = Omit<Task, "due"> & { assigneeId: string | null; due: string | null };
+type ApiTask = Omit<Task, "due" | "dueDate" | "createdAt"> & { assigneeId: string | null; due: string | null; createdAt?: string | null };
 
 const shortDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
@@ -56,13 +56,19 @@ function toTasksData(apiTasks: ApiTask[]): TasksData {
     id: t.id,
     title: t.title,
     relatedTo: t.relatedTo,
+    description: t.description ?? "",
     assigneeId: t.assigneeId,
     assignee: t.assignee,
     due: dueLabel(t),
+    dueDate: t.due ?? "",
     dueState: t.dueState,
     priority: t.priority,
     status: t.status,
     mine: t.mine,
+    assignedById: t.assignedById ?? null,
+    assignedBy: t.assignedBy ?? "",
+    checklist: Array.isArray(t.checklist) ? t.checklist : [],
+    createdAt: t.createdAt ?? "",
   }));
   const open = tasks.filter((t) => t.status !== "Done");
   const dueToday = open.filter((t) => t.dueState === "today").length;

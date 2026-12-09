@@ -12,7 +12,7 @@ type ModalProps = {
   description?: string;
   /** Optional element shown left of the title, e.g. an icon tile. */
   icon?: ReactNode;
-  size?: "md" | "lg" | "xl";
+  size?: "sm" | "md" | "lg" | "wide" | "xl";
   /**
    * Action bar pinned to the bottom while the body scrolls. Submit buttons
    * here reach a form in the body through their `form` attribute.

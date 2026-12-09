@@ -39,8 +39,16 @@ $pad-x-sm: var(--space-5);
   }
 }
 
+.sm {
+  width: min(100% - 2 * var(--space-4), 440px);
+}
+
 .lg {
   width: min(100% - 2 * var(--space-4), 780px);
+}
+
+.wide {
+  width: min(100% - 2 * var(--space-4), 980px);
 }
 
 .xl {

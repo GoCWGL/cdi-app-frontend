@@ -12,20 +12,61 @@ export type TaskStatus = (typeof taskStatuses)[number];
 /** A team member a task can be assigned to. */
 export type TaskAssignee = { id: string; name: string };
 
+/** One step of a task, ticked off on its own. */
+export type ChecklistItem = { id: string; text: string; done: boolean };
+
+/** Most steps one task's checklist can hold (the CRM Server enforces the same). */
+export const MAX_CHECKLIST_ITEMS = 30;
+
+/** Longest task description (the CRM Server enforces the same). */
+export const TASK_DESCRIPTION_MAX = 5000;
+
 export type Task = {
   id: string;
   title: string;
   relatedTo: string;
+  /** What the task is and how to do it (may be ""). */
+  description: string;
   assigneeId: string | null;
   assignee: string;
   /** Display label, e.g. "Today", "Dec 10" or "No due date". */
   due: string;
+  /** The due date as YYYY-MM-DD, or "" with none (for editing). */
+  dueDate: string;
   /** Drives the "Due today" / "Overdue" views. */
   dueState: "overdue" | "today" | "upcoming" | "none";
   priority: TaskPriority;
   status: TaskStatus;
   mine: boolean;
+  /** Who handed the task to its assignee: the creator, or whoever last reassigned it. */
+  assignedById: string | null;
+  /** Their name, or "" when nobody is recorded. */
+  assignedBy: string;
+  checklist: ChecklistItem[];
+  /** ISO timestamp, or "" when unknown. */
+  createdAt: string;
 };
+
+/** A picture on a task comment; shown through /api/tasks/…/images/…. */
+export type TaskCommentImage = { id: string; name: string; contentType: string; sizeBytes: number };
+
+/** A note a teammate left on a task. */
+export type TaskComment = {
+  id: string;
+  authorId: string | null;
+  author: string;
+  body: string;
+  images: TaskCommentImage[];
+  /** ISO timestamp. */
+  createdAt: string;
+  /** Written by the signed-in admin. */
+  mine: boolean;
+};
+
+/** Images per comment, and size limits (the CRM Server enforces the same per image). */
+export const MAX_COMMENT_IMAGES = 4;
+export const MAX_COMMENT_IMAGE_BYTES = 10 * 1024 * 1024;
+export const MAX_COMMENT_UPLOAD_BYTES = 25 * 1024 * 1024;
 
 export type TasksData = { kpis: KpiItem[]; tasks: Task[] };
 
@@ -33,10 +74,13 @@ export type TasksData = { kpis: KpiItem[]; tasks: Task[] };
 export type TaskInput = {
   title: string;
   relatedTo: string;
+  description: string;
   assigneeId: string;
   due: string;
   priority: TaskPriority;
   status: TaskStatus;
+  /** `id` keeps an existing step (and its tick) when editing. */
+  checklist: { id?: string; text: string; done: boolean }[];
 };
 
 export type TaskResult = { ok: true; title: string; assignee: string } | { ok: false; error: string };

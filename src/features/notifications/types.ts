@@ -1,4 +1,4 @@
-export type NotificationKind = "task_assigned";
+export type NotificationKind = "task_assigned" | "automation";
 
 /** An in-app notice for the signed-in admin, e.g. "Olivia assigned you a task". */
 export type AppNotification = {

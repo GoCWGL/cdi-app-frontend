@@ -1,6 +1,6 @@
 "use client";
 
-import { useOptimistic, useState, useTransition } from "react";
+import { Fragment, useEffect, useOptimistic, useState, useTransition } from "react";
 import { Toolbar, toolbarSearchClass } from "@/components/layout/Toolbar";
 import { Avatar } from "@/components/ui/Avatar";
 import { Card } from "@/components/ui/Card";
@@ -11,9 +11,13 @@ import { Table } from "@/components/ui/Table";
 import { avatarToneFor } from "@/components/ui/tone";
 import { UnderlineTabs } from "@/components/ui/UnderlineTabs";
 import { cx } from "@/utils/cx";
-import { setTaskStatus } from "../actions/tasks";
+import { setChecklistItem, setTaskStatus, updateTask } from "../actions/tasks";
 import { taskPriorities, taskStatuses, type Task, type TaskAssignee, type TaskStatus } from "../types";
+import { CompleteTaskDialog } from "./CompleteTaskDialog";
+import { TaskDetailModal } from "./TaskDetailModal";
+import { TaskFormModal } from "./TaskFormModal";
 import styles from "./TaskBoard.module.scss";
+import toastStyles from "./NewTaskButton.module.scss";
 
 type View = "all" | "mine" | "today" | "overdue" | "done";
 type Layout = "list" | "board";
@@ -35,13 +39,36 @@ const matches: Record<View, (t: Task) => boolean> = {
   done: (t) => t.status === "Done",
 };
 
-type TaskBoardProps = { tasks: Task[]; assignees: TaskAssignee[]; currentUserId: string };
+type Change = { id: string; status: TaskStatus } | { id: string; itemId: string; done: boolean };
+
+type TaskBoardProps = {
+  tasks: Task[];
+  assignees: TaskAssignee[];
+  currentUserId: string;
+  currentUserName: string;
+  /** Super Admins can remove anyone's task comment. */
+  canModerate: boolean;
+};
 
 /** View tabs, filters, a list/board toggle and the tasks; ticking a task saves it. */
-export function TaskBoard({ tasks: initial, assignees, currentUserId }: TaskBoardProps) {
-  const [tasks, applyStatus] = useOptimistic(initial, (state, change: { id: string; status: TaskStatus }) =>
-    state.map((t) => (t.id === change.id ? { ...t, status: change.status } : t)),
+export function TaskBoard({ tasks: initial, assignees, currentUserId, currentUserName, canModerate }: TaskBoardProps) {
+  const [tasks, applyChange] = useOptimistic(initial, (state, change: Change) =>
+    state.map((t) =>
+      t.id !== change.id
+        ? t
+        : "status" in change
+          ? { ...t, status: change.status }
+          : { ...t, checklist: t.checklist.map((i) => (i.id === change.itemId ? { ...i, done: change.done } : i)) },
+    ),
   );
+  const [open, setOpen] = useState<Set<string>>(() => new Set());
+  const toggleOpen = (taskId: string) =>
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(taskId)) next.delete(taskId);
+      else next.add(taskId);
+      return next;
+    });
   const [, startTransition] = useTransition();
   const [view, setView] = useState<View>("all");
   const [layout, setLayout] = useState<Layout>("list");
@@ -50,12 +77,45 @@ export function TaskBoard({ tasks: initial, assignees, currentUserId }: TaskBoar
   const [priority, setPriority] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  const toggle = (task: Task) => {
-    const status: TaskStatus = task.status === "Done" ? "To do" : "Done";
+  const [viewingId, setViewingId] = useState<string | null>(null);
+  const [editing, setEditing] = useState<{ task: Task; fromDetail: boolean } | null>(null);
+  const [confirming, setConfirming] = useState<Task | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 4200);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  const setStatus = (task: Task, status: TaskStatus) => {
     setError(null);
     startTransition(async () => {
-      applyStatus({ id: task.id, status });
+      applyChange({ id: task.id, status });
       const res = await setTaskStatus(task.id, status);
+      if (!res.ok) setError(res.error);
+      else if (status === "Done") setToast(`“${task.title}” marked complete.`);
+    });
+  };
+
+  // Completing asks first, so a stray click doesn't close a task out; reopening doesn't need to.
+  const toggle = (task: Task) => (task.status === "Done" ? setStatus(task, "To do") : setConfirming(task));
+
+  const startEdit = (task: Task, fromDetail = false) => {
+    setViewingId(null);
+    setEditing({ task, fromDetail });
+  };
+  const endEdit = () => {
+    if (editing?.fromDetail) setViewingId(editing.task.id);
+    setEditing(null);
+  };
+  const viewing = viewingId ? (tasks.find((t) => t.id === viewingId) ?? null) : null;
+
+  const tick = (task: Task, itemId: string, done: boolean) => {
+    setError(null);
+    startTransition(async () => {
+      applyChange({ id: task.id, itemId, done });
+      const res = await setChecklistItem(task.id, itemId, done);
       if (!res.ok) setError(res.error);
     });
   };
@@ -63,7 +123,7 @@ export function TaskBoard({ tasks: initial, assignees, currentUserId }: TaskBoar
   const q = query.trim().toLowerCase();
   const filtered = tasks.filter(
     (t) =>
-      (!q || `${t.title} ${t.relatedTo} ${t.assignee}`.toLowerCase().includes(q)) &&
+      (!q || `${t.title} ${t.relatedTo} ${t.description} ${t.assignee} ${t.assignedBy} ${t.checklist.map((i) => i.text).join(" ")}`.toLowerCase().includes(q)) &&
       (!who || (who === UNASSIGNED ? !t.assigneeId : t.assigneeId === who)) &&
       (!priority || t.priority === priority),
   );
@@ -160,7 +220,7 @@ export function TaskBoard({ tasks: initial, assignees, currentUserId }: TaskBoar
           {shown.length === 0 ? (
             <Empty view={view} filtering={filtering} />
           ) : (
-            <Table minWidth={820} density="compact">
+            <Table minWidth={920} density="compact">
               <thead>
                 <tr>
                   <th className={styles.checkCol}>
@@ -168,32 +228,48 @@ export function TaskBoard({ tasks: initial, assignees, currentUserId }: TaskBoar
                   </th>
                   <th>Task</th>
                   <th>Assignee</th>
+                  <th>Assigned by</th>
                   <th>Due</th>
                   <th>Priority</th>
                   <th>Status</th>
+                  <th className={styles.actionsCol}>
+                    <span className="sr-only">Actions</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {shown.map((t) => {
                   const done = t.status === "Done";
+                  const expanded = open.has(t.id) && t.checklist.length > 0;
                   return (
-                    <tr key={t.id} className={cx(styles.row, done && styles.rowDone)}>
+                    <Fragment key={t.id}>
+                    <tr className={cx(styles.row, done && styles.rowDone, expanded && styles.rowOpen)}>
                       <td>
                         <Check task={t} onToggle={toggle} />
                       </td>
                       <td>
                         <span className={styles.stack}>
-                          <span className={styles.title}>{t.title}</span>
-                          {t.relatedTo && (
-                            <span className={styles.related}>
-                              <Icon name="link" size={11} strokeWidth={2.2} />
-                              {t.relatedTo}
+                          <button type="button" className={cx(styles.title, styles.titleBtn)} onClick={() => setViewingId(t.id)}>
+                            {t.title}
+                          </button>
+                          {(t.relatedTo || t.checklist.length > 0) && (
+                            <span className={styles.meta}>
+                              {t.checklist.length > 0 && <ChecklistChip task={t} expanded={expanded} onToggle={() => toggleOpen(t.id)} />}
+                              {t.relatedTo && (
+                                <span className={styles.related}>
+                                  <Icon name="link" size={11} strokeWidth={2.2} />
+                                  {t.relatedTo}
+                                </span>
+                              )}
                             </span>
                           )}
                         </span>
                       </td>
                       <td>
                         <Assignee task={t} currentUserId={currentUserId} />
+                      </td>
+                      <td>
+                        <AssignedBy task={t} currentUserId={currentUserId} />
                       </td>
                       <td>
                         <Due task={t} />
@@ -207,7 +283,26 @@ export function TaskBoard({ tasks: initial, assignees, currentUserId }: TaskBoar
                       <td>
                         <span className={cx(styles.status, statusClass[t.status])}>{t.status}</span>
                       </td>
+                      <td>
+                        <span className={styles.rowActions}>
+                          <button type="button" className={styles.rowBtn} onClick={() => setViewingId(t.id)} aria-label={`View “${t.title}”`} title="View">
+                            <Icon name="eye" size={15} strokeWidth={2} />
+                          </button>
+                          <button type="button" className={styles.rowBtn} onClick={() => startEdit(t)} aria-label={`Edit “${t.title}”`} title="Edit">
+                            <Icon name="edit" size={15} strokeWidth={2} />
+                          </button>
+                        </span>
+                      </td>
                     </tr>
+                    {expanded && (
+                      <tr className={styles.detailRow}>
+                        <td />
+                        <td colSpan={7}>
+                          <ChecklistPanel task={t} onTick={tick} />
+                        </td>
+                      </tr>
+                    )}
+                    </Fragment>
                   );
                 })}
               </tbody>
@@ -229,13 +324,29 @@ export function TaskBoard({ tasks: initial, assignees, currentUserId }: TaskBoar
                   <article key={t.id} className={cx(styles.card, styles[`p${t.priority}`], t.status === "Done" && styles.cardDone, "u-lift")}>
                     <div className={styles.cardTop}>
                       <Check task={t} onToggle={toggle} />
-                      <span className={styles.cardTitle}>{t.title}</span>
+                      <button type="button" className={cx(styles.cardTitle, styles.titleBtn)} onClick={() => setViewingId(t.id)}>
+                        {t.title}
+                      </button>
+                      <button type="button" className={cx(styles.rowBtn, styles.cardEdit)} onClick={() => startEdit(t)} aria-label={`Edit “${t.title}”`} title="Edit">
+                        <Icon name="edit" size={14} strokeWidth={2} />
+                      </button>
                     </div>
                     {t.relatedTo && (
                       <span className={styles.related}>
                         <Icon name="link" size={11} strokeWidth={2.2} />
                         {t.relatedTo}
                       </span>
+                    )}
+                    {t.assignedBy && (
+                      <span className={styles.cardBy}>
+                        Assigned by <strong>{t.assignedById === currentUserId ? "you" : t.assignedBy}</strong>
+                      </span>
+                    )}
+                    {t.checklist.length > 0 && (
+                      <div className={styles.cardChecklist}>
+                        <ChecklistChip task={t} expanded={open.has(t.id)} onToggle={() => toggleOpen(t.id)} wide />
+                        {open.has(t.id) && <ChecklistPanel task={t} onTick={tick} compact />}
+                      </div>
                     )}
                     <div className={styles.cardFoot}>
                       <span className={cx(styles.priority, styles[`p${t.priority}`])}>
@@ -262,6 +373,50 @@ export function TaskBoard({ tasks: initial, assignees, currentUserId }: TaskBoar
           })}
         </div>
       )}
+
+      <TaskDetailModal
+        task={viewing}
+        currentUserId={currentUserId}
+        currentUserName={currentUserName}
+        canModerate={canModerate}
+        onClose={() => setViewingId(null)}
+        onEdit={(t) => startEdit(t, true)}
+        onToggleDone={toggle}
+        onTick={tick}
+      />
+      {editing && (
+        <TaskFormModal
+          key={editing.task.id}
+          open
+          task={editing.task}
+          assignees={assignees}
+          currentUserId={currentUserId}
+          onClose={endEdit}
+          onSubmit={(input) => updateTask(editing.task.id, input)}
+          onCreated={(res) => setToast(`“${res.title}” saved.`)}
+        />
+      )}
+      <CompleteTaskDialog
+        task={confirming}
+        onCancel={() => setConfirming(null)}
+        onConfirm={(t) => {
+          setConfirming(null);
+          setStatus(t, "Done");
+        }}
+      />
+      <div className={toastStyles.region} role="status" aria-live="polite">
+        {toast && (
+          <div className={toastStyles.toast}>
+            <span className={toastStyles.toastIcon}>
+              <Icon name="check" size={14} strokeWidth={2.6} />
+            </span>
+            <span className={toastStyles.toastText}>{toast}</span>
+            <button type="button" className={toastStyles.toastClose} onClick={() => setToast(null)} aria-label="Dismiss">
+              <Icon name="close" size={14} strokeWidth={2} />
+            </button>
+          </div>
+        )}
+      </div>
     </>
   );
 }
@@ -295,6 +450,62 @@ function Assignee({ task, currentUserId }: { task: Task; currentUserId: string }
       <span>{task.assignee}</span>
       {task.assigneeId === currentUserId && <span className={styles.you}>You</span>}
     </span>
+  );
+}
+
+function AssignedBy({ task, currentUserId }: { task: Task; currentUserId: string }) {
+  if (!task.assignedBy) return <span className={styles.byNone}>—</span>;
+  const self = task.assignedById === currentUserId;
+  return (
+    <span className={styles.by}>
+      <Avatar name={task.assignedBy} tone={avatarToneFor(task.assignedBy)} size="xs" />
+      <span>{task.assignedBy}</span>
+      {self && <span className={styles.you}>You</span>}
+    </span>
+  );
+}
+
+function ChecklistChip({ task, expanded, onToggle, wide }: { task: Task; expanded: boolean; onToggle: () => void; wide?: boolean }) {
+  const total = task.checklist.length;
+  const done = task.checklist.filter((i) => i.done).length;
+  const complete = done === total;
+  return (
+    <button
+      type="button"
+      className={cx(styles.chip, complete && styles.chipComplete, expanded && styles.chipOpen, wide && styles.chipWide)}
+      onClick={onToggle}
+      aria-expanded={expanded}
+      aria-label={`Checklist, ${done} of ${total} done. ${expanded ? "Hide" : "Show"} steps`}
+    >
+      <Icon name="list" size={12} strokeWidth={2.2} />
+      <span className={styles.chipBar} aria-hidden="true">
+        <span style={{ width: `${(done / total) * 100}%` }} />
+      </span>
+      <span className={styles.chipCount}>
+        {done}/{total}
+      </span>
+      <Icon name="chevronDown" size={12} strokeWidth={2.2} className={styles.chipChevron} />
+    </button>
+  );
+}
+
+function ChecklistPanel({ task, onTick, compact }: { task: Task; onTick: (t: Task, itemId: string, done: boolean) => void; compact?: boolean }) {
+  return (
+    <ul className={cx(styles.checklist, compact && styles.checklistCompact)} aria-label={`Checklist for “${task.title}”`}>
+      {task.checklist.map((item) => (
+        <li key={item.id} className={cx(styles.checkItem, item.done && styles.checkItemDone)}>
+          <label className={styles.checkItemLabel}>
+            <span className={cx(styles.check, styles.checkSm)}>
+              <input type="checkbox" checked={item.done} onChange={(e) => onTick(task, item.id, e.target.checked)} />
+              <span className={styles.checkBox} aria-hidden="true">
+                <Icon name="check" size={9} strokeWidth={3.2} />
+              </span>
+            </span>
+            <span className={styles.checkItemText}>{item.text}</span>
+          </label>
+        </li>
+      ))}
+    </ul>
   );
 }
 

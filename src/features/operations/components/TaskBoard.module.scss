@@ -518,3 +518,276 @@ tr.row {
     height: 22px;
   }
 }
+
+// ---- Assigned by ----------------------------------------------------------
+
+.by {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  white-space: nowrap;
+  font-size: var(--font-size-13);
+  color: var(--color-text-muted);
+}
+
+.byNone {
+  color: var(--color-text-subtle);
+}
+
+.cardBy {
+  padding-left: 30px;
+  font-size: var(--font-size-11-5);
+  color: var(--color-text-subtle);
+
+  strong {
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-muted);
+  }
+}
+
+// ---- Checklist ------------------------------------------------------------
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2-5);
+  max-width: 100%;
+}
+
+.chip {
+  @include button-reset;
+  --bar: var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  padding: 2px var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  font-size: var(--font-size-11-5);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
+
+  &:hover {
+    border-color: var(--color-border-dashed);
+    color: var(--color-text);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.chipComplete {
+  --bar: var(--tone-success-solid);
+  border-color: color-mix(in srgb, var(--tone-success-solid) 35%, transparent);
+  background: var(--tone-success-bg);
+  color: var(--tone-success-fg);
+}
+
+.chipOpen {
+  border-color: var(--color-primary);
+  color: var(--color-text);
+}
+
+.chipWide {
+  align-self: stretch;
+  padding: var(--space-1) var(--space-2-5);
+
+  .chipBar {
+    flex: 1;
+    width: auto;
+  }
+}
+
+.chipBar {
+  width: 36px;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--color-track);
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--bar);
+    transition: width 0.3s var(--ease-spring);
+  }
+}
+
+.chipCount {
+  font-variant-numeric: tabular-nums;
+}
+
+.chipChevron {
+  transition: transform 0.2s ease;
+
+  .chipOpen & {
+    transform: rotate(180deg);
+  }
+}
+
+.rowOpen > td {
+  border-bottom-color: transparent;
+}
+
+.detailRow > td {
+  padding-top: 0;
+}
+
+.checklist {
+  margin: 0 0 var(--space-1);
+  padding: var(--space-1-5);
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 2px var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-11);
+  background: var(--color-background);
+  animation: panelIn 0.2s ease;
+}
+
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+.checklistCompact {
+  grid-template-columns: 1fr;
+  margin: var(--space-1-5) 0 0;
+  padding: var(--space-1);
+}
+
+.checkItem {
+  min-width: 0;
+}
+
+.checkItemLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1-5) var(--space-2);
+  border-radius: var(--radius-9);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-surface);
+  }
+}
+
+.checkSm .checkBox {
+  width: 16px;
+  height: 16px;
+  border-width: 1.5px;
+  border-radius: 5px;
+}
+
+.checkItemText {
+  min-width: 0;
+  font-size: var(--font-size-13);
+  line-height: 1.35;
+  color: var(--color-text-secondary);
+  transition: color 0.15s ease;
+
+  .checkItemDone & {
+    color: var(--color-text-subtle);
+    text-decoration: line-through;
+  }
+}
+
+.cardChecklist {
+  display: flex;
+  flex-direction: column;
+  padding-left: 30px;
+  margin-top: var(--space-1);
+}
+
+// ---- View / edit ----------------------------------------------------------
+
+.titleBtn {
+  @include button-reset;
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--radius-6, 6px);
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+    text-underline-offset: 3px;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.actionsCol {
+  width: 84px;
+}
+
+.rowActions {
+  display: inline-flex;
+  gap: 2px;
+  opacity: 0.35;
+  transition: opacity 0.15s ease;
+
+  .row:hover &,
+  .row:focus-within & {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    opacity: 1;
+  }
+}
+
+.rowBtn {
+  @include button-reset;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-9);
+  color: var(--color-text-muted);
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+
+  &:hover {
+    background: var(--color-hover);
+    color: var(--color-text);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.cardEdit {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin-left: auto;
+  opacity: 0;
+
+  .card:hover &,
+  .card:focus-within & {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    opacity: 1;
+  }
+}

@@ -1,5 +1,6 @@
 import { PageHeader } from "@/components/layout/PageHeader";
 import { KpiGrid } from "@/components/ui/KpiGrid";
+import { isSuperAdmin } from "@/lib/auth/access";
 import { requireSession } from "@/lib/auth/session";
 import { getTaskAssignees, getTasks } from "../api/get-operations";
 import { NewTaskButton } from "./NewTaskButton";
@@ -17,7 +18,13 @@ export async function TasksScreen() {
         actions={<NewTaskButton assignees={assignees} currentUserId={session.userId} />}
       />
       <KpiGrid items={data.kpis} />
-      <TaskBoard tasks={data.tasks} assignees={assignees} currentUserId={session.userId} />
+      <TaskBoard
+        tasks={data.tasks}
+        assignees={assignees}
+        currentUserId={session.userId}
+        currentUserName={session.name}
+        canModerate={isSuperAdmin(session)}
+      />
     </>
   );
 }
