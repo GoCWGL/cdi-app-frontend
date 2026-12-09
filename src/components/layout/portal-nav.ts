@@ -6,6 +6,8 @@ export type PortalNavItem = {
   /** Which portal route this links to; resolved against the portal's base path. */
   route: keyof PortalRoutes;
   icon: IconName;
+  /** A section of the page, opened with ?section=; the page's first section when the URL names none. */
+  section?: string;
 };
 
 export type PortalNavGroup = { label: string; items: PortalNavItem[] };
@@ -33,12 +35,26 @@ export const portalNavGroups: PortalNavGroup[] = [
   },
 ];
 
-/** Pinned to the bottom of the menu. */
-export const portalAccountGroup: PortalNavGroup = {
-  label: "Account",
-  items: [
-    { label: "Social Accounts", route: "socialAccounts", icon: "link" },
-    { label: "Settings", route: "settings", icon: "sliders" },
-    { label: "Profile", route: "profile", icon: "user" },
-  ],
-};
+/**
+ * The client's own account pages, plus each section of Settings. Not in the
+ * main menu: clicking the client's name (or the user in the footer) opens them
+ * in a second sidebar beside it.
+ */
+export const portalAccountGroups: PortalNavGroup[] = [
+  {
+    label: "Account",
+    items: [
+      { label: "Profile", route: "profile", icon: "user" },
+      { label: "Integrations", route: "integrations", icon: "plug" },
+    ],
+  },
+  {
+    label: "Settings",
+    items: [
+      { label: "Business", route: "settings", section: "business", icon: "building" },
+      { label: "Notifications", route: "settings", section: "notifications", icon: "bell" },
+      { label: "Team access", route: "settings", section: "team", icon: "users" },
+      { label: "Security", route: "settings", section: "security", icon: "shield" },
+    ],
+  },
+];

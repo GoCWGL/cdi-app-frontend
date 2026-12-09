@@ -8,8 +8,8 @@ export async function SettingsScreen({ scope }: { scope: PortalScope }) {
   const data = await getSettings(scope.clientId);
   return (
     <>
-      <PageHeader title="Settings" description="Manage your business details, notifications and connected accounts." />
-      <SettingsWorkspace {...data} profileHref={portalRoutes(scope.basePath).profile} socialAccountsHref={portalRoutes(scope.basePath).socialAccounts} />
+      <PageHeader title="Settings" description="Manage your business details, notifications, team access and security." />
+      <SettingsWorkspace {...data} profileHref={portalRoutes(scope.basePath).profile} />
     </>
   );
 }

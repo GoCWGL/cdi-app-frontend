@@ -15,6 +15,9 @@ import { formatStamp, platformTone } from "../lib/post-meta";
 import { socialPlatforms, type AccountCandidate, type PlatformAvailability, type SocialAccount, type SocialPlatform } from "../types";
 import styles from "./SocialMedia.module.scss";
 
+/** The networks a client can connect: TikTok and X are left out. */
+const integrationPlatforms: readonly SocialPlatform[] = ["Facebook", "Instagram", "LinkedIn"];
+
 const marks: Record<SocialPlatform, string> = { Instagram: "Ig", Facebook: "Fb", LinkedIn: "In", TikTok: "Tt", X: "X" };
 /** What signing in connects, shown under a platform that isn't connected yet. */
 const connects: Record<SocialPlatform, string> = {
@@ -31,6 +34,8 @@ type Props = {
   platforms: PlatformAvailability[];
   /** An admin viewing the client's portal (sees setup hints instead of "Coming soon"). */
   isAdminView: boolean;
+  /** The platforms listed, in order; Facebook, Instagram and LinkedIn when omitted. */
+  only?: readonly SocialPlatform[];
 };
 
 type Banner = { tone: "success" | "error"; text: string } | null;
@@ -40,7 +45,7 @@ type Banner = { tone: "success" | "error"; text: string } | null;
  * page; it comes back here with ?connected, ?pick (choose among several
  * accounts) or ?social_error, which this reads once and clears from the URL.
  */
-export function SocialAccountsManager({ clientId, accounts, platforms, isAdminView }: Props) {
+export function SocialAccountsManager({ clientId, accounts, platforms, isAdminView, only = integrationPlatforms }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const byPlatform = new Map(accounts.map((a) => [a.platform, a]));
@@ -75,7 +80,7 @@ export function SocialAccountsManager({ clientId, accounts, platforms, isAdminVi
         </p>
       )}
       <ul className={cx(styles.accounts, "u-rise u-delay-2")}>
-        {socialPlatforms.map((platform) => (
+        {only.map((platform) => (
           <AccountRow
             key={platform}
             clientId={clientId}
@@ -114,12 +119,21 @@ function AccountRow({ clientId, platform, account, available, isAdminView, retur
   const [pending, startTransition] = useTransition();
   const needsReconnect = account?.status === "Reconnect needed";
 
-  const connect = () =>
+  const connect = () => {
+    // Not switched on yet: say so here instead of a sign-in page that would fail.
+    if (!available) {
+      return setError(
+        isAdminView
+          ? `${platform} isn’t set up yet: add its app keys on the CRM Server (see docs/social-integrations.md), then connect again.`
+          : `${platform} can’t be connected just yet: Champion is still finishing its setup. Please try again later.`,
+      );
+    }
     startTransition(async () => {
       const res = await startSocialConnect(clientId, platform, returnTo);
       if (!res.ok) return setError(res.error);
       window.location.assign(res.authorizeUrl);
     });
+  };
 
   const disconnect = () => {
     if (!confirm) return setConfirm(true);
@@ -151,10 +165,10 @@ function AccountRow({ clientId, platform, account, available, isAdminView, retur
                   : `Connected by ${account.connectedBy}${account.connectedAt ? ` · ${formatStamp(account.connectedAt)}` : ""}`}
               </span>
             </>
-          ) : available ? (
-            <span className={styles.accountSub}>{connects[platform]}</span>
+          ) : !available && isAdminView ? (
+            <span className={styles.accountSub}>Not set up yet: add this platform’s app keys on the CRM Server (see docs/social-integrations.md).</span>
           ) : (
-            <span className={styles.accountSub}>{isAdminView ? "Not set up yet: add this platform’s app keys on the CRM Server (see docs/social-integrations.md)." : "Coming soon."}</span>
+            <span className={styles.accountSub}>{connects[platform]}</span>
           )}
         </span>
         {account && (
@@ -168,7 +182,7 @@ function AccountRow({ clientId, platform, account, available, isAdminView, retur
               {confirm ? "Confirm disconnect" : "Disconnect"}
             </Button>
           )}
-          {available && (!account || needsReconnect) && (
+          {(!account || needsReconnect) && (
             <Button size="sm" variant="primary" icon="link" onClick={connect} disabled={pending}>
               {pending ? "Opening…" : needsReconnect ? "Reconnect" : `Connect ${platform}`}
             </Button>

@@ -22,7 +22,13 @@ $item-step: 48px; // item 44px + 4px gap
   }
 }
 
+.frame {
+  display: flex;
+  height: 100vh;
+}
+
 .root {
+  flex: none;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -50,10 +56,48 @@ $item-step: 48px; // item 44px + 4px gap
 }
 
 .brand {
+  @include button-reset;
   display: flex;
   align-items: center;
   gap: var(--space-2-5);
+  width: 100%;
   min-height: var(--control-lg);
+  margin: calc(-1 * var(--space-1-5)) 0;
+  padding: var(--space-1-5);
+  border-radius: var(--radius-md);
+  text-align: left;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: var(--color-hover);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.brandOn,
+.brandOn:hover {
+  background: var(--color-surface);
+  box-shadow:
+    var(--shadow-indicator),
+    inset 0 0 0 1px #{tint(22%, transparent)};
+}
+
+.brandCompact {
+  justify-content: center;
+}
+
+.brandCaret {
+  flex: none;
+  color: var(--color-text-subtle);
+  transition: transform 0.3s var(--ease-out);
+}
+
+.brandCaretOn {
+  transform: rotate(180deg);
+  color: var(--color-primary);
 }
 
 .logo {
@@ -74,6 +118,7 @@ $item-step: 48px; // item 44px + 4px gap
 
 .brandName,
 .userName {
+  @include truncate;
   font-size: var(--font-size-14);
   font-weight: var(--font-weight-semibold);
   white-space: nowrap;
@@ -267,29 +312,156 @@ $item-step: 48px; // item 44px + 4px gap
 .user {
   display: flex;
   align-items: center;
+  gap: var(--space-1-5);
+  padding: var(--space-1-5) 0 0;
+}
+
+.userButton {
+  @include button-reset;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
   gap: var(--space-2-5);
-  padding: var(--space-1-5) var(--space-1) 0;
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  text-align: left;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: var(--color-hover);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
 }
 
 .userAvatar {
   margin-left: var(--space-0-5);
 }
 
+// ---- Account sidebar ----------------------------------------------------
+.panel {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: var(--layout-sidebar-panel);
+  height: 100vh;
+  padding: var(--space-5) var(--space-3-5) var(--space-4);
+  overflow: hidden;
+  border-left: 1px solid var(--color-glass-border);
+  opacity: 1;
+  transition:
+    width 0.38s var(--ease-out),
+    padding 0.38s var(--ease-out),
+    opacity 0.25s ease;
+}
+
+.panelClosed {
+  width: 0;
+  padding-right: 0;
+  padding-left: 0;
+  border-left-width: 0;
+  opacity: 0;
+}
+
+.panelInner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: calc(var(--layout-sidebar-panel) - 2 * var(--space-3-5));
+}
+
+.panelHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0 var(--space-1) var(--space-2);
+  animation: fade-in 0.35s ease both;
+}
+
+.panelHeadRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.panelTitle {
+  font-family: var(--font-display);
+  font-size: var(--font-size-18);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.01em;
+}
+
+.panelClient {
+  @include truncate;
+  font-size: var(--font-size-13);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+}
+
+.panelDescription {
+  font-size: var(--font-size-12-5);
+  color: var(--color-text-subtle);
+}
+
+.panelClose {
+  @include button-reset;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-right: -6px;
+  border-radius: var(--radius-9);
+  color: var(--color-text-subtle);
+
+  &:hover {
+    background: rgba(15, 23, 42, 0.06);
+    color: var(--color-text);
+  }
+}
+
 @include respond-to(sm) {
-  .root,
-  .rootCollapsed {
+  .frame {
+    flex-direction: column;
     width: 100%;
     height: auto;
+  }
+
+  .root,
+  .rootCollapsed,
+  .panel {
+    width: 100%;
+    height: auto;
+  }
+
+  .panel {
+    border-top: 1px solid var(--color-glass-border);
+    border-left: 0;
+  }
+
+  .panelInner {
+    width: 100%;
+  }
+
+  .panelClosed {
+    display: none;
   }
 }
 
 @include reduced-motion {
   .item,
-  .fade {
+  .fade,
+  .panelHead {
     animation: none;
   }
 
   .root,
+  .panel,
+  .brandCaret,
   .indicator {
     transition: none;
   }

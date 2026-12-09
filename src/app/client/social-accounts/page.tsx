@@ -1,9 +1,7 @@
-import type { Metadata } from "next";
-import { getOwnPortalAccess } from "@/features/clients";
-import { SocialAccountsScreen } from "@/features/social-posts";
+import { redirect } from "next/navigation";
+import { routes } from "@/config/routes";
 
-export const metadata: Metadata = { title: "Social Accounts" };
-
-export default async function Page() {
-  return <SocialAccountsScreen access={await getOwnPortalAccess()} />;
+/** Social accounts moved to Account › Integrations; old links land there. */
+export default function Page() {
+  redirect(routes.client.integrations);
 }

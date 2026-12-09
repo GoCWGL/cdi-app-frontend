@@ -1,28 +1,21 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import type { IconName } from "@/assets/icons/paths";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Dot } from "@/components/ui/Dot";
 import { SelectField, TextField } from "@/components/ui/Field";
-import { Icon } from "@/components/ui/Icon";
 import { Switch } from "@/components/ui/Switch";
 import { cx } from "@/utils/cx";
 import type { SettingsData, TeamRole, ToggleSetting } from "../types";
 import styles from "./SettingsWorkspace.module.scss";
 
-type Section = "business" | "notifications" | "social" | "team" | "security";
-
-const sections: { id: Section; label: string; icon: IconName }[] = [
-  { id: "business", label: "Business", icon: "building" },
-  { id: "notifications", label: "Notifications", icon: "bell" },
-  { id: "social", label: "Connected accounts", icon: "link" },
-  { id: "team", label: "Team access", icon: "users" },
-  { id: "security", label: "Security", icon: "shield" },
-];
+/** Opened from the portal's Account sidebar with ?section=; Business when the URL names none. */
+const sections = ["business", "notifications", "team", "security"] as const;
+type Section = (typeof sections)[number];
 
 const roles: TeamRole[] = ["Owner", "Manager", "Viewer"];
 
@@ -57,9 +50,10 @@ function ToggleList({ items, values, onToggle }: { items: ToggleSetting[]; value
   );
 }
 
-/** Settings section nav plus the active panel. Saving is not wired to the API yet. */
-export function SettingsWorkspace({ business, offices, notifications, security, team, profileHref, socialAccountsHref }: SettingsData & { profileHref: string; socialAccountsHref: string }) {
-  const [section, setSection] = useState<Section>("business");
+/** The settings section the URL names. Saving is not wired to the API yet. */
+export function SettingsWorkspace({ business, offices, notifications, security, team, profileHref }: SettingsData & { profileHref: string }) {
+  const asked = useSearchParams().get("section");
+  const section: Section = sections.find((s) => s === asked) ?? "business";
   const [toggles, setToggles] = useState<Record<string, boolean>>(() =>
     Object.fromEntries([...notifications, ...security].map((t) => [t.key, t.enabled])),
   );
@@ -68,21 +62,6 @@ export function SettingsWorkspace({ business, offices, notifications, security, 
 
   return (
     <div className={styles.layout}>
-      <Card as="nav" aria-label="Settings sections" padding="none" className={`${styles.nav} u-rise u-delay-2`}>
-        {sections.map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            onClick={() => setSection(s.id)}
-            aria-current={section === s.id ? "page" : undefined}
-            className={cx(styles.navItem, section === s.id && styles.navItemOn)}
-          >
-            <Icon name={s.icon} size={18} />
-            <span className={styles.navLabel}>{s.label}</span>
-          </button>
-        ))}
-      </Card>
-
       <div className={styles.content}>
         {section === "business" && (
           <Panel key="business" title="Business information" description="Used on your reports and in campaigns we run for you.">
@@ -118,18 +97,6 @@ export function SettingsWorkspace({ business, offices, notifications, security, 
             <div className={styles.list}>
               <ToggleList items={notifications} values={toggles} onToggle={toggle} />
             </div>
-          </Panel>
-        )}
-
-        {section === "social" && (
-          <Panel
-            key="social"
-            title="Connected accounts"
-            description="Your social profiles live on Social Accounts. Champion posts only to the accounts you add there."
-          >
-            <Button href={socialAccountsHref} size="sm" variant="primary" icon="link" className={styles.socialButton}>
-              Manage social accounts
-            </Button>
           </Panel>
         )}
 

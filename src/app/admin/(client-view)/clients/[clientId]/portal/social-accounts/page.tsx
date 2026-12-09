@@ -1,9 +1,7 @@
-import type { Metadata } from "next";
-import { getAdminPortalAccess } from "@/features/clients";
-import { SocialAccountsScreen } from "@/features/social-posts";
+import { redirect } from "next/navigation";
+import { routes } from "@/config/routes";
 
-export const metadata: Metadata = { title: "Client view · Social Accounts" };
-
+/** Social accounts moved to Account › Integrations; old links land there. */
 export default async function Page({ params }: PageProps<"/admin/clients/[clientId]/portal/social-accounts">) {
-  return <SocialAccountsScreen access={await getAdminPortalAccess((await params).clientId)} />;
+  redirect(routes.admin.clientPortal((await params).clientId).integrations);
 }

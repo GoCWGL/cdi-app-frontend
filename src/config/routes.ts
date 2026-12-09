@@ -10,6 +10,7 @@ export function portalRoutes(base: string) {
     graphicsApproval: `${base}/graphics-approval`,
     socialMedia: `${base}/social-media`,
     socialAccounts: `${base}/social-accounts`,
+    integrations: `${base}/integrations`,
     memberships: `${base}/memberships`,
     settings: `${base}/settings`,
     profile: `${base}/profile`,

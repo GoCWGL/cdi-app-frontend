@@ -43,6 +43,7 @@ const CLIENT_TABS: Record<string, Feature> = {
   "graphics-approval": "social_posts",
   "social-media": "social_posts",
   "social-accounts": "social_posts",
+  integrations: "social_posts",
   marketing: "media",
   memberships: "billing",
 };
