@@ -37,7 +37,7 @@ function FieldShell({ id, label, hideLabel, labelStyle = "default", required, hi
 }
 
 type TextFieldProps = BaseProps & {
-  type?: "text" | "email" | "tel" | "password" | "search" | "url";
+  type?: "text" | "email" | "tel" | "password" | "search" | "url" | "date";
   placeholder?: string;
   defaultValue?: string;
   value?: string;

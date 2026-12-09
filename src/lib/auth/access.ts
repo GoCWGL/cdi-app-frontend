@@ -30,7 +30,8 @@ const OPEN = new Set(["/admin", "/admin/notifications", "/admin/profile"]);
 const PAGES: [prefix: string, needs: Feature[]][] = [
   ["/admin/products", ["products"]],
   ["/admin/invoices", ["billing"]],
-  ["/admin/payments", ["billing"]],
+  ["/admin/finance", ["billing"]],
+  ["/admin/transactions", ["billing"]],
   ["/admin/client-progress", ["client_progress"]],
   ["/admin/graphics-approval", ["social_posts"]],
   ["/admin/media-library", ["media"]],

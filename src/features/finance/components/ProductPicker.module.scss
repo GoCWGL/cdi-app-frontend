@@ -1,0 +1,318 @@
+@use "abstracts" as *;
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+}
+
+.label {
+  font-size: var(--font-size-12-5);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+}
+
+.required {
+  margin-left: 3px;
+  color: var(--color-primary);
+}
+
+.anchor {
+  position: relative;
+}
+
+.hint {
+  font-size: var(--font-size-12);
+  color: var(--color-text-subtle);
+}
+
+// ---- Trigger -------------------------------------------------------------
+
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--space-2) var(--space-3-5) var(--space-2) var(--space-2-5);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-10);
+  background: var(--color-surface);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  font: inherit;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover {
+    border-color: var(--color-border-dashed);
+  }
+
+  &:focus-visible,
+  &.open {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 4px #{tint(14%, transparent)};
+    outline: none;
+  }
+}
+
+.filled {
+  background: linear-gradient(180deg, var(--color-surface), #{tint(3%)});
+}
+
+.placeholderIcon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px dashed var(--color-border-dashed);
+  border-radius: var(--radius-10);
+  color: var(--color-text-subtle);
+}
+
+.placeholder {
+  flex: 1;
+  font-size: var(--font-size-14);
+  color: var(--color-text-disabled);
+}
+
+.triggerText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.triggerName {
+  overflow: hidden;
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.triggerMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  font-size: var(--font-size-12);
+  color: var(--color-text-subtle);
+}
+
+.kind {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+}
+
+.dot {
+  width: 3px;
+  height: 3px;
+  border-radius: var(--radius-full);
+  background: currentColor;
+  opacity: 0.6;
+}
+
+.triggerPrice {
+  font-size: var(--font-size-15);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.chevron {
+  flex-shrink: 0;
+  color: var(--color-text-subtle);
+  transition: transform 0.2s ease;
+
+  .open & {
+    transform: rotate(180deg);
+    color: var(--color-primary);
+  }
+}
+
+// ---- Menu ----------------------------------------------------------------
+
+.menu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-14);
+  background: var(--color-surface);
+  box-shadow:
+    0 2px 4px rgba(15, 23, 42, 0.04),
+    0 18px 40px -12px rgba(15, 23, 42, 0.25);
+  animation: menu-in 160ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  @include reduced-motion {
+    animation: none;
+  }
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3-5);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-subtle);
+
+  // Override the popup's input styling: this one is borderless.
+  input {
+    flex: 1;
+    height: 44px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    font-size: var(--font-size-13-5);
+    color: var(--color-text);
+    outline: none;
+  }
+}
+
+.kbd {
+  padding: 2px 6px;
+  border: 1px solid var(--color-border-input);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: var(--font-size-11);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-subtle);
+}
+
+.list {
+  max-height: 300px;
+  padding: var(--space-1-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.group + .group {
+  margin-top: var(--space-1);
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--color-border);
+}
+
+.groupLabel {
+  padding: var(--space-2) var(--space-2-5) var(--space-1);
+  font-size: var(--font-size-11);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2-5);
+  border-radius: var(--radius-10);
+  cursor: pointer;
+}
+
+.highlight {
+  background: var(--color-hover);
+}
+
+.selected {
+  background: #{tint(7%)};
+
+  .optionName {
+    color: var(--color-primary);
+  }
+}
+
+.optionText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.optionName {
+  font-size: var(--font-size-13-5);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+}
+
+.optionDesc {
+  overflow: hidden;
+  font-size: var(--font-size-12);
+  color: var(--color-text-subtle);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.optionPrice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: var(--font-size-13-5);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.optionBilling {
+  font-size: var(--font-size-11-5);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-subtle);
+}
+
+.check {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 18px;
+  color: var(--color-primary);
+}
+
+.none {
+  padding: var(--space-5) var(--space-3);
+  font-size: var(--font-size-13);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.menuFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2-5) var(--space-3-5);
+  border-top: 1px solid var(--color-border);
+  background: #f8fafc;
+  font-size: var(--font-size-12);
+  color: var(--color-text-subtle);
+}
+
+.manage {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}

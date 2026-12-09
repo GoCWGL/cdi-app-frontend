@@ -108,11 +108,12 @@ export const sidebarGroups: SidebarGroup[] = [
     category: "Billing",
     label: "Finance",
     icon: "receipt",
-    description: "Packages, invoices and payments",
+    description: "Overview, packages, invoices and transactions",
     items: [
+      { label: "Overview", icon: "dashboard", href: routes.admin.financeOverview },
       { label: "Products & Packages", icon: "layers", href: routes.admin.products },
       { label: "Invoices", icon: "receipt", href: routes.admin.invoices },
-      { label: "Payments", icon: "card", href: routes.admin.payments },
+      { label: "Transactions", icon: "card", href: routes.admin.transactions },
     ],
   },
 ];

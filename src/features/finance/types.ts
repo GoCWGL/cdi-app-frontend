@@ -59,6 +59,43 @@ export type Invoice = {
 
 export type InvoicesData = { kpis: KpiItem[]; invoices: Invoice[] };
 
+/** Days until an invoice is due. */
+export const paymentTerms = [
+  { value: "0", label: "Due on receipt" },
+  { value: "7", label: "Net 7" },
+  { value: "15", label: "Net 15" },
+  { value: "30", label: "Net 30" },
+] as const;
+
+/**
+ * How the practice pays. "stripe" sends a hosted Stripe invoice (card / ACH);
+ * "manual" records the invoice and a payment is logged by hand.
+ */
+export type InvoiceCollection = "manual" | "stripe";
+
+/** One product or package on an invoice. Its price always comes from the catalog. */
+export type InvoiceLineInput = { productId: string; quantity: number };
+
+/** What the admin enters in the New invoice popup. */
+export type NewInvoiceInput = {
+  clientId: string;
+  /** ISO dates, "2026-12-09". */
+  issued: string;
+  due: string;
+  /** The one product or package on the invoice. */
+  productId: string;
+  /** Optional; the product name is used when blank. */
+  description: string;
+  collection: InvoiceCollection;
+  /** True: mark it Sent (and, with Stripe, email it). False: save as a draft. */
+  send: boolean;
+};
+
+export type InvoiceResult = { ok: true; number: string; sent: boolean } | { ok: false; error: string };
+
+/** A practice the admin can bill, with the package it's on. */
+export type BillableClient = { id: string; name: string; planId: string };
+
 export type PaymentStatus = "Succeeded" | "Pending" | "Failed" | "Refunded";
 
 export type Payment = {
@@ -80,4 +117,38 @@ export type PaymentsData = {
   /** Null until a payment processor is connected. */
   payout: { next: string; amount: number; account: string } | null;
   methods: { label: string; share: number; tone: Tone }[];
+};
+
+/** Every state money can be in on the Finance overview. */
+export const transactionStatuses = ["Paid", "Pending", "Upcoming", "Overdue", "Draft", "Failed", "Refunded", "Void"] as const;
+export type TransactionStatus = (typeof transactionStatuses)[number];
+
+/**
+ * One row of the Finance overview: a payment, or an invoice that has no
+ * payment of its own yet (an invoice paid by a recorded payment shows once,
+ * as that payment).
+ */
+export type Transaction = {
+  id: string;
+  kind: "Invoice" | "Payment";
+  /** Invoice number, or the number of the invoice a payment settles. */
+  reference: string;
+  client: string;
+  description: string;
+  /** ISO date the row sorts by: paid on, or the invoice's due date. */
+  date: string;
+  dateLabel: string;
+  /** "Due Dec 24, 2026", "Paid by card", … */
+  detail: string;
+  amount: number;
+  status: TransactionStatus;
+};
+
+export type FinanceOverviewData = {
+  kpis: KpiItem[];
+  transactions: Transaction[];
+  /** Totals by status, for the breakdown bar. */
+  totals: { status: TransactionStatus; amount: number; count: number }[];
+  /** Sent invoices not yet due, soonest first. */
+  upcoming: Transaction[];
 };

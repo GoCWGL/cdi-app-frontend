@@ -15,20 +15,20 @@ import { formatCurrency } from "@/utils/format/currency";
 import { getPayments } from "../api/get-finance";
 import type { PaymentStatus } from "../types";
 import tableStyles from "./FinanceTable.module.scss";
-import styles from "./PaymentsScreen.module.scss";
+import styles from "./TransactionsScreen.module.scss";
 
 const statusTone: Record<PaymentStatus, Tone> = { Succeeded: "success", Pending: "warning", Failed: "danger", Refunded: "neutral" };
 
 /** Money received from practices, upcoming payouts and payment methods. */
-export async function PaymentsScreen() {
+export async function TransactionsScreen() {
   const data = await getPayments();
   const peak = Math.max(1, ...data.monthly.map((m) => m.value));
 
   return (
     <>
       <PageHeader
-        breadcrumb={["Operations", "Finance", "Payments"]}
-        title="Payments"
+        breadcrumb={["Operations", "Finance", "Transactions"]}
+        title="Transactions"
         description="Every card and bank payment from your practices, failed charges to follow up, and when money reaches your account."
         actions={
           <Button variant="glass" icon="download">
@@ -79,7 +79,7 @@ export async function PaymentsScreen() {
       >
         <Card padding="xs" className="u-rise u-delay-3">
           <div className={styles.tableHead}>
-            <CardHeader title="Transactions" subtitle="Most recent first" />
+            <CardHeader title="Payments" subtitle="Most recent first" />
           </div>
           <Table minWidth={720} density="compact">
             <thead>

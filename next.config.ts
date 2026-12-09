@@ -53,9 +53,10 @@ const nextConfig: NextConfig = {
     // Lets CSS Modules write `@use "abstracts" as *;` without relative paths.
     loadPaths: [path.join(process.cwd(), "src/styles")],
   },
-  // Social Posts became Graphics Approval: keep old links and bookmarks working.
+  // Renamed pages: keep old links and bookmarks working.
   async redirects() {
     return [
+      { source: "/admin/payments", destination: "/admin/transactions", permanent: true },
       { source: "/admin/social-posts", destination: "/admin/graphics-approval", permanent: true },
       { source: "/client/social-posts", destination: "/client/graphics-approval", permanent: true },
       { source: "/admin/clients/:clientId/social-posts", destination: "/admin/clients/:clientId/graphics-approval", permanent: true },

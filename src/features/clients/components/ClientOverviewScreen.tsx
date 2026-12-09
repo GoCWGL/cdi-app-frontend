@@ -53,7 +53,7 @@ export async function ClientOverviewScreen({ access }: { access: PortalAccess })
           icon="card"
           title="Payments"
           subtitle={`${formatCurrency(summary.paid)} received${summary.pending ? ` · ${formatCurrency(summary.pending)} pending` : ""}`}
-          action={<PanelLink href={routes.admin.payments}>All payments</PanelLink>}
+          action={<PanelLink href={routes.admin.transactions}>All transactions</PanelLink>}
           delay={3}
         >
           {summary.payments.length === 0 ? (

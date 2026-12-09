@@ -2,7 +2,8 @@ import type { Tone } from "@/components/ui/tone";
 import { serverGet, serverGetIfAllowed } from "@/lib/api/server";
 import { today } from "@/lib/time/today";
 import { formatCurrency } from "@/utils/format/currency";
-import type { Invoice, InvoicesData, Payment, PaymentsData, Product, ProductsData } from "../types";
+import type { FinanceOverviewData, Invoice, InvoicesData, Payment, PaymentsData, Product, ProductsData, Transaction, TransactionStatus } from "../types";
+import { transactionStatuses } from "../types";
 
 /** As the CRM Server sends them: ISO dates ("2026-12-01") and the client's id. */
 export type ApiInvoice = Omit<Invoice, "issued" | "due"> & { clientId: string; issued: string; due: string };
@@ -117,4 +118,71 @@ export async function getPaidByClient(): Promise<Map<string, ClientPaid>> {
     totals.set(p.clientId, t);
   }
   return totals;
+}
+
+const paymentStatus: Record<Payment["status"], TransactionStatus> = { Succeeded: "Paid", Pending: "Pending", Failed: "Failed", Refunded: "Refunded" };
+// The CRM Server sends "Sent" only for invoices not yet due ("Overdue" once past due).
+const invoiceStatus: Record<string, TransactionStatus> = { Draft: "Draft", Sent: "Upcoming", Overdue: "Overdue", Paid: "Paid", Void: "Void" };
+
+/**
+ * Invoices and payments as one list: paid, pending, upcoming, overdue and the
+ * rest. A paid invoice with a succeeded payment shows once, as the payment.
+ */
+export async function getFinanceOverview(): Promise<FinanceOverviewData> {
+  const [invoices, payments, now] = await Promise.all([serverGet<ApiInvoice[]>("/invoices"), serverGet<ApiPayment[]>("/payments"), today()]);
+  const numbers = new Map(invoices.map((i) => [i.id, i.number]));
+  const settled = new Set(payments.filter((p) => p.status === "Succeeded" && p.invoiceId).map((p) => p.invoiceId));
+
+  const fromPayments: Transaction[] = payments.map((p) => ({
+    id: p.id,
+    kind: "Payment",
+    reference: (p.invoiceId && numbers.get(p.invoiceId)) || "Payment",
+    client: p.client,
+    description: p.description,
+    date: p.date,
+    dateLabel: dayLabel(p.date),
+    detail: p.method ? `${p.status === "Refunded" ? "Refunded" : "Paid"} by ${p.method.toLowerCase()}` : "Payment",
+    amount: p.amount,
+    status: paymentStatus[p.status] ?? "Pending",
+  }));
+  const fromInvoices: Transaction[] = invoices
+    .filter((i) => !(i.status === "Paid" && settled.has(i.id)))
+    .map((i) => {
+      const status = invoiceStatus[i.status] ?? "Draft";
+      return {
+        id: i.id,
+        kind: "Invoice",
+        reference: i.number,
+        client: i.client,
+        description: i.description,
+        date: i.due,
+        dateLabel: dayLabel(i.due),
+        detail: status === "Draft" ? "Not sent yet" : `Issued ${dayLabel(i.issued)}`,
+        amount: i.amount,
+        status,
+      };
+    });
+
+  const transactions = [...fromPayments, ...fromInvoices].sort((a, b) => b.date.localeCompare(a.date));
+  const totals = transactionStatuses.map((status) => {
+    const rows = transactions.filter((t) => t.status === status);
+    return { status, amount: sum(rows), count: rows.length };
+  });
+  const total = (s: TransactionStatus) => totals.find((t) => t.status === s)!;
+  const upcoming = transactions.filter((t) => t.status === "Upcoming").sort((a, b) => a.date.localeCompare(b.date));
+  const thisMonth = monthKey(now.toISOString());
+  const paidThisMonth = transactions.filter((t) => t.status === "Paid" && monthKey(t.date) === thisMonth);
+  const nextDue = upcoming[0];
+
+  return {
+    transactions,
+    totals,
+    upcoming,
+    kpis: [
+      { label: "Paid", value: formatCurrency(total("Paid").amount), delta: formatCurrency(sum(paidThisMonth)), sub: "this month", icon: "checkCircle", tone: "success" },
+      { label: "Pending", value: formatCurrency(total("Pending").amount), delta: plural(total("Pending").count, "payment"), sub: "processing", icon: "clock", tone: "warning" },
+      { label: "Upcoming", value: formatCurrency(total("Upcoming").amount), delta: plural(total("Upcoming").count, "invoice"), sub: nextDue ? `next due ${nextDue.dateLabel}` : "nothing due", icon: "calendar", tone: "info" },
+      { label: "Overdue", value: formatCurrency(total("Overdue").amount), delta: plural(total("Overdue").count, "invoice"), sub: "past due", icon: "alert", tone: "danger" },
+    ],
+  };
 }
