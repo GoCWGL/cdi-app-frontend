@@ -15,7 +15,12 @@ export type TeamMember = {
   email: string;
   role: TeamRole;
   tone: Tone;
+  /** "invited" until the teammate accepts their email invite. Missing means active. */
+  status?: "active" | "invited";
 };
+
+/** How many teammates a client may invite besides the account owner. */
+export const TEAM_INVITE_LIMIT = 3;
 
 export type SettingsData = {
   business: { name: string; website: string; phone: string; billingEmail: string };

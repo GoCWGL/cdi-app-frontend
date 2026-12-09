@@ -2,37 +2,20 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState, type ReactNode } from "react";
-import { Avatar } from "@/components/ui/Avatar";
+import { useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { Dot } from "@/components/ui/Dot";
-import { SelectField, TextField } from "@/components/ui/Field";
+import { TextField } from "@/components/ui/Field";
 import { Switch } from "@/components/ui/Switch";
 import { cx } from "@/utils/cx";
-import type { SettingsData, TeamRole, ToggleSetting } from "../types";
+import type { SettingsData, ToggleSetting } from "../types";
 import styles from "./SettingsWorkspace.module.scss";
+import { SettingsPanel as Panel } from "./SettingsPanel";
+import { TeamAccess } from "./TeamAccess";
 
 /** Opened from the portal's Account sidebar with ?section=; Business when the URL names none. */
 const sections = ["business", "notifications", "team", "security"] as const;
 type Section = (typeof sections)[number];
-
-const roles: TeamRole[] = ["Owner", "Manager", "Viewer"];
-
-function Panel({ title, description, action, children }: { title: string; description: string; action?: ReactNode; children: ReactNode }) {
-  return (
-    <Card as="section" padding="lg" className={`${styles.panel} u-slide`}>
-      <div className={styles.panelHead}>
-        <div className={styles.panelTitles}>
-          <h2 className={styles.panelTitle}>{title}</h2>
-          <span className={styles.panelDescription}>{description}</span>
-        </div>
-        {action}
-      </div>
-      {children}
-    </Card>
-  );
-}
 
 function ToggleList({ items, values, onToggle }: { items: ToggleSetting[]; values: Record<string, boolean>; onToggle: (key: string) => void }) {
   return (
@@ -100,35 +83,7 @@ export function SettingsWorkspace({ business, offices, notifications, security, 
           </Panel>
         )}
 
-        {section === "team" && (
-          <Panel
-            key="team"
-            title="Team access"
-            description="People at your practice who can see this portal."
-            action={<Button variant="primary">Invite teammate</Button>}
-          >
-            <div className={styles.list}>
-              {team.map((member) => (
-                <div key={member.id} className={cx(styles.listRow, styles.wrap)}>
-                  <Avatar name={member.name} tone={member.tone} size="lg" />
-                  <span className={cx(styles.listText, styles.memberText)}>
-                    <span className={styles.listLabel}>{member.name}</span>
-                    <span className={styles.listSub}>{member.email}</span>
-                  </span>
-                  <SelectField
-                    id={`role-${member.id}`}
-                    label={`Role for ${member.name}`}
-                    hideLabel
-                    options={roles}
-                    defaultValue={member.role}
-                    className={styles.roleField}
-                    controlClassName={styles.roleSelect}
-                  />
-                </div>
-              ))}
-            </div>
-          </Panel>
-        )}
+        {section === "team" && <TeamAccess key="team" initialTeam={team}/>}
 
         {section === "security" && (
           <Panel key="security" title="Security" description="Keep your practice’s lead data safe.">

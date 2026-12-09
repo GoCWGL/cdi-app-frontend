@@ -1,0 +1,238 @@
+@use "abstracts" as *;
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+// ---- Seat meter ----------------------------------------------------------
+
+.seats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+}
+
+.seatsText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.seatsLabel {
+  @include eyebrow;
+  font-size: var(--font-size-11);
+  color: var(--color-text-subtle);
+}
+
+.seatsCount {
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+}
+
+.meter {
+  display: flex;
+  gap: var(--space-1-5);
+}
+
+.meterSeg {
+  width: 28px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-track);
+  box-shadow: inset 0 0 0 1px var(--color-border-strong);
+  transition: background 0.2s ease;
+}
+
+.meterUsed {
+  background: var(--color-primary);
+  box-shadow: none;
+}
+
+.seatsFull {
+  border-color: #{tint(25%, transparent)};
+  background: #{tint(6%, white)};
+
+  .seatsCount {
+    color: var(--color-primary);
+  }
+}
+
+.fullNote {
+  margin: 0;
+  font-size: var(--font-size-13-5);
+  line-height: 1.55;
+  color: var(--color-text-muted);
+}
+
+// ---- Fields --------------------------------------------------------------
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  margin-top: var(--space-1-5);
+  font-size: var(--font-size-12-5);
+  font-weight: var(--font-weight-medium);
+  color: var(--tone-danger-fg, #b91c1c);
+}
+
+// ---- Role cards ----------------------------------------------------------
+
+.roles {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.rolesLegend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-size: var(--font-size-12-5);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+}
+
+.roleGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-3);
+}
+
+.role {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3-5);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease;
+
+  &:hover {
+    border-color: var(--color-border-dashed);
+  }
+
+  &:has(input:focus-visible) {
+    @include focus-ring;
+  }
+}
+
+.roleActive {
+  border-color: var(--color-primary);
+  background: #{tint(4%, white)};
+  box-shadow: 0 0 0 3px #{tint(12%, transparent)};
+
+  &:hover {
+    border-color: var(--color-primary);
+  }
+
+  .roleIcon {
+    background: var(--color-primary);
+    color: var(--color-primary-contrast);
+  }
+
+  .roleCheck {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.roleIcon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-10);
+  background: var(--color-background);
+  color: var(--color-text-muted);
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.roleText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  padding-right: var(--space-5);
+}
+
+.roleTitle {
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+}
+
+.roleDesc {
+  font-size: var(--font-size-12-5);
+  line-height: 1.45;
+  color: var(--color-text-subtle);
+}
+
+.roleCheck {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+
+// ---- Footer --------------------------------------------------------------
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.footerNote {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  font-size: var(--font-size-12-5);
+  color: var(--color-text-subtle);
+}
+
+.footerActions {
+  display: flex;
+  gap: var(--space-2-5);
+  margin-left: auto;
+}

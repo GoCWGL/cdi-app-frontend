@@ -188,3 +188,115 @@
     text-decoration: underline;
   }
 }
+
+// ---- Team access ----------------------------------------------------------
+
+.teamAction {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.seatPill {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-glass-strong);
+  font-size: var(--font-size-12-5);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.seatPillFull {
+  border-color: #{tint(25%, transparent)};
+  background: #{tint(8%, white)};
+  color: var(--color-primary);
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2-5) var(--space-3);
+  border-radius: var(--radius-10);
+  background: var(--tone-success-bg);
+  font-size: var(--font-size-13);
+  color: var(--tone-success-fg);
+}
+
+.noticeClose {
+  @include button-reset;
+  display: inline-flex;
+  margin-left: auto;
+  padding: var(--space-1);
+  border-radius: var(--radius-full);
+  color: inherit;
+
+  &:hover {
+    background: rgba(4, 120, 87, 0.1);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.memberName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ownerBadge {
+  margin-right: var(--space-1);
+}
+
+.inviteRow {
+  @include button-reset;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  margin-top: var(--space-1);
+  padding: var(--space-3);
+  border: 1px dashed var(--color-border-dashed);
+  border-radius: var(--radius-md);
+  text-align: left;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+
+  &:hover {
+    border-color: var(--color-primary);
+    background: #{tint(4%, white)};
+
+    .inviteIcon {
+      background: var(--color-primary);
+      color: var(--color-primary-contrast);
+    }
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.inviteIcon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--color-background);
+  color: var(--color-text-muted);
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
