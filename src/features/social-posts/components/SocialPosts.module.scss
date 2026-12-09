@@ -66,6 +66,45 @@
   border-radius: 0;
 }
 
+// The creative in a post preview: click to open it full size.
+.zoomable {
+  @include button-reset;
+  position: relative;
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.zoomHint {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  padding: var(--space-1-5) var(--space-2-5);
+  border-radius: var(--radius-full);
+  background: rgba(15, 23, 42, 0.72);
+  color: #fff;
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-semibold);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+
+  .zoomable:hover &,
+  .zoomable:focus-visible & {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    opacity: 1;
+  }
+}
+
 .thumbEmpty {
   display: flex;
   flex-direction: column;

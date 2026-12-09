@@ -7,6 +7,7 @@ import { cx } from "@/utils/cx";
 import { formatPublishDate, formatStamp, platformTone, statusIcon, statusTone } from "../lib/post-meta";
 import type { PostComment, PostFormat, PostStatus, SocialPlatform } from "../types";
 import styles from "./SocialPosts.module.scss";
+import { ZoomableImage } from "./ZoomableImage";
 
 const formatIcon: Record<PostFormat, IconName> = {
   Image: "image",
@@ -85,7 +86,13 @@ export function PostPreview({
           </span>
         </span>
       </header>
-      <PostThumb image={image} format={format} size="lg" alt={title || "Post image"} />
+      {image ? (
+        <ZoomableImage src={image} alt={title || "Post image"}>
+          <PostThumb image={image} format={format} size="lg" alt={title || "Post image"} />
+        </ZoomableImage>
+      ) : (
+        <PostThumb image={image} format={format} size="lg" alt={title || "Post image"} />
+      )}
       <div className={styles.previewBody}>
         <p className={styles.caption}>{caption || <span className={styles.muted}>No caption yet.</span>}</p>
         <PlatformChips platforms={platforms} />
