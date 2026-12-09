@@ -27,6 +27,12 @@ export type SidebarProps = {
   badges?: Record<string, number>;
 };
 
+/** Lets a name break only after its first word, e.g. "Champion" / "Dentists & Doctors". */
+function keepTailTogether(name: string): string {
+  const [first, ...rest] = name.trim().split(/\s+/);
+  return rest.length ? `${first} ${rest.join("\u00A0")}` : first;
+}
+
 /** The group with only the pages `access` can open; null when none are left. */
 function visible(group: SidebarGroup, access: Access): SidebarGroup | null {
   const items = group.items.filter((item) => !item.href || canOpen(access, item.href));
@@ -87,13 +93,12 @@ export function Sidebar({ plan, workspace, user, accountAction, access, badges =
       <nav aria-label="Modules" className={styles.rail}>
         <button type="button" className={styles.workspace} aria-label={`Switch workspace: ${workspace.name}`} title={workspace.name}>
           <span className={styles.workspaceLogo}>
-            <Image src={cdiFavicon} alt="" width={22} height={22} priority className={styles.workspaceMark} />
+            <Image src={cdiFavicon} alt="" width={30} height={30} priority className={styles.workspaceMark} />
           </span>
           <span className={styles.workspaceText}>
-            <span className={styles.workspaceName}>{workspace.name}</span>
-            <span className={styles.workspacePlan}>{plan} plan</span>
+            <span className={styles.workspaceName}>{keepTailTogether(workspace.name)}</span>
+            <span className={styles.workspaceSub}>Admin portal</span>
           </span>
-          <Icon name="chevronDown" size={16} strokeWidth={2} className={styles.workspaceCaret} />
         </button>
 
         <div className={styles.railScroll}>
