@@ -29,6 +29,10 @@ export const portalNavGroups: PortalNavGroup[] = [
       { label: "Social Media", route: "socialMedia", icon: "send" },
     ],
   },
+];
+
+/** Pinned to the bottom of the main menu, just above the signed-in user. */
+export const portalFooterGroups: PortalNavGroup[] = [
   {
     label: "Billing",
     items: [{ label: "Memberships", route: "memberships", icon: "star" }],

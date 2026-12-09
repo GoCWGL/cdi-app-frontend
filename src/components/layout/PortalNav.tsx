@@ -8,7 +8,7 @@ import { Icon } from "@/components/ui/Icon";
 import { PanelToggleIcon } from "@/components/ui/PanelToggleIcon";
 import { portalRoutes, type PortalRoutes } from "@/config/routes";
 import { cx } from "@/utils/cx";
-import { portalAccountGroups, portalNavGroups, type PortalNavGroup, type PortalNavItem } from "./portal-nav";
+import { portalAccountGroups, portalFooterGroups, portalNavGroups, type PortalNavGroup, type PortalNavItem } from "./portal-nav";
 import styles from "./PortalNav.module.scss";
 
 export type PortalNavProps = {
@@ -93,6 +93,11 @@ export function PortalNav({ basePath, client, user, accountAction, badges }: Por
     portalNavGroups.slice(0, g).reduce((sum, group) => sum + group.items.length, 0),
   );
 
+  const footerOffset = portalNavGroups.reduce((sum, group) => sum + group.items.length, 0);
+  const footerOffsets = portalFooterGroups.map((_, g) =>
+    portalFooterGroups.slice(0, g).reduce((sum, group) => sum + group.items.length, footerOffset),
+  );
+
   const accountOffsets = portalAccountGroups.map((_, g) =>
     portalAccountGroups.slice(0, g).reduce((sum, group) => sum + group.items.length, 0),
   );
@@ -138,6 +143,10 @@ export function PortalNav({ basePath, client, user, accountAction, badges }: Por
         <div className={styles.groups}>{portalNavGroups.map((group, g) => renderGroup(group, offsets[g], collapsed))}</div>
 
         <span className={styles.spacer} />
+
+        <div className={cx(styles.groups, styles.footerGroups)}>
+          {portalFooterGroups.map((group, g) => renderGroup(group, footerOffsets[g], collapsed))}
+        </div>
 
         <div className={styles.user}>
           <button

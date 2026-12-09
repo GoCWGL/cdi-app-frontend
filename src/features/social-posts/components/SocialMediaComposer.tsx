@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useTransition, type FormEvent } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { FormFooter } from "@/components/ui/FormSection";
 import { IconTile } from "@/components/ui/IconTile";
@@ -21,7 +22,10 @@ type Props = {
   accounts: SocialAccount[];
   /** The post being edited (only while nothing has been published yet); omit to post something new. */
   post?: SocialMediaPost;
-  onClose: () => void;
+  /** Called after saving with what happened ("Published", "Scheduled"…), or with nothing on Cancel. */
+  onClose: (done?: string) => void;
+  /** Where the client's accounts are connected (linked from platforms that aren't). */
+  accountsHref?: string;
 };
 
 const ACCEPT = "image/png,image/jpeg,image/webp,image/gif,video/mp4,video/quicktime,video/webm";
@@ -37,7 +41,7 @@ function toLocalInput(date: Date): string {
 }
 
 /** Admin popup: publish a post to the client's connected accounts now or at a set time, with an optional image or video. */
-export function SocialMediaComposer({ clientId, accountName, accounts, post, onClose }: Props) {
+export function SocialMediaComposer({ clientId, accountName, accounts, post, onClose, accountsHref }: Props) {
   const id = useId();
   const fileRef = useRef<HTMLInputElement>(null);
   const usable = accounts.filter((a) => a.status === "Connected").map((a) => a.platform);
@@ -96,7 +100,7 @@ export function SocialMediaComposer({ clientId, accountName, accounts, post, onC
     startTransition(async () => {
       const res = await saveSocialMediaPost(clientId, post?.id ?? null, data);
       if (!res.ok) return setError(res.error);
-      onClose();
+      onClose(at ? `Scheduled for ${new Date(at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}.` : "Sent. It goes live within a minute.");
     });
   };
 
@@ -106,7 +110,7 @@ export function SocialMediaComposer({ clientId, accountName, accounts, post, onC
     startTransition(async () => {
       const res = await deleteSocialMediaPost(post.id);
       if (!res.ok) return setError(res.error);
-      onClose();
+      onClose("Post deleted.");
     });
   };
 
@@ -117,35 +121,33 @@ export function SocialMediaComposer({ clientId, accountName, accounts, post, onC
 
   const formId = `${id}-form`;
   const action = when === "now" ? "Publish now" : post ? "Save schedule" : "Schedule";
-  return (
-    <Modal
-      open
-      onClose={onClose}
-      title={post ? "Edit scheduled post" : "New social media post"}
-      description={post ? `Goes out to ${accountName}’s accounts at the time you set.` : `Publishes to ${accountName}’s connected accounts. They see it on their Social Media page.`}
-      icon={<IconTile icon={post ? "edit" : "send"} tone="primary" size="lg" variant="solid" />}
-      footer={
+  const title = post ? "Edit scheduled post" : "New social media post";
+  const description = post
+    ? `Goes out to ${accountName}’s accounts at the time you set.`
+    : `Publishes to ${accountName}’s connected accounts. They see it on their Social Media page.`;
+  const footer = (
         <FormFooter status={error ? { tone: "error", content: error } : null}>
           {post && (
             <Button type="button" variant={confirmDelete ? "danger" : "outline"} icon="trash" onClick={remove} disabled={pending}>
               {confirmDelete ? "Confirm delete" : "Delete"}
             </Button>
           )}
-          <Button type="button" onClick={onClose}>
+          <Button type="button" onClick={() => onClose()}>
             Cancel
           </Button>
-          <Button type="submit" form={formId} variant="primary" icon={when === "now" ? "send" : "clock"} disabled={pending}>
+          <Button type="submit" form={formId} variant="primary" icon={when === "now" ? "send" : "clock"} disabled={pending || usable.length === 0}>
             {pending ? (file ? "Uploading…" : "Saving…") : action}
           </Button>
         </FormFooter>
-      }
-    >
+  );
+  const form = (
       <form id={formId} className={styles.editorForm} onSubmit={submit} noValidate>
         <fieldset className={styles.fieldBlock}>
           <legend className={styles.fieldLabel}>
             Publish to<span className={styles.req}>*</span>
           </legend>
           <div className={styles.toggleRow}>
+            {/* Only the accounts the client integrated: Champion can't post anywhere else. */}
             {accounts.map((a) => {
               const on = platforms.includes(a.platform);
               const blocked = a.status !== "Connected";
@@ -164,8 +166,18 @@ export function SocialMediaComposer({ clientId, accountName, accounts, post, onC
                 </button>
               );
             })}
+            {accounts.length === 0 && <span className={styles.hint}>No connected accounts yet.</span>}
           </div>
-          <span className={styles.hint}>The accounts {accountName} connected under Social Accounts.</span>
+          <span className={styles.hint}>
+            {usable.length === 0
+              ? `You can post once ${accountName} connects an account under Social Accounts. `
+              : `Only the accounts ${accountName} connected under Social Accounts. `}
+            {accountsHref && (
+              <Link href={accountsHref} className={media.inlineLink}>
+                {usable.length === 0 ? "Connect accounts →" : "Manage accounts →"}
+              </Link>
+            )}
+          </span>
         </fieldset>
 
         <div className={styles.fieldBlock}>
@@ -246,6 +258,18 @@ export function SocialMediaComposer({ clientId, accountName, accounts, post, onC
           <span className={styles.hint}>{when === "now" ? "Goes live within a minute." : "In your time zone. You can edit or delete it until it goes out."}</span>
         </div>
       </form>
+  );
+
+  return (
+    <Modal
+      open
+      onClose={() => onClose()}
+      title={title}
+      description={description}
+      icon={<IconTile icon={post ? "edit" : "send"} tone="primary" size="lg" variant="solid" />}
+      footer={footer}
+    >
+      {form}
     </Modal>
   );
 }

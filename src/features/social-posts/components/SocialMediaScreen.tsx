@@ -13,8 +13,8 @@ export async function SocialMediaScreen({ access }: { access: PortalAccess }) {
         title="Social Media"
         description={
           access.isAdminView
-            ? `Publish images, videos and captions to ${access.account.businessName}’s connected accounts, now or on a schedule. They see every post here.`
-            : "Everything Champion published, or has scheduled, on your connected social accounts."
+            ? `Every post on ${access.account.businessName}’s connected accounts. Add a new one now or on a schedule; they see every post here too.`
+            : "Everything Champion has published, or scheduled, on your connected social accounts."
         }
       />
       <SocialMediaFeed

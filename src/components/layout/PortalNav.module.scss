@@ -309,6 +309,11 @@ $item-step: 48px; // item 44px + 4px gap
   flex: 1;
 }
 
+// Billing, pinned above the signed-in user.
+.footerGroups {
+  padding-bottom: var(--space-2);
+}
+
 .user {
   display: flex;
   align-items: center;
