@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useState, useTransition, type DragEvent } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
@@ -10,7 +10,22 @@ import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { routes } from "@/config/routes";
 import { cx } from "@/utils/cx";
 import { duplicateCampaign, sendCampaign, sendTestEmail, unscheduleCampaign, updateCampaign } from "../actions/campaigns";
-import { blockMeta, duplicateBlock, fontStacks, mergeTags, newBlock, previewText, renderEmailHtml, toDesign } from "../lib/email-design";
+import {
+  BLOCK_DRAG_TYPE,
+  blockMeta,
+  duplicateBlock,
+  fontStacks,
+  isBlockDrag,
+  mergeTags,
+  newBlock,
+  placeBlock,
+  previewText,
+  readBlockDrag,
+  renderEmailHtml,
+  toDesign,
+  type BlockDrag,
+  type DropPlace,
+} from "../lib/email-design";
 import type { CampaignDetail, EmailBlock, EmailBlockType, EmailCampaignEditorData, EmailDesign, EmailFont, EmailStyles, SenderSettings } from "../types";
 import { BlockEditor, ColorField, Field } from "./BlockEditor";
 import { SendCampaignModal, TestEmailModal } from "./CampaignSendModals";
@@ -48,6 +63,9 @@ export function EmailDesigner({ campaign: initial, audience, sender }: EmailCamp
   }));
   const { design, past, future } = history;
   const [selected, setSelected] = useState<string | null>(null);
+  // Drag and drop in the block list: the block being dragged, and where it would land.
+  const [dragging, setDragging] = useState<string | null>(null);
+  const [listDrop, setListDrop] = useState<{ id: string | null; place: DropPlace } | null>(null);
   const [tab, setTab] = useState<Tab>("content");
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
   const [dirty, setDirty] = useState(false);
@@ -141,6 +159,47 @@ export function EmailDesigner({ campaign: initial, audience, sender }: EmailCamp
       [blocks[i], blocks[j]] = [blocks[j], blocks[i]];
       return { ...d, blocks };
     });
+
+  /** Drops a palette block, or moves a block, before or after another (or to the end). */
+  const dropBlock = (drag: BlockDrag, targetId: string | null, place: DropPlace, { select = true } = {}) => {
+    const item = drag.kind === "new" ? newBlock(drag.type, design.styles) : design.blocks.find((b) => b.id === drag.id);
+    if (!item) return;
+    const blocks = placeBlock(design.blocks, item, targetId, place);
+    if (blocks.length === design.blocks.length && blocks.every((b, i) => b === design.blocks[i])) return;
+    edit((d) => ({ ...d, blocks: placeBlock(d.blocks, item, targetId, place) }));
+    if (select) setSelected(item.id);
+  };
+
+  const startDrag = (e: DragEvent, drag: BlockDrag) => {
+    e.dataTransfer.setData(BLOCK_DRAG_TYPE, JSON.stringify(drag));
+    e.dataTransfer.effectAllowed = drag.kind === "new" ? "copy" : "move";
+    if (drag.kind === "move") setDragging(drag.id);
+  };
+
+  const endDrag = () => {
+    setDragging(null);
+    setListDrop(null);
+  };
+
+  /** Drag over a row of the block list: the top half drops before it, the bottom half after. */
+  const overRow = (e: DragEvent<HTMLElement>, id: string | null) => {
+    if (!isBlockDrag(e.dataTransfer)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.dataTransfer.dropEffect = e.dataTransfer.effectAllowed === "copy" ? "copy" : "move";
+    const box = e.currentTarget.getBoundingClientRect();
+    const place: DropPlace = id && e.clientY < box.top + box.height / 2 ? "before" : "after";
+    if (listDrop?.id !== id || listDrop.place !== place) setListDrop({ id, place });
+  };
+
+  const dropOnList = (e: DragEvent) => {
+    const drag = readBlockDrag(e.dataTransfer);
+    e.preventDefault();
+    e.stopPropagation();
+    // Rearranging in the list keeps the list open; a new block opens its settings.
+    if (drag && listDrop) dropBlock(drag, listDrop.id, listDrop.place, { select: drag.kind === "new" });
+    endDrag();
+  };
 
   const copy = (id: string) => {
     const source = design.blocks.find((b) => b.id === id);
@@ -415,7 +474,15 @@ export function EmailDesigner({ campaign: initial, audience, sender }: EmailCamp
                       <h3 className={styles.sectionTitle}>Add a block</h3>
                       <div className={styles.palette}>
                         {(Object.keys(blockMeta) as EmailBlockType[]).map((type) => (
-                          <button key={type} type="button" onClick={() => addBlock(type)} title={blockMeta[type].hint}>
+                          <button
+                            key={type}
+                            type="button"
+                            draggable
+                            onDragStart={(e) => startDrag(e, { kind: "new", type })}
+                            onDragEnd={endDrag}
+                            onClick={() => addBlock(type)}
+                            title={`${blockMeta[type].hint}. Click to add, or drag it into the email.`}
+                          >
                             <Icon name={blockMeta[type].icon} size={17} strokeWidth={2} />
                             {blockMeta[type].label}
                           </button>
@@ -425,11 +492,33 @@ export function EmailDesigner({ campaign: initial, audience, sender }: EmailCamp
                     <section className={styles.section}>
                       <h3 className={styles.sectionTitle}>In this email</h3>
                       {design.blocks.length === 0 ? (
-                        <p className={styles.note}>Empty. Add a block above to start.</p>
+                        <p
+                          className={cx(styles.dropZone, listDrop && styles.dropZoneOn)}
+                          onDragOver={(e) => overRow(e, null)}
+                          onDragLeave={() => setListDrop(null)}
+                          onDrop={dropOnList}
+                        >
+                          Empty. Click or drag a block above to start.
+                        </p>
                       ) : (
-                        <ol className={styles.outline}>
+                        <ol className={styles.outline} onDragOver={(e) => overRow(e, null)} onDrop={dropOnList} onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setListDrop(null)}>
                           {design.blocks.map((b, i) => (
-                            <li key={b.id}>
+                            <li
+                              key={b.id}
+                              draggable
+                              onDragStart={(e) => startDrag(e, { kind: "move", id: b.id })}
+                              onDragEnd={endDrag}
+                              onDragOver={(e) => overRow(e, b.id)}
+                              onDrop={dropOnList}
+                              className={cx(
+                                dragging === b.id && styles.dragging,
+                                listDrop?.id === b.id && (listDrop.place === "before" ? styles.dropBefore : styles.dropAfter),
+                                listDrop?.id === null && i === design.blocks.length - 1 && styles.dropAfter,
+                              )}
+                            >
+                              <span className={styles.grip} aria-hidden="true">
+                                ⋮⋮
+                              </span>
                               <button type="button" className={styles.outlineItem} onClick={() => setSelected(b.id)}>
                                 <Icon name={blockMeta[b.type].icon} size={14} strokeWidth={2} />
                                 <span className={styles.outlineLabel}>{outlineLabel(b)}</span>
@@ -449,7 +538,7 @@ export function EmailDesigner({ campaign: initial, audience, sender }: EmailCamp
                           ))}
                         </ol>
                       )}
-                      <p className={styles.note}>Tip: click any part of the preview to edit it.</p>
+                      <p className={styles.note}>Drag blocks into the email or this list to place them, and drag to rearrange. Click any part of the preview to edit it.</p>
                     </section>
                   </>
                 )}
@@ -593,6 +682,7 @@ export function EmailDesigner({ campaign: initial, audience, sender }: EmailCamp
               html={locked ? campaign.html || html : html}
               selected={locked ? null : selected}
               onSelect={locked ? undefined : (id) => (setTab("content"), setSelected(id))}
+              onDrop={locked ? undefined : (drag, target, place) => (setTab("content"), dropBlock(drag, target, place))}
               width={device === "mobile" ? 390 : "100%"}
               title="Email preview"
             />

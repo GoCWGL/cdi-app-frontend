@@ -294,3 +294,38 @@ export function toDesign(value: unknown): EmailDesign {
 }
 
 export const duplicateBlock = (b: EmailBlock): EmailBlock => ({ ...b, id: newId() });
+
+// ---- Drag and drop ----------------------------------------------------------------
+
+/** The drag data type for blocks, so other drags (files, text) are ignored. */
+export const BLOCK_DRAG_TYPE = "application/x-cdi-email-block";
+
+/** A new block from the palette, or an existing block being moved. */
+export type BlockDrag = { kind: "new"; type: EmailBlockType } | { kind: "move"; id: string };
+
+export type DropPlace = "before" | "after";
+
+export function readBlockDrag(data: DataTransfer | null): BlockDrag | null {
+  try {
+    const value = JSON.parse(data?.getData(BLOCK_DRAG_TYPE) || "null") as BlockDrag | null;
+    if (value?.kind === "new" && typeof value.type === "string" && value.type in blockMeta) return value;
+    if (value?.kind === "move" && typeof value.id === "string") return value;
+  } catch {
+    // Not one of ours.
+  }
+  return null;
+}
+
+export const isBlockDrag = (data: DataTransfer | null) => !!data?.types.includes(BLOCK_DRAG_TYPE);
+
+/**
+ * The blocks after dropping `item` before or after `targetId` (or at the end
+ * when there's no target). Moving a block takes it out of its old place first.
+ */
+export function placeBlock(blocks: EmailBlock[], item: EmailBlock, targetId: string | null, place: DropPlace): EmailBlock[] {
+  if (item.id === targetId) return blocks;
+  const rest = blocks.filter((b) => b.id !== item.id);
+  let at = targetId ? rest.findIndex((b) => b.id === targetId) : -1;
+  at = at < 0 ? rest.length : place === "after" ? at + 1 : at;
+  return [...rest.slice(0, at), item, ...rest.slice(at)];
+}

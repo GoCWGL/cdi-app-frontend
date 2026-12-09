@@ -629,3 +629,69 @@
     transform: translateY(8px);
   }
 }
+
+// ---- Drag and drop ------------------------------------------------------------
+
+.palette button {
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.outline li {
+  position: relative;
+  cursor: grab;
+}
+
+.grip {
+  flex: none;
+  width: 12px;
+  margin-left: var(--space-1);
+  font-size: 11px;
+  letter-spacing: -3px;
+  line-height: 1;
+  color: var(--color-text-disabled);
+  user-select: none;
+}
+
+.dragging {
+  opacity: 0.4;
+}
+
+.dropBefore::before,
+.dropAfter::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-primary);
+  pointer-events: none;
+}
+
+.dropBefore::before {
+  top: -3px;
+}
+
+.dropAfter::after {
+  bottom: -3px;
+}
+
+.dropZone {
+  margin: 0;
+  padding: var(--space-5) var(--space-3);
+  border: 1.5px dashed var(--color-border-dashed);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-12-5);
+  text-align: center;
+  color: var(--color-text-subtle);
+}
+
+.dropZoneOn {
+  border-color: var(--color-primary);
+  background: rgba(200, 63, 36, 0.06);
+  color: var(--color-primary);
+}
