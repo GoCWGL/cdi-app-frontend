@@ -12,7 +12,8 @@ import { getClientProgressRow } from "@/features/client-success/api/get-client-s
 import { setClientHealth } from "@/features/client-success/actions/set-health";
 import { HealthPicker } from "@/features/client-success/components/HealthPicker";
 import type { ClientProgressRow } from "@/features/client-success/types";
-import { removePayment } from "@/features/finance/actions/payments";
+import { addPayment, removePayment } from "@/features/finance/actions/payments";
+import { AddPaymentButton } from "@/features/finance/components/AddPaymentButton";
 import { RemovePaymentButton } from "@/features/finance/components/RemovePaymentButton";
 import type { InvoiceStatus, PaymentStatus } from "@/features/finance/types";
 import { getProfile } from "@/features/profile";
@@ -57,7 +58,20 @@ export async function ClientOverviewScreen({ access }: { access: PortalAccess })
           icon="card"
           title="Payments"
           subtitle={`${formatCurrency(summary.paid)} received${summary.pending ? ` · ${formatCurrency(summary.pending)} pending` : ""}`}
-          action={<PanelLink href={routes.admin.transactions}>All transactions</PanelLink>}
+          action={
+            <span className={styles.panelActions}>
+              <PanelLink href={routes.admin.transactions}>All transactions</PanelLink>
+              {canBill && (
+                <AddPaymentButton
+                  client={{ id: account.id, businessName: account.businessName }}
+                  openInvoices={summary.invoices
+                    .filter((i) => i.status === "Sent" || i.status === "Overdue")
+                    .map((i) => ({ id: i.id, number: i.number, description: i.description, amount: i.amount }))}
+                  onAdd={addPayment}
+                />
+              )}
+            </span>
+          }
           delay={3}
         >
           {summary.payments.length === 0 ? (

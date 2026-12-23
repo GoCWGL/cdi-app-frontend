@@ -6,6 +6,7 @@ import { SelectField, TextField } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
 import { IconTile } from "@/components/ui/IconTile";
 import { Modal } from "@/components/ui/Modal";
+import { localDay } from "../lib/local-day";
 import { amountToAdd, exactCurrency, parseAmount, totalPaidError } from "../lib/total-paid";
 import { paymentMethods, type TotalPaidInput, type TotalPaidResult } from "../types";
 import styles from "./TotalPaidButton.module.scss";
@@ -15,12 +16,6 @@ type TotalPaidButtonProps = {
   /** What the client has paid so far. */
   paid: number;
   onSave: (input: TotalPaidInput) => Promise<TotalPaidResult>;
-};
-
-/** The admin's own calendar day, "2026-12-09". */
-const localDay = () => {
-  const now = new Date();
-  return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
 };
 
 /** Sets a client's total paid by hand, for money received without an invoice. */

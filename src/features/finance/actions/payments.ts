@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { runAction, serverApi } from "@/lib/api/server";
 import { authorizeAdmin, FORBIDDEN, isSafeId } from "@/lib/auth/session";
-import { amountToAdd, parseAmount, totalPaidError } from "../lib/total-paid";
-import { paymentMethods, type RemovePaymentResult, type TotalPaidInput, type TotalPaidResult } from "../types";
+import { amountToAdd, parseAmount, paymentError, totalPaidError } from "../lib/total-paid";
+import { paymentMethods, type AddPaymentInput, type AddPaymentResult, type RemovePaymentResult, type TotalPaidInput, type TotalPaidResult } from "../types";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -53,6 +53,43 @@ export async function setTotalPaid(input: TotalPaidInput): Promise<TotalPaidResu
   );
   if (!res.ok) return res;
 
+  refreshPayments();
+  return { ok: true };
+}
+
+/**
+ * Admin-only: records one payment received from a client. Against an invoice,
+ * the CRM Server checks it is this client's and marks it paid once covered.
+ */
+export async function addPayment(input: AddPaymentInput): Promise<AddPaymentResult> {
+  if (!(await authorizeAdmin("billing"))) return { ok: false, error: FORBIDDEN };
+  if (!isSafeId(input?.clientId)) return { ok: false, error: "That client wasn’t found." };
+  const invoiceId = input.invoiceId || null;
+  if (invoiceId && !isSafeId(invoiceId)) return { ok: false, error: "That invoice wasn’t found." };
+  const paidOn = String(input.paidOn ?? "");
+  if (!ISO_DATE.test(paidOn) || Number.isNaN(Date.parse(paidOn))) return { ok: false, error: "Enter a valid date received." };
+  const method = paymentMethods.find((m) => m === input.method);
+  if (!method) return { ok: false, error: "Choose how it was paid." };
+  const amount = parseAmount(String(input.amount ?? ""));
+  const error = paymentError(amount);
+  if (error) return { ok: false, error };
+
+  const res = await runAction(() =>
+    serverApi("/payments", {
+      method: "POST",
+      body: {
+        clientId: input.clientId,
+        invoiceId,
+        paidOn,
+        // Blank with an invoice: the CRM Server writes "Payment for INV-…".
+        description: String(input.note ?? "").trim().slice(0, 200) || (invoiceId ? "" : "Payment received"),
+        method,
+        amount,
+        status: "Succeeded",
+      },
+    }),
+  );
+  if (!res.ok) return res;
   refreshPayments();
   return { ok: true };
 }

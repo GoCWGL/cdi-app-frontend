@@ -18,6 +18,14 @@ export const amountToAdd = (total: number, paid: number) => (toCents(total) - to
 export const exactCurrency = (amount: number) =>
   amount.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: Number.isInteger(amount) ? 0 : 2 });
 
+/** Why a typed payment amount can't be saved, or null when it can. */
+export function paymentError(amount: number | null): string | null {
+  if (amount === null) return "Enter the amount received, like 2500 or 2500.50.";
+  if (amount <= 0) return "Enter an amount greater than $0.";
+  if (amount > MAX_PAYMENT) return `You can add up to ${exactCurrency(MAX_PAYMENT)} at a time.`;
+  return null;
+}
+
 /** Why a typed total can't be saved, or null when it can. */
 export function totalPaidError(total: number | null, paid: number): string | null {
   if (total === null) return "Enter the total as an amount, like 12500 or 12500.50.";

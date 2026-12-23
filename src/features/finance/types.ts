@@ -129,6 +129,22 @@ export type TotalPaidInput = {
   note: string;
 };
 
+/** What the admin enters to record one payment by hand. */
+export type AddPaymentInput = {
+  clientId: string;
+  /** As typed: "$2,500" or "2500.50". */
+  amount: string;
+  /** ISO date, "2026-12-09". */
+  paidOn: string;
+  method: string;
+  /** The open invoice it pays; blank when there is none. */
+  invoiceId: string;
+  /** Optional; shown as the payment's description. */
+  note: string;
+};
+
+export type AddPaymentResult = { ok: true } | { ok: false; error: string };
+
 export type RemovePaymentResult = { ok: true } | { ok: false; error: string };
 
 export type TotalPaidResult = { ok: true } | { ok: false; error: string };
