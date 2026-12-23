@@ -51,6 +51,8 @@ export type Lead = {
   city: string;
   state: string;
   country: string;
+  /** The lead sheet's "Code" column, free text. Blank when not given. */
+  code: string;
 };
 
 export type LeadMonth = {
@@ -71,9 +73,10 @@ export type LeadsData = {
 
 /**
  * One lead an admin adds or imports, before it becomes a Lead. Mirrors the
- * client's lead sheet: Office, Month, Contact / Lead Name, Business Connect,
- * Contact Number, Email, Status, Stage, Source, Notes. ("Total" is the monthly
- * count, worked out from the leads themselves.)
+ * client's lead sheet: Month, Code, Contact / Lead Name, Business Connect,
+ * Contact Number, Email, Address, Stage, Source, Notes, plus our own Office,
+ * Status, City, State and Country. ("Total" is the monthly count, worked out
+ * from the leads themselves.)
  */
 export type LeadImportRow = {
   office?: string;
@@ -93,6 +96,7 @@ export type LeadImportRow = {
   /** State or province. */
   state?: string;
   country?: string;
+  code?: string;
 };
 
 export type LeadImportResult = { ok: true; imported: number; skipped: number } | { ok: false; error: string };

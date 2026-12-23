@@ -8,8 +8,9 @@ import { Icon } from "@/components/ui/Icon";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Table } from "@/components/ui/Table";
 import { routes } from "@/config/routes";
+import { formatLeadAddress } from "@/features/leads/lib/address";
 import { monthBucket } from "@/features/leads/lib/lead-month";
-import type { LeadImportResult, LeadImportRow } from "@/features/leads/types";
+import { offices, type LeadImportResult, type LeadImportRow } from "@/features/leads/types";
 import { cx } from "@/utils/cx";
 import { buildLeadsCsvTemplate, leadsCsvAllowedValues, leadsCsvColumns, parseLeadsCsv, type ParsedLeads } from "../lib/parse-leads-csv";
 import styles from "./LeadImportPanel.module.scss";
@@ -158,7 +159,7 @@ export function LeadImportPanel({ clients, initialClientId, onImport, onClose }:
                   rows={5}
                   value={pasted}
                   onChange={(e) => onPaste(e.target.value)}
-                  placeholder={"Office,Month '26,Contact / Lead Name,Business Connect,Contact Number,Email,Status,Stage,Source,Notes\nDowntown,Nov 2026,Jane Doe,In person,(503) 555-0100,jane@example.com,New,Inquiry,Community event,Met at the health fair"}
+                  placeholder={"Month,Code,Contact / Lead Name,Business Connect,Contact Number,Email,Address,Stage,Source,Notes\nNov 2026,A-101,Jane Doe,In person,(503) 555-0100,jane@example.com,123 Main St,Inquiry,Community event,Met at the health fair"}
                 />
               </>
             )}
@@ -179,8 +180,12 @@ export function LeadImportPanel({ clients, initialClientId, onImport, onClose }:
                   </div>
                 ))}
                 <div>
-                  <dt>Month ’26</dt>
+                  <dt>Month</dt>
                   <dd>Like “{monthBucket()}”, “December 2026” or “12/2026”. Left empty, it’s this month.</dd>
+                </div>
+                <div>
+                  <dt>Total</dt>
+                  <dd>Not imported. Each month’s total is counted from its leads.</dd>
                 </div>
               </dl>
               <p className={styles.allowedNote}>Rows named “Example — …” are the template’s samples and are skipped on import.</p>
@@ -215,32 +220,38 @@ export function LeadImportPanel({ clients, initialClientId, onImport, onClose }:
                 {parsed.ignoredColumns.length > 0 && <span className={styles.ignored}>Ignored columns: {parsed.ignoredColumns.join(", ")}</span>}
               </div>
               <div className={styles.preview}>
-                <Table minWidth={980} density="compact">
+                <Table minWidth={1240} density="compact">
                   <thead>
                     <tr>
-                      <th>Office</th>
                       <th>Month</th>
+                      <th>Code</th>
                       <th>Contact / Lead name</th>
                       <th>Business connect</th>
                       <th>Contact number</th>
                       <th>Email</th>
-                      <th>Status</th>
+                      <th>Address</th>
                       <th>Stage</th>
                       <th>Source</th>
+                      <th>Notes</th>
+                      <th>Office</th>
+                      <th>Status</th>
                     </tr>
                   </thead>
                   <tbody>
                     {parsed.rows.slice(0, PREVIEW_ROWS).map((row, i) => (
                       <tr key={i}>
-                        <td>{row.office || "—"}</td>
                         <td>{row.month || monthBucket()}</td>
+                        <td>{row.code || "—"}</td>
                         <td className={styles.strong}>{row.name}</td>
                         <td>{row.channel || "—"}</td>
                         <td>{row.phone || "—"}</td>
                         <td>{row.email || "—"}</td>
-                        <td>{row.status || "New"}</td>
+                        <td>{formatLeadAddress(row) || "—"}</td>
                         <td>{row.stage || "Inquiry"}</td>
                         <td>{row.source || "Community event"}</td>
+                        <td>{row.notes || "—"}</td>
+                        <td>{row.office || offices[0]}</td>
+                        <td>{row.status || "New"}</td>
                       </tr>
                     ))}
                   </tbody>

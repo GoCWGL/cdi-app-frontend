@@ -1,11 +1,16 @@
 /** Small CSV helpers shared by the import screens (no dependencies). */
 
-/** Splits CSV text into rows of cells, honoring quoted fields ("a, b" and "" escapes). */
+/**
+ * Splits CSV or tab-separated text into rows of cells, honoring quoted fields
+ * ("a, b" and "" escapes). The first separator found is the one used, so commas
+ * inside cells pasted from a spreadsheet (tab-separated, unquoted) stay put.
+ */
 export function parseCsv(text: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let cell = "";
   let quoted = false;
+  let separator: string | null = null;
 
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
@@ -20,7 +25,8 @@ export function parseCsv(text: string): string[][] {
       }
     } else if (ch === '"') {
       quoted = true;
-    } else if (ch === "," || ch === "\t") {
+    } else if (separator ? ch === separator : ch === "," || ch === "\t") {
+      separator = ch;
       row.push(cell);
       cell = "";
     } else if (ch === "\n" || ch === "\r") {

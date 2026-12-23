@@ -5,11 +5,11 @@ import { businessConnects, leadSources, leadStages, leadStatuses, offices, type 
 /**
  * Header aliases accepted in an import file, mapped to LeadImportRow fields.
  * Headers are compared lower-cased with spaces, slashes and quotes squeezed out,
- * so "Contact / Lead Name" and "Month '26" match as written in the lead sheet.
+ * so "Contact / Lead Name" and "Month 2026" match as written in the lead sheet.
  */
 const aliases: Record<keyof LeadImportRow, string[]> = {
   office: ["office", "location", "clinic"],
-  month: ["month", "month26", "month2026", "date"],
+  month: ["month", "date"],
   name: ["contactleadname", "leadname", "contactname", "name", "fullname", "lead", "contact", "patient"],
   channel: ["businessconnect", "channel", "contactmethod", "connect"],
   phone: ["contactnumber", "phone", "phonenumber", "mobile", "cell", "number"],
@@ -22,12 +22,16 @@ const aliases: Record<keyof LeadImportRow, string[]> = {
   city: ["city", "town", "businesscity"],
   state: ["state", "province", "stateprovince", "region", "businessstate"],
   country: ["country", "businesscountry"],
+  code: ["code", "leadcode", "contactcode"],
 };
 
 /** Columns from the lead sheet that are worked out, not imported. */
 const derivedColumns = ["total"];
 
 const headerKey = (h: string) => h.trim().toLowerCase().replace(/[\s/'’"_.]/g, "");
+
+/** A year in the month column's header ("Month 2026", "Month '26") applies to cells that only name a month. */
+const MONTH_HEADER = /^month(\d{4}|\d{2})$/;
 
 export type ParsedLeads = {
   rows: LeadImportRow[];
@@ -46,7 +50,14 @@ export function parseLeadsCsv(text: string): ParsedLeads {
   const table = parseCsv(text.replace(/^﻿/, ""));
   if (table.length < 2) return { rows: [], missingName: 0, ignoredColumns: [], error: "Add a header row and at least one lead." };
 
-  const header = table[0].map(headerKey);
+  let monthsFrom = new Date();
+  const header = table[0].map((cell) => {
+    const key = headerKey(cell);
+    const year = key.match(MONTH_HEADER)?.[1];
+    if (!year) return key;
+    monthsFrom = new Date(Date.UTC(year.length === 2 ? 2000 + Number(year) : Number(year), 0, 1));
+    return "month";
+  });
   const index: Partial<Record<keyof LeadImportRow, number>> = {};
   const ignoredColumns: string[] = [];
   header.forEach((h, i) => {
@@ -73,7 +84,7 @@ export function parseLeadsCsv(text: string): ParsedLeads {
       continue;
     }
     const monthCell = get("month");
-    const month = monthCell ? parseLeadMonth(monthCell) : "";
+    const month = monthCell ? parseLeadMonth(monthCell, monthsFrom) : "";
     if (month === null) {
       badMonth++;
       continue;
@@ -93,6 +104,7 @@ export function parseLeadsCsv(text: string): ParsedLeads {
       city: get("city"),
       state: get("state"),
       country: get("country"),
+      code: get("code"),
     });
   }
   if (rows.length === 0 && examples > 0) {
@@ -104,18 +116,20 @@ export function parseLeadsCsv(text: string): ParsedLeads {
 /** Rows named like this in the template are samples: the import skips them, so a template left as-is adds nothing. */
 const EXAMPLE = /^example\b/i;
 
+/** The lead sheet's columns in its order (without Total), then the optional ones only the CRM has. */
 export const leadsCsvColumns = [
-  "Office",
-  "Month '26",
+  "Month",
+  "Code",
   "Contact / Lead Name",
   "Business Connect",
   "Contact Number",
   "Email",
-  "Status",
+  "Address",
   "Stage",
   "Source",
   "Notes",
-  "Business Address",
+  "Office",
+  "Status",
   "City",
   "State",
   "Country",
@@ -128,8 +142,8 @@ export const leadsCsvColumns = [
  */
 export function buildLeadsCsvTemplate(month = monthBucket()): string {
   const rows = [
-    [offices[0], month, "Example — Jane Doe", "In person", "(503) 555-0100", "jane.doe@example.com", "New", "Inquiry", "Community event", "Met at the health fair, wants a cleaning. Delete this row.", "123 Main St, Suite 4, 97201", "Portland", "Oregon", "United States"],
-    [offices[1], month, "Example — John Roe", "Phone call", "(503) 555-0101", "john.roe@example.com", "Contacted", "Follow-up", "Referral partner", "Referred by a partner gym. Delete this row.", "", "", "", ""],
+    [month, "A-101", "Example — Jane Doe", "In person", "(503) 555-0100", "jane.doe@example.com", "123 Main St, Suite 4, 97201", "Inquiry", "Community event", "Met at the health fair, wants a cleaning. Delete this row.", offices[0], "New", "Portland", "Oregon", "United States"],
+    [month, "A-102", "Example — John Roe", "Phone call", "(503) 555-0101", "john.roe@example.com", "", "Follow-up", "Referral partner", "Referred by a partner gym. Delete this row.", offices[1], "Contacted", "", "", ""],
   ];
   // Leading BOM so Excel opens it as UTF-8 (keeps the em dash and curly quotes intact).
   return "﻿" + [leadsCsvColumns, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";

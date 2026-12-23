@@ -38,7 +38,7 @@ export function LeadsWorkspace({ months, leads, offices, statuses, sources }: Le
       (office === ALL_OFFICES || lead.office === office) &&
       (status === ALL_STATUSES || lead.status === status) &&
       (source === ALL_SOURCES || lead.source === source) &&
-      (!q || `${lead.name} ${lead.phone} ${lead.email} ${formatLeadAddress(lead)}`.toLowerCase().includes(q)),
+      (!q || `${lead.code} ${lead.name} ${lead.phone} ${lead.email} ${formatLeadAddress(lead)}`.toLowerCase().includes(q)),
   );
 
   return (
@@ -55,7 +55,7 @@ export function LeadsWorkspace({ months, leads, offices, statuses, sources }: Le
         <label className={styles.search}>
           <Icon name="search" size={15} strokeWidth={2} className={styles.searchIcon} />
           <span className="sr-only">Search leads</span>
-          <input type="search" placeholder="Search name, email or phone" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input type="search" placeholder="Search name, code, email or phone" value={query} onChange={(e) => setQuery(e.target.value)} />
         </label>
         <Dropdown label="Office" value={office} onChange={setOffice} active={office !== ALL_OFFICES} options={[ALL_OFFICES, ...offices].map((o) => ({ value: o, label: o }))} />
         <Dropdown label="Status" value={status} onChange={setStatus} active={status !== ALL_STATUSES} options={[ALL_STATUSES, ...statuses].map((o) => ({ value: o, label: o }))} />
@@ -67,11 +67,12 @@ export function LeadsWorkspace({ months, leads, offices, statuses, sources }: Le
       </section>
 
       <Card padding="xs" className="u-rise u-delay-3">
-        <Table minWidth={1240} density="compact">
+        <Table minWidth={1320} density="compact">
           <thead>
             <tr>
               <th>Office</th>
               <th>Month</th>
+              <th>Code</th>
               <th>Contact / Lead name</th>
               <th>Business connect</th>
               <th>Contact number</th>
@@ -96,6 +97,7 @@ export function LeadsWorkspace({ months, leads, offices, statuses, sources }: Le
                       </span>
                     </td>
                     <td className={styles.nowrapMuted}>{lead.month}</td>
+                    <td className={styles.nowrap}>{lead.code || "—"}</td>
                     <td>
                       <button
                         type="button"
@@ -132,7 +134,7 @@ export function LeadsWorkspace({ months, leads, offices, statuses, sources }: Le
                   </tr>
                   {open && (
                     <tr id={`lead-${lead.id}-details`} className={styles.detailRow}>
-                      <td colSpan={10}>
+                      <td colSpan={11}>
                         <div className={`${styles.detail} u-slide`}>
                           <div className={styles.detailText}>
                             <span className={styles.eyebrow}>Business address</span>

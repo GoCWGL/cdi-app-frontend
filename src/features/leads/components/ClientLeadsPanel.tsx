@@ -46,7 +46,7 @@ export function ClientLeadsPanel({ months, leads, offices, statuses, sources, ac
       (office === ALL || lead.office === office) &&
       (status === ALL || lead.status === status) &&
       (source === ALL || lead.source === source) &&
-      (!q || `${lead.name} ${lead.phone} ${lead.email} ${formatLeadAddress(lead)}`.toLowerCase().includes(q)),
+      (!q || `${lead.code} ${lead.name} ${lead.phone} ${lead.email} ${formatLeadAddress(lead)}`.toLowerCase().includes(q)),
   );
   const filtered = office !== ALL || status !== ALL || source !== ALL || q !== "";
   const clearFilters = () => {
@@ -103,7 +103,7 @@ export function ClientLeadsPanel({ months, leads, offices, statuses, sources, ac
           <label className={styles.search}>
             <Icon name="search" size={15} strokeWidth={2} className={styles.searchIcon} />
             <span className="sr-only">Search leads</span>
-            <input type="search" placeholder="Search name, email or phone" value={query} onChange={(e) => setQuery(e.target.value)} />
+            <input type="search" placeholder="Search name, code, email or phone" value={query} onChange={(e) => setQuery(e.target.value)} />
           </label>
           <FilterDropdown label="Office" allLabel="All offices" value={office} onChange={setOffice} options={offices} />
           <FilterDropdown label="Status" allLabel="All statuses" value={status} onChange={setStatus} options={statuses} />
@@ -117,10 +117,11 @@ export function ClientLeadsPanel({ months, leads, offices, statuses, sources, ac
         </div>
       </div>
 
-      <Table minWidth={1080} className={styles.table}>
+      <Table minWidth={1160} className={styles.table}>
         <thead>
           <tr>
             <th>Lead</th>
+            <th>Code</th>
             <th>Phone</th>
             <th>Office</th>
             <th>Source</th>
@@ -155,6 +156,7 @@ export function ClientLeadsPanel({ months, leads, offices, statuses, sources, ac
                       </span>
                     </span>
                   </td>
+                  <td className={styles.cellText}>{lead.code || "—"}</td>
                   <td className={styles.mono}>{lead.phone || "—"}</td>
                   <td>
                     <span className={styles.office}>
@@ -206,7 +208,7 @@ export function ClientLeadsPanel({ months, leads, offices, statuses, sources, ac
                 </tr>
                 {open && (
                   <tr id={`lead-${lead.id}-notes`} className={styles.notesRow}>
-                    <td colSpan={8}>
+                    <td colSpan={9}>
                       <div className={styles.notes}>
                         <Icon name="message" size={16} strokeWidth={2} className={styles.notesIcon} />
                         <div className={styles.notesText}>

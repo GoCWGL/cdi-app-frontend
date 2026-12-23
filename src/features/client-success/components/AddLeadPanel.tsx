@@ -68,12 +68,13 @@ const emptyLead = (): Required<LeadImportRow> => ({
   city: "",
   state: "",
   country: DEFAULT_COUNTRY,
+  code: "",
 });
 
 type Added = { key: number; name: string; clientId: string; clientName: string };
 
 /** The lead just saved, shown in the confirmation popup. */
-type Confirmed = Added & Pick<LeadImportRow, "office" | "month" | "phone" | "email" | "status" | "stage" | "source"> & { address: string };
+type Confirmed = Added & Pick<LeadImportRow, "code" | "office" | "month" | "phone" | "email" | "status" | "stage" | "source"> & { address: string };
 
 /**
  * Popup to enter one lead at a time for a chosen client. Open while mounted;
@@ -112,16 +113,17 @@ export function AddLeadPanel({ clients, initialClientId, onAdd, onClose }: AddLe
     for (const [field, label, max] of ADDRESS) {
       if (lead[field].trim().length > max) return setError(`Keep the ${label.toLowerCase()} to ${max} characters or fewer.`);
     }
+    if (lead.code.trim().length > MAX_CUSTOM) return setError(`Keep the code to ${MAX_CUSTOM} characters or fewer.`);
     const month = parseLeadMonth(lead.month);
     if (!month) return setError(`Month “${lead.month.trim()}” should read like “Oct 2025”.`);
-    const row = { ...lead, month, office: lead.office.trim(), source: lead.source.trim(), channel: lead.channel.trim(), status: lead.status.trim(), stage: lead.stage.trim(), address: lead.address.trim(), city: lead.city.trim(), state: lead.state.trim(), country: lead.country.trim() };
+    const row = { ...lead, month, office: lead.office.trim(), source: lead.source.trim(), channel: lead.channel.trim(), status: lead.status.trim(), stage: lead.stage.trim(), address: lead.address.trim(), city: lead.city.trim(), state: lead.state.trim(), country: lead.country.trim(), code: lead.code.trim() };
 
     startTransition(async () => {
       const res = await onAdd(client.id, [row]);
       if (!res.ok) return setError(res.error);
       const entry: Added = { key: Date.now(), name: lead.name.trim(), clientId: client.id, clientName: client.name };
       setAdded((prev) => [entry, ...prev]);
-      setConfirmed({ ...entry, office: row.office, month: row.month, phone: row.phone.trim(), email: row.email.trim(), status: row.status, stage: row.stage, source: row.source, address: formatLeadAddress(row) });
+      setConfirmed({ ...entry, code: row.code, office: row.office, month: row.month, phone: row.phone.trim(), email: row.email.trim(), status: row.status, stage: row.stage, source: row.source, address: formatLeadAddress(row) });
       // Keep office, month and source: leads entered together usually share them.
       setLead({ ...emptyLead(), office: row.office, month: row.month, source: row.source });
       setResetKey((k) => k + 1);
@@ -202,10 +204,9 @@ export function AddLeadPanel({ clients, initialClientId, onAdd, onClose }: AddLe
           </FormSection>
 
           <FormSection icon="user" title="Contact" description="Who the lead is and how to reach them.">
-            <FormSection.Wide>
-              <TextField id={`${id}-name`} label="Full name" required value={lead.name} onChange={set("name")} placeholder="Jane Doe" autoComplete="off" />
-            </FormSection.Wide>
-            <TextField id={`${id}-phone`} label="Phone number" type="tel" value={lead.phone} onChange={set("phone")} placeholder="(503) 555-0100" autoComplete="off" />
+            <TextField id={`${id}-name`} label="Contact / lead name" required value={lead.name} onChange={set("name")} placeholder="Jane Doe" autoComplete="off" />
+            <TextField id={`${id}-code`} label="Code" value={lead.code} onChange={set("code")} placeholder="As in your lead sheet" autoComplete="off" />
+            <TextField id={`${id}-phone`} label="Contact number" type="tel" value={lead.phone} onChange={set("phone")} placeholder="(503) 555-0100" autoComplete="off" />
             <TextField id={`${id}-email`} label="Email address" type="email" value={lead.email} onChange={set("email")} placeholder="jane@example.com" autoComplete="off" />
           </FormSection>
 
@@ -299,7 +300,8 @@ export function AddLeadPanel({ clients, initialClientId, onAdd, onClose }: AddLe
               [
                 ["Client", confirmed.clientName],
                 ["Name", confirmed.name],
-                ["Phone", confirmed.phone],
+                ["Code", confirmed.code],
+                ["Contact number", confirmed.phone],
                 ["Email", confirmed.email],
                 ["Business address", confirmed.address],
                 ["Office", confirmed.office],
