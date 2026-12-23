@@ -16,6 +16,7 @@ import { getClients } from "../api/get-clients";
 import { getClientProfileAccess } from "../api/portal-access";
 import { planOptions } from "../lib/plan-options";
 import { ClientProfileTabs } from "./ClientProfileTabs";
+import { DeleteClientButton } from "./DeleteClientButton";
 import { EditClientButton } from "./EditClientButton";
 import styles from "./ClientProfileLayout.module.scss";
 
@@ -97,6 +98,7 @@ async function ClientProfileHeader({ params }: { params: Promise<{ clientId: str
             <Button href={routes.admin.clientPortal(account.id).dashboard} size="md" icon="eye" variant="dark">
               View portal
             </Button>
+            <DeleteClientButton client={{ id: account.id, businessName: account.businessName }} />
           </div>
         </div>
 

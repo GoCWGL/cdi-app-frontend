@@ -1,5 +1,7 @@
 "use server";
 
+import { redirect } from "next/navigation";
+import { routes } from "@/config/routes";
 import { runAction, serverApi } from "@/lib/api/server";
 import { authorizeAdmin, FORBIDDEN, isSafeId } from "@/lib/auth/session";
 import type { ClientAccount, ClientInput, ClientResult } from "../types";
@@ -41,4 +43,18 @@ export async function updateClient(id: string, input: ClientInput): Promise<Clie
   if (!res.ok) return res;
   refreshClients(res.value.id);
   return { ok: true, clientId: res.value.id, businessName: res.value.businessName };
+}
+
+/**
+ * Admin-only: deletes a client with everything they own, billing included, and
+ * opens the client list. Redirecting here, not in the browser, keeps the
+ * deleted client's page from reloading as "not found".
+ */
+export async function deleteClient(id: string): Promise<{ ok: false; error: string }> {
+  if (!(await authorizeAdmin("clients"))) return { ok: false, error: FORBIDDEN };
+  if (!isSafeId(id)) return { ok: false, error: "That record wasn’t found." };
+  const res = await runAction(() => serverApi(`/clients/${encodeURIComponent(String(id))}`, { method: "DELETE" }));
+  if (!res.ok) return res;
+  refreshClients();
+  redirect(routes.admin.clients);
 }
