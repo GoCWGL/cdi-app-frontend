@@ -1,9 +1,8 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Dot } from "@/components/ui/Dot";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -15,13 +14,14 @@ import { cx } from "@/utils/cx";
 import { leadStatusTone, officeTone } from "../lead-tones";
 import { formatLeadAddress } from "../lib/address";
 import type { LeadsData } from "../types";
+import { LeadDetailsModal } from "./LeadDetailsModal";
 import styles from "./LeadsWorkspace.module.scss";
 
 const ALL_OFFICES = "All offices";
 const ALL_STATUSES = "All statuses";
 const ALL_SOURCES = "All sources";
 
-/** Filters (month first) and the expandable leads table, its columns in the lead sheet's order, then Office and Status. Filtering is client-side for now. */
+/** Filters (month first) and the leads table, its columns in the lead sheet's order, then Office and Status. A lead's name opens its details. Filtering is client-side for now. */
 export function LeadsWorkspace({ months, leads, offices, statuses, sources }: LeadsData) {
   // Open on every lead, all months combined; the Month filter narrows it down.
   const [month, setMonth] = useState("All");
@@ -29,7 +29,7 @@ export function LeadsWorkspace({ months, leads, offices, statuses, sources }: Le
   const [status, setStatus] = useState(ALL_STATUSES);
   const [source, setSource] = useState(ALL_SOURCES);
   const [query, setQuery] = useState("");
-  const [openId, setOpenId] = useState<string | null>("l2");
+  const [openId, setOpenId] = useState<string | null>(null);
 
   const q = query.trim().toLowerCase();
   const rows = leads.filter(
@@ -86,94 +86,73 @@ export function LeadsWorkspace({ months, leads, offices, statuses, sources }: Le
           </thead>
           <tbody>
             {rows.map((lead, i) => {
-              const open = openId === lead.id;
-              const tel = `tel:${lead.phone.replace(/[^0-9]/g, "")}`;
+              const tel = `tel:${lead.phone.replace(/[^0-9+]/g, "")}`;
               const address = formatLeadAddress(lead);
               return (
-                <Fragment key={lead.id}>
-                  <tr className={cx(styles.row, "u-rise")} style={{ animationDelay: `${200 + i * 50}ms` }}>
-                    <td className={styles.nowrapMuted}>{lead.month}</td>
-                    <td className={styles.nowrap}>{lead.code || "—"}</td>
-                    <td>
-                      <button
-                        type="button"
-                        onClick={() => setOpenId(open ? null : lead.id)}
-                        aria-expanded={open}
-                        aria-controls={`lead-${lead.id}-details`}
-                        className={styles.person}
-                      >
-                        <Avatar name={lead.name} tone={avatarTone(i)} size="md" />
-                        <span className={styles.personName}>{lead.name}</span>
-                      </button>
-                    </td>
-                    <td className={styles.nowrap}>{lead.channel}</td>
-                    <td className={styles.nowrap}>
-                      {lead.phone ? (
-                        <a href={tel} className={styles.plainLink}>
-                          {lead.phone}
-                        </a>
-                      ) : (
-                        "—"
-                      )}
-                    </td>
-                    <td>
-                      {lead.email ? (
-                        <a href={`mailto:${lead.email}`} className={styles.plainLink}>
-                          {lead.email}
-                        </a>
-                      ) : (
-                        "—"
-                      )}
-                    </td>
-                    <td className={styles.notesCell}>
-                      <span title={address} className={styles.notes}>
-                        {address || "—"}
-                      </span>
-                    </td>
-                    <td className={styles.nowrap}>{lead.stage}</td>
-                    <td className={styles.nowrap}>{lead.source}</td>
-                    <td className={styles.notesCell}>
-                      <span title={lead.notes} className={styles.notes}>
-                        {lead.notes || "—"}
-                      </span>
-                    </td>
-                    <td>
-                      <span className={styles.office}>
-                        <Dot tone={officeTone(lead.office)} />
-                        {lead.office}
-                      </span>
-                    </td>
-                    <td>
-                      <Badge tone={leadStatusTone(lead.status)}>{lead.status}</Badge>
-                    </td>
-                  </tr>
-                  {open && (
-                    <tr id={`lead-${lead.id}-details`} className={styles.detailRow}>
-                      <td colSpan={12}>
-                        <div className={`${styles.detail} u-slide`}>
-                          <div className={styles.detailText}>
-                            <span className={styles.eyebrow}>Business address</span>
-                            <span className={styles.detailNotes}>{address || "No address given."}</span>
-                            <span className={styles.eyebrow}>Notes from our team</span>
-                            <span className={styles.detailNotes}>{lead.notes || "No notes yet."}</span>
-                          </div>
-                          <div className={styles.detailActions}>
-                            <Button href={tel} variant="primary" size="md">
-                              Call lead
-                            </Button>
-                            <Button size="md">Add a note for Champion Dentists & Doctors</Button>
-                          </div>
-                        </div>
-                      </td>
-                    </tr>
-                  )}
-                </Fragment>
+                <tr key={lead.id} className={cx(styles.row, "u-rise")} style={{ animationDelay: `${200 + i * 50}ms` }}>
+                  <td className={styles.nowrapMuted}>{lead.month}</td>
+                  <td className={styles.nowrap}>{lead.code || "—"}</td>
+                  <td>
+                    <button
+                      type="button"
+                      onClick={() => setOpenId(lead.id)}
+                      aria-haspopup="dialog"
+                      title="View details"
+                      className={styles.person}
+                    >
+                      <Avatar name={lead.name} tone={avatarTone(i)} size="md" />
+                      <span className={styles.personName}>{lead.name}</span>
+                    </button>
+                  </td>
+                  <td className={styles.nowrap}>{lead.channel}</td>
+                  <td className={styles.nowrap}>
+                    {lead.phone ? (
+                      <a href={tel} className={styles.plainLink}>
+                        {lead.phone}
+                      </a>
+                    ) : (
+                      "—"
+                    )}
+                  </td>
+                  <td>
+                    {lead.email ? (
+                      <a href={`mailto:${lead.email}`} className={styles.plainLink}>
+                        {lead.email}
+                      </a>
+                    ) : (
+                      "—"
+                    )}
+                  </td>
+                  <td className={styles.notesCell}>
+                    <span title={address} className={styles.notes}>
+                      {address || "—"}
+                    </span>
+                  </td>
+                  <td className={styles.nowrap}>{lead.stage}</td>
+                  <td className={styles.nowrap}>{lead.source}</td>
+                  <td className={styles.notesCell}>
+                    <span title={lead.notes} className={styles.notes}>
+                      {lead.notes || "—"}
+                    </span>
+                  </td>
+                  <td>
+                    <span className={styles.office}>
+                      <Dot tone={officeTone(lead.office)} />
+                      {lead.office}
+                    </span>
+                  </td>
+                  <td>
+                    <Badge tone={leadStatusTone(lead.status)}>{lead.status}</Badge>
+                  </td>
+                </tr>
               );
             })}
           </tbody>
         </Table>
         {rows.length === 0 && <EmptyState title="No leads match these filters" description="Try another month or office." />}
       </Card>
+
+      <LeadDetailsModal lead={leads.find((lead) => lead.id === openId) ?? null} onClose={() => setOpenId(null)} />
     </>
   );
 }
