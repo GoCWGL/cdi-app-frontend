@@ -12,8 +12,11 @@ import { getClientProgressRow } from "@/features/client-success/api/get-client-s
 import { setClientHealth } from "@/features/client-success/actions/set-health";
 import { HealthPicker } from "@/features/client-success/components/HealthPicker";
 import type { ClientProgressRow } from "@/features/client-success/types";
+import { removePayment } from "@/features/finance/actions/payments";
+import { RemovePaymentButton } from "@/features/finance/components/RemovePaymentButton";
 import type { InvoiceStatus, PaymentStatus } from "@/features/finance/types";
 import { getProfile } from "@/features/profile";
+import { can } from "@/lib/auth/access";
 import { formatCurrency } from "@/utils/format/currency";
 import { cx } from "@/utils/cx";
 import { getClientSummary } from "../api/client-summary";
@@ -43,6 +46,7 @@ export async function ClientOverviewScreen({ access }: { access: PortalAccess })
   const { account } = access;
   const [summary, progress, profile] = await Promise.all([getClientSummary(account), getClientProgressRow(account.id), getProfile(account.id)]);
   const paths = routes.admin.clientProfile(account.id);
+  const canBill = can(access.access, "billing");
 
   return (
     <div className={styles.layout}>
@@ -69,6 +73,11 @@ export async function ClientOverviewScreen({ access }: { access: PortalAccess })
                   sub={`${p.date} · ${p.method}`}
                   amount={formatCurrency(p.amount)}
                   status={<Badge tone={paymentTone[p.status]} size="sm">{p.status}</Badge>}
+                  action={
+                    canBill && !p.invoiceId && (
+                      <RemovePaymentButton payment={{ id: p.id, amount: p.amount, description: p.description, date: p.date, client: account.businessName }} onRemove={removePayment} />
+                    )
+                  }
                 />
               ))}
             </ul>
@@ -327,7 +336,7 @@ function PanelLink({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
-function ActivityRow({ icon, tone, title, sub, amount, status }: { icon: IconName; tone: Tone; title: string; sub: string; amount: string; status: ReactNode }) {
+function ActivityRow({ icon, tone, title, sub, amount, status, action }: { icon: IconName; tone: Tone; title: string; sub: string; amount: string; status: ReactNode; action?: ReactNode }) {
   return (
     <li className={styles.activity}>
       <IconTile icon={icon} tone={tone} />
@@ -339,6 +348,7 @@ function ActivityRow({ icon, tone, title, sub, amount, status }: { icon: IconNam
         <span className={styles.amount}>{amount}</span>
         {status}
       </span>
+      {action}
     </li>
   );
 }

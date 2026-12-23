@@ -104,11 +104,34 @@ export type Payment = {
   /** Client account id, used to total what each client has paid. */
   clientId: string;
   client: string;
+  /** The invoice it pays, or null when it was recorded without one. */
+  invoiceId: string | null;
   description: string;
   method: string;
   amount: number;
   status: PaymentStatus;
 };
+
+/** How money received outside an invoice came in. */
+export const paymentMethods = ["Bank transfer", "Check", "Cash", "Card", "Other"] as const;
+
+/** What the admin enters to set a client's total paid by hand. */
+export type TotalPaidInput = {
+  clientId: string;
+  /** The new total, as typed: "$12,500" or "12500.50". */
+  total: string;
+  /** The total the popup was opened with, so a payment recorded meanwhile isn't counted twice. */
+  previous: number;
+  /** ISO date, "2026-12-09". */
+  paidOn: string;
+  method: string;
+  /** Optional; shown as the payment's description. */
+  note: string;
+};
+
+export type RemovePaymentResult = { ok: true } | { ok: false; error: string };
+
+export type TotalPaidResult = { ok: true } | { ok: false; error: string };
 
 export type PaymentsData = {
   kpis: KpiItem[];

@@ -7,7 +7,7 @@ import { transactionStatuses } from "../types";
 
 /** As the CRM Server sends them: ISO dates ("2026-12-01") and the client's id. */
 export type ApiInvoice = Omit<Invoice, "issued" | "due"> & { clientId: string; issued: string; due: string };
-export type ApiPayment = Omit<Payment, "date"> & { date: string; invoiceId: string | null };
+export type ApiPayment = Omit<Payment, "date"> & { date: string };
 
 const dayLabel = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });

@@ -7,7 +7,10 @@ import { Icon } from "@/components/ui/Icon";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { avatarTone } from "@/components/ui/tone";
 import { routes } from "@/config/routes";
+import { setTotalPaid } from "@/features/finance/actions/payments";
 import { getPackages } from "@/features/finance/api/get-finance";
+import { TotalPaidButton } from "@/features/finance/components/TotalPaidButton";
+import { can } from "@/lib/auth/access";
 import { formatCurrency } from "@/utils/format/currency";
 import { cx } from "@/utils/cx";
 import { updateClient } from "../actions/clients";
@@ -104,7 +107,12 @@ async function ClientProfileHeader({ params }: { params: Promise<{ clientId: str
 
         <dl className={styles.stats}>
           <Stat label="Total leads" value={String(account.totalLeads)} note="All months combined" />
-          <Stat label="Total paid" value={formatCurrency(summary.paid)} note={summary.pending ? `${formatCurrency(summary.pending)} pending` : `${summary.payments.length} payments`} />
+          <Stat
+            label="Total paid"
+            value={formatCurrency(summary.paid)}
+            note={summary.pending ? `${formatCurrency(summary.pending)} pending` : `${summary.payments.length} payment${summary.payments.length === 1 ? "" : "s"}`}
+            action={can(access, "billing") && <TotalPaidButton client={{ id: account.id, businessName: account.businessName }} paid={summary.paid} onSave={setTotalPaid} />}
+          />
           <Stat
             label="Outstanding"
             value={formatCurrency(summary.outstanding)}
@@ -142,11 +150,14 @@ function MetaItem({ icon, children }: { icon: IconName; children: ReactNode }) {
   );
 }
 
-function Stat({ label, value, note, alert = false }: { label: string; value: string; note: string; alert?: boolean }) {
+function Stat({ label, value, note, alert = false, action }: { label: string; value: string; note: string; alert?: boolean; action?: ReactNode }) {
   return (
     <div className={styles.stat}>
       <dt className={styles.statLabel}>{label}</dt>
-      <dd className={styles.statValue}>{value}</dd>
+      <dd className={cx(styles.statValue, styles.statValueRow)}>
+        {value}
+        {action}
+      </dd>
       <dd className={cx(styles.statNote, alert && styles.statAlert)}>{note}</dd>
     </div>
   );
