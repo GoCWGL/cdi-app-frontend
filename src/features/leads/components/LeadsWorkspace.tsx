@@ -21,7 +21,7 @@ const ALL_OFFICES = "All offices";
 const ALL_STATUSES = "All statuses";
 const ALL_SOURCES = "All sources";
 
-/** Filters (month first) and the expandable leads table. Filtering is client-side for now. */
+/** Filters (month first) and the expandable leads table, its columns in the lead sheet's order, then Office and Status. Filtering is client-side for now. */
 export function LeadsWorkspace({ months, leads, offices, statuses, sources }: LeadsData) {
   // Open on every lead, all months combined; the Month filter narrows it down.
   const [month, setMonth] = useState("All");
@@ -67,35 +67,31 @@ export function LeadsWorkspace({ months, leads, offices, statuses, sources }: Le
       </section>
 
       <Card padding="xs" className="u-rise u-delay-3">
-        <Table minWidth={1320} density="compact">
+        <Table minWidth={1560} density="compact">
           <thead>
             <tr>
-              <th>Office</th>
               <th>Month</th>
               <th>Code</th>
               <th>Contact / Lead name</th>
               <th>Business connect</th>
               <th>Contact number</th>
               <th>Email</th>
-              <th>Status</th>
+              <th>Address</th>
               <th>Stage</th>
               <th>Source</th>
               <th>Notes</th>
+              <th>Office</th>
+              <th>Status</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((lead, i) => {
               const open = openId === lead.id;
               const tel = `tel:${lead.phone.replace(/[^0-9]/g, "")}`;
+              const address = formatLeadAddress(lead);
               return (
                 <Fragment key={lead.id}>
                   <tr className={cx(styles.row, "u-rise")} style={{ animationDelay: `${200 + i * 50}ms` }}>
-                    <td>
-                      <span className={styles.office}>
-                        <Dot tone={officeTone(lead.office)} />
-                        {lead.office}
-                      </span>
-                    </td>
                     <td className={styles.nowrapMuted}>{lead.month}</td>
                     <td className={styles.nowrap}>{lead.code || "—"}</td>
                     <td>
@@ -112,35 +108,54 @@ export function LeadsWorkspace({ months, leads, offices, statuses, sources }: Le
                     </td>
                     <td className={styles.nowrap}>{lead.channel}</td>
                     <td className={styles.nowrap}>
-                      <a href={tel} className={styles.plainLink}>
-                        {lead.phone}
-                      </a>
+                      {lead.phone ? (
+                        <a href={tel} className={styles.plainLink}>
+                          {lead.phone}
+                        </a>
+                      ) : (
+                        "—"
+                      )}
                     </td>
                     <td>
-                      <a href={`mailto:${lead.email}`} className={styles.plainLink}>
-                        {lead.email}
-                      </a>
+                      {lead.email ? (
+                        <a href={`mailto:${lead.email}`} className={styles.plainLink}>
+                          {lead.email}
+                        </a>
+                      ) : (
+                        "—"
+                      )}
                     </td>
-                    <td>
-                      <Badge tone={leadStatusTone(lead.status)}>{lead.status}</Badge>
+                    <td className={styles.notesCell}>
+                      <span title={address} className={styles.notes}>
+                        {address || "—"}
+                      </span>
                     </td>
                     <td className={styles.nowrap}>{lead.stage}</td>
                     <td className={styles.nowrap}>{lead.source}</td>
                     <td className={styles.notesCell}>
                       <span title={lead.notes} className={styles.notes}>
-                        {lead.notes}
+                        {lead.notes || "—"}
                       </span>
+                    </td>
+                    <td>
+                      <span className={styles.office}>
+                        <Dot tone={officeTone(lead.office)} />
+                        {lead.office}
+                      </span>
+                    </td>
+                    <td>
+                      <Badge tone={leadStatusTone(lead.status)}>{lead.status}</Badge>
                     </td>
                   </tr>
                   {open && (
                     <tr id={`lead-${lead.id}-details`} className={styles.detailRow}>
-                      <td colSpan={11}>
+                      <td colSpan={12}>
                         <div className={`${styles.detail} u-slide`}>
                           <div className={styles.detailText}>
                             <span className={styles.eyebrow}>Business address</span>
-                            <span className={styles.detailNotes}>{formatLeadAddress(lead) || "No address given."}</span>
+                            <span className={styles.detailNotes}>{address || "No address given."}</span>
                             <span className={styles.eyebrow}>Notes from our team</span>
-                            <span className={styles.detailNotes}>{lead.notes}</span>
+                            <span className={styles.detailNotes}>{lead.notes || "No notes yet."}</span>
                           </div>
                           <div className={styles.detailActions}>
                             <Button href={tel} variant="primary" size="md">
